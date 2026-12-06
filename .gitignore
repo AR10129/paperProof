@@ -1,0 +1,27 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# data (never commit datasets or holdout files)
+data/raw/
+data/cache/
+data/real_holdout/*
+!data/real_holdout/README.md
+!data/real_holdout/manifest*.json
+
+# build / deps
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+/api/bin/
+
+# eval outputs (reports committed selectively)
+evals/cache/
+evals/runs/
+
+# local tooling
+.claude/settings.local.json
+.DS_Store
