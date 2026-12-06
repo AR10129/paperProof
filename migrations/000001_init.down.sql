@@ -1,0 +1,11 @@
+DROP FUNCTION IF EXISTS reap_expired_jobs();
+DROP FUNCTION IF EXISTS claim_job(text, text[]);
+DROP FUNCTION IF EXISTS auth_api_key(text);
+DROP TABLE IF EXISTS audit_log;
+DROP TABLE IF EXISTS jobs;
+DROP FUNCTION IF EXISTS jobs_notify();
+DROP TABLE IF EXISTS documents;
+DROP TABLE IF EXISTS api_keys;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS tenant_settings;
+DROP TABLE IF EXISTS tenants;

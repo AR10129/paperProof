@@ -5,11 +5,11 @@ Status: `planned` until a test exists, then `tested` or `accepted-risk` (with re
 
 | # | Edge case | Detection | Handling | Test (M) | Status |
 |---|---|---|---|---|---|
-| 1 | Duplicate upload | sha256 while streaming | unique(tenant_id, sha256) → return existing doc, `deduplicated:true` | api integration: upload twice, same id (M1) | planned |
+| 1 | Duplicate upload | sha256 while streaming | unique(tenant_id, sha256) → return existing doc, `deduplicated:true` | api `TestDuplicateUploadIsDeduplicated`, `TestTenantIsolation`; smoke (M1) | tested |
 | 2 | Encrypted PDF | `qpdf --check` / `--is-encrypted` | `failed_encrypted`, message asks for unlocked file | fixture encrypted.pdf (M2) | planned |
 | 3 | Corrupted PDF | qpdf errors | qpdf rewrite repair → retry; else `failed_corrupt` with reason | truncated + xref-broken fixtures (M2) | planned |
-| 4 | Disguised file | content MIME ≠ extension | trust content; reject non-allowed types with detected type | .exe renamed .pdf, zip renamed .docx (M1) | planned |
-| 5 | Huge file / pages / image | streamed size, page-count probe, image header dims; worker rlimits | 413/422 at upload; worker kills subprocess on limit → `failed_limits` | oversized fixtures, PDF bomb, decompression bomb PNG (M2) | planned |
+| 4 | Disguised file | content MIME ≠ extension | trust content; reject non-allowed types with detected type | upload `TestInspect` (exe-as-pdf, zip-as-docx, html); api `TestUploadRejections`; smoke (M1) | tested |
+| 5 | Huge file / pages / image | streamed size, page-count probe, image header dims; worker rlimits | 413/422 at upload; worker kills subprocess on limit → `failed_limits` | upload-side: `TestInspect` size/pixels/page-probe, api 413 test (M1); worker-side rlimits + bombs (M2) | partial |
 | 6 | Rotated / skewed scans | Tesseract OSD; Hough/projection deskew | rotate + deskew before OCR; angle stored | synthetic rotated 90/180/270, skew ±7° (M2) | planned |
 | 7 | Mixed native + scanned | per-page text coverage + image ratio | per-page `page_kind`, per-page parse | mixed fixture (M2) | planned |
 | 8 | Multiple docs in one PDF | page-level labels, page-1-of-N resets, new invoice numbers | split into `sub_documents` | 3 invoices concatenated; invoice+contract (M5) | planned |
@@ -31,8 +31,8 @@ Status: `planned` until a test exists, then `tested` or `accepted-risk` (with re
 | 24 | Non-determinism | self-consistency disagreement | pin model ids, store versions, response cache for evals | repeat-run variance report (M7) | planned |
 | 25 | Cost blow-up | pre-call budget check | stop → `needs_review` + `BUDGET_EXCEEDED` | low-cap fixture (M5) | planned |
 | 26 | Redaction breaks extraction | eval arm on/off | per-field-type entity allow list | redaction eval arm (M9) | planned |
-| 27 | Worker crash mid-stage | expired lease | reaper requeues; idempotent stages | kill worker during parse (M1) | planned |
-| 28 | Two workers same job | — | SKIP LOCKED + unique idempotency_key | concurrent claim test (M1) | planned |
+| 27 | Worker crash mid-stage | expired lease | reaper requeues; idempotent stages | worker `test_expired_lease_is_reaped_and_stale_worker_cannot_commit`, `test_reaper_dead_letters_when_out_of_attempts` (M1) | tested |
+| 28 | Two workers same job | — | SKIP LOCKED + unique idempotency_key | worker `test_concurrent_claims_never_share_a_job` (8 workers × 20 jobs) (M1) | tested |
 | 29 | Reviewer conflict | version mismatch | 409 + UI refetch/diff | api test (M7) | planned |
 | 30 | Silent quality regression | CI eval gate | fail PR beyond tolerance | gate test with injected regression (M4) | planned |
 | 31 | Unanswerable question | low rerank score / failed citations | "Not found in the provided documents." | unanswerable Q set (M8) | planned |

@@ -1,6 +1,6 @@
 # ADR-0003: PostgreSQL 16 + pgvector; S3-compatible object storage
 
-- Status: proposed · Date: 2026-12-06
+- Status: accepted; local object storage amended by ADR-0017 (MinIO images unavailable → SeaweedFS) · Date: 2026-12-06
 
 ## Context
 We need relational data with JSONB, full-text search, vector search, RLS for tenancy, and blob storage for files, page images and IR.

@@ -47,8 +47,9 @@ from scratch, multi-region.
                            └──┬───────────┬──┘
                     SQL (pgx) │           │ S3 (presigned PUT/GET)
                            ┌──┴───────┐ ┌─┴──────────┐
-                           │ postgres │ │ minio / S3 │
-                           │ +pgvector│ └─┬──────────┘
+                           │ postgres │ │ S3 (local: │
+                           │ +pgvector│ │ SeaweedFS) │
+                           │          │ └─┬──────────┘
                            └──┬───────┘   │
                  queue: SKIP  │           │
                  LOCKED poll  │           │
@@ -68,7 +69,7 @@ from scratch, multi-region.
 | `worker` | Python 3.12 (`uv`) | Poll queue, run pipeline stages, write results, LLM calls through our own interface | Accept inbound network traffic |
 | `web` | React + Vite + TS | Upload, document list, results, review queue, Q&A, labeling mode | Hold secrets |
 | `postgres` 16 + pgvector | — | System of record, queue, chunks + vectors + `tsvector` | — |
-| `minio` | — | Raw files, normalized PDFs, page images, IR JSON | — |
+| `s3` (SeaweedFS locally, ADR-0017) | — | Raw files, normalized PDFs, page images, IR JSON | — |
 | `otel-collector`, `prometheus`, `grafana` | — | Traces, metrics, dashboards | — |
 
 Rationale: [ADR-0001](adr/0001-service-split.md). The Go/Python split puts the
@@ -213,7 +214,7 @@ documents."** ([ADR-0010](adr/0010-retrieval.md)).
 | PII to external LLM | Optional Presidio redaction with stable placeholders; mapping encrypted (AES-GCM, key from env/KMS); re-insertion only for authorized roles |
 | Data retention | Nightly retention job deletes raw/IR/images/chunks past tenant retention; deletions written to `audit_log` |
 | Training on customer data | Not done. Stated in README. Hosted LLM used under a no-training API agreement |
-| Transport / at rest | TLS terminated at reverse proxy (Caddy in compose); MinIO SSE + Postgres volume encryption in prod |
+| Transport / at rest | TLS terminated at reverse proxy (Caddy in compose); object-storage SSE + Postgres volume encryption in prod |
 
 ## 8. Observability
 
@@ -228,8 +229,8 @@ documents."** ([ADR-0010](adr/0010-retrieval.md)).
 
 ## 9. Deployment
 
-- `make up` → docker compose: api, worker (×N), web, postgres, minio, otel-collector,
-  prometheus, grafana, caddy. Migrations run by a one-shot `migrate` container.
+- `make up` → docker compose: api, worker (×N), web (Caddy), postgres, s3 (SeaweedFS), otel-collector, jaeger,
+  prometheus, grafana. Migrations run by a one-shot `migrate` container.
 - Self-host LLM profile: `docker compose --profile selfhost up` adds Ollama (dev) /
   vLLM (GPU) and points the worker's LLM client at it.
 - Demo: single VM, public/synthetic data only.
