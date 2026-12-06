@@ -1,0 +1,299 @@
+package httpapi
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log/slog"
+	"mime/multipart"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"paperproof/api/internal/auth"
+	"paperproof/api/internal/blob"
+	"paperproof/api/internal/ids"
+	"paperproof/api/internal/store"
+	"paperproof/api/internal/testdb"
+)
+
+type env struct {
+	srv    *httptest.Server
+	server *Server
+	blob   *blob.Memory
+	admin  *pgxpool.Pool
+}
+
+func newEnv(t *testing.T) *env {
+	app, admin := testdb.New(t)
+	mem := blob.NewMemory()
+	s := New(Options{DB: &store.DB{Pool: app}, Blob: mem, Log: slog.New(slog.NewTextHandler(io.Discard, nil)), MaxUploadMB: 10})
+	srv := httptest.NewServer(s.Handler())
+	t.Cleanup(srv.Close)
+	return &env{srv: srv, server: s, blob: mem, admin: admin}
+}
+
+// tenant creates a tenant + key directly (as ppctl does) and returns the key.
+func (e *env) tenant(t *testing.T, rateLimit int) (tenantID, key string) {
+	t.Helper()
+	ctx := context.Background()
+	tenantID = ids.New(ids.Tenant)
+	full, prefix, hash, err := auth.GenerateAPIKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []struct {
+		sql  string
+		args []any
+	}{
+		{"INSERT INTO tenants (id, name) VALUES ($1, 't')", []any{tenantID}},
+		{"INSERT INTO tenant_settings (tenant_id) VALUES ($1)", []any{tenantID}},
+		{"INSERT INTO api_keys (id, tenant_id, prefix, key_hash, name, rate_limit_per_min) VALUES ($1,$2,$3,$4,'k',$5)",
+			[]any{ids.New(ids.APIKey), tenantID, prefix, hash, rateLimit}},
+	} {
+		if _, err := e.admin.Exec(ctx, q.sql, q.args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return tenantID, full
+}
+
+func (e *env) upload(t *testing.T, key, filename string, data []byte) (*http.Response, map[string]any) {
+	t.Helper()
+	var body bytes.Buffer
+	mw := multipart.NewWriter(&body)
+	fw, _ := mw.CreateFormFile("file", filename)
+	_, _ = fw.Write(data)
+	_ = mw.Close()
+	req, _ := http.NewRequest(http.MethodPost, e.srv.URL+"/v1/documents", &body)
+	req.Header.Set("Content-Type", mw.FormDataContentType())
+	if key != "" {
+		req.Header.Set("Authorization", "Bearer "+key)
+	}
+	return do(t, req)
+}
+
+func (e *env) get(t *testing.T, key, path string) (*http.Response, map[string]any) {
+	req, _ := http.NewRequest(http.MethodGet, e.srv.URL+path, nil)
+	req.Header.Set("Authorization", "Bearer "+key)
+	return do(t, req)
+}
+
+func do(t *testing.T, req *http.Request) (*http.Response, map[string]any) {
+	t.Helper()
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out map[string]any
+	_ = json.NewDecoder(resp.Body).Decode(&out)
+	return resp, out
+}
+
+func pdf(tag string) []byte {
+	return []byte(fmt.Sprintf("%%PDF-1.4\n%% %s\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"+
+		"2 0 obj\n<< /Type /Pages /Kids [] /Count 1 >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%%%EOF\n", tag))
+}
+
+func TestUploadCreatesDocumentJobAndAudit(t *testing.T) {
+	e := newEnv(t)
+	tenantID, key := e.tenant(t, 600)
+	resp, body := e.upload(t, key, "../../etc/invoice.pdf", pdf("a"))
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("status %d: %v", resp.StatusCode, body)
+	}
+	doc := body["document"].(map[string]any)
+	id := doc["id"].(string)
+	if doc["original_filename"] != "invoice.pdf" || doc["status"] != "received" || body["deduplicated"] != false {
+		t.Fatalf("unexpected doc %v", body)
+	}
+	if resp.Header.Get("Location") != "/v1/documents/"+id {
+		t.Fatalf("location %q", resp.Header.Get("Location"))
+	}
+	if len(e.blob.Objects) != 1 {
+		t.Fatalf("objects %v", len(e.blob.Objects))
+	}
+	for k := range e.blob.Objects {
+		want := fmt.Sprintf("tenant/%s/raw/%s", tenantID, doc["sha256"])
+		if k != want {
+			t.Fatalf("key %q want %q", k, want)
+		}
+	}
+	var jobType, jobStatus string
+	if err := e.admin.QueryRow(context.Background(),
+		"SELECT type, status FROM jobs WHERE document_id = $1", id).Scan(&jobType, &jobStatus); err != nil {
+		t.Fatal(err)
+	}
+	if jobType != "preflight" || jobStatus != "queued" {
+		t.Fatalf("job %s/%s", jobType, jobStatus)
+	}
+	var audits int
+	_ = e.admin.QueryRow(context.Background(), "SELECT count(*) FROM audit_log WHERE target_id = $1", id).Scan(&audits)
+	if audits != 1 {
+		t.Fatalf("audit rows %d", audits)
+	}
+
+	resp, body = e.get(t, key, "/v1/documents/"+id)
+	if resp.StatusCode != 200 || len(body["jobs"].([]any)) != 1 {
+		t.Fatalf("get: %d %v", resp.StatusCode, body)
+	}
+}
+
+func TestDuplicateUploadIsDeduplicated(t *testing.T) {
+	e := newEnv(t)
+	_, key := e.tenant(t, 600)
+	_, first := e.upload(t, key, "a.pdf", pdf("dup"))
+	resp, second := e.upload(t, key, "renamed.pdf", pdf("dup"))
+	if resp.StatusCode != http.StatusOK || second["deduplicated"] != true {
+		t.Fatalf("status %d %v", resp.StatusCode, second)
+	}
+	if first["document"].(map[string]any)["id"] != second["document"].(map[string]any)["id"] {
+		t.Fatal("dedupe returned a different document")
+	}
+	var jobs int
+	_ = e.admin.QueryRow(context.Background(), "SELECT count(*) FROM jobs").Scan(&jobs)
+	if jobs != 1 {
+		t.Fatalf("jobs %d", jobs)
+	}
+}
+
+func TestTenantIsolation(t *testing.T) {
+	e := newEnv(t)
+	_, keyA := e.tenant(t, 600)
+	_, keyB := e.tenant(t, 600)
+	_, a := e.upload(t, keyA, "a.pdf", pdf("iso"))
+	id := a["document"].(map[string]any)["id"].(string)
+	if resp, _ := e.get(t, keyB, "/v1/documents/"+id); resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("tenant B saw tenant A's document: %d", resp.StatusCode)
+	}
+	_, list := e.get(t, keyB, "/v1/documents")
+	if n := len(list["documents"].([]any)); n != 0 {
+		t.Fatalf("tenant B lists %d docs", n)
+	}
+	// Same bytes uploaded by tenant B are a new document, not a cross-tenant dedupe.
+	resp, b := e.upload(t, keyB, "a.pdf", pdf("iso"))
+	if resp.StatusCode != http.StatusCreated || b["document"].(map[string]any)["id"] == id {
+		t.Fatalf("cross-tenant dedupe: %d %v", resp.StatusCode, b)
+	}
+}
+
+func TestUploadRejections(t *testing.T) {
+	e := newEnv(t)
+	_, key := e.tenant(t, 600)
+	cases := []struct {
+		name   string
+		key    string
+		data   []byte
+		status int
+		code   string
+	}{
+		{"no key", "", pdf("x"), 401, "unauthenticated"},
+		{"bad key", "pp_abcdefgh_" + string(bytes.Repeat([]byte("A"), 43)), pdf("x"), 401, "unauthenticated"},
+		{"disguised exe", key, append([]byte("MZ"), make([]byte, 64)...), 415, "unsupported_type"},
+		{"too large", key, append(pdf("big"), make([]byte, 11<<20)...), 413, "file_too_large"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			resp, body := e.upload(t, tc.key, "f.pdf", tc.data)
+			if resp.StatusCode != tc.status {
+				t.Fatalf("status %d want %d: %v", resp.StatusCode, tc.status, body)
+			}
+			if got := body["error"].(map[string]any)["code"]; got != tc.code {
+				t.Fatalf("code %v want %s", got, tc.code)
+			}
+		})
+	}
+	if len(e.blob.Objects) != 0 {
+		t.Fatal("rejected uploads must not be stored")
+	}
+}
+
+func TestRevokedKeyRejected(t *testing.T) {
+	e := newEnv(t)
+	tenantID, key := e.tenant(t, 600)
+	if _, err := e.admin.Exec(context.Background(), "UPDATE api_keys SET revoked_at = now() WHERE tenant_id = $1", tenantID); err != nil {
+		t.Fatal(err)
+	}
+	if resp, _ := e.get(t, key, "/v1/documents"); resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("revoked key got %d", resp.StatusCode)
+	}
+}
+
+func TestRateLimit(t *testing.T) {
+	e := newEnv(t)
+	_, key := e.tenant(t, 1) // burst floor is 5
+	var limited bool
+	for range 10 {
+		resp, _ := e.get(t, key, "/v1/documents")
+		if resp.StatusCode == http.StatusTooManyRequests {
+			limited = resp.Header.Get("Retry-After") != ""
+			break
+		}
+	}
+	if !limited {
+		t.Fatal("expected 429 with Retry-After")
+	}
+}
+
+func TestUploadBusyReturns503(t *testing.T) {
+	e := newEnv(t)
+	_, key := e.tenant(t, 600)
+	// Occupy every slot, as concurrent in-flight uploads would.
+	for {
+		if _, ok := e.server.acquireUploadSlot(); !ok {
+			break
+		}
+	}
+	resp, body := e.upload(t, key, "a.pdf", pdf("busy"))
+	if resp.StatusCode != http.StatusServiceUnavailable || resp.Header.Get("Retry-After") == "" {
+		t.Fatalf("status %d %v", resp.StatusCode, body)
+	}
+	if body["error"].(map[string]any)["code"] != "server_busy" {
+		t.Fatalf("body %v", body)
+	}
+}
+
+func TestReuploadAfterSoftDeleteCreatesNewDocument(t *testing.T) {
+	e := newEnv(t)
+	_, key := e.tenant(t, 600)
+	_, first := e.upload(t, key, "a.pdf", pdf("deleted"))
+	oldID := first["document"].(map[string]any)["id"].(string)
+	if _, err := e.admin.Exec(context.Background(), "UPDATE documents SET deleted_at = now() WHERE id = $1", oldID); err != nil {
+		t.Fatal(err)
+	}
+	resp, second := e.upload(t, key, "a.pdf", pdf("deleted"))
+	if resp.StatusCode != http.StatusCreated || second["deduplicated"] != false {
+		t.Fatalf("status %d %v", resp.StatusCode, second)
+	}
+	if second["document"].(map[string]any)["id"] == oldID {
+		t.Fatal("re-upload resolved to the soft-deleted document")
+	}
+}
+
+func TestReadyzHidesErrorDetails(t *testing.T) {
+	app, _ := testdb.New(t)
+	s := New(Options{DB: &store.DB{Pool: app}, Blob: &failingBlob{}, Log: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	srv := httptest.NewServer(s.Handler())
+	defer srv.Close()
+	resp, err := http.Get(srv.URL + "/readyz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusServiceUnavailable {
+		t.Fatalf("status %d", resp.StatusCode)
+	}
+	if strings.Contains(string(b), "172.18") || strings.Contains(string(b), "refused") {
+		t.Fatalf("readyz leaked details: %s", b)
+	}
+	if !strings.Contains(string(b), `"object_storage":"fail"`) || !strings.Contains(string(b), `"postgres":"ok"`) {
+		t.Fatalf("readyz body: %s", b)
+	}
+}

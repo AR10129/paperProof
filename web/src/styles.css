@@ -1,0 +1,25 @@
+:root { font-family: system-ui, sans-serif; color: #1d2433; background: #f6f7f9; }
+main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+h1 { margin: 0; font-size: 1.4rem; }
+input[type="password"] { width: 22rem; padding: 0.35rem 0.5rem; }
+.upload { margin: 1.25rem 0; padding: 1rem; background: #fff; border: 1px dashed #b6bcc8; border-radius: 6px; }
+.msg { margin: 0.5rem 0 0; font-size: 0.9rem; }
+.grid { display: grid; grid-template-columns: 1fr 380px; gap: 1rem; align-items: start; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 6px; overflow: hidden; }
+th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #eceef2; font-size: 0.9rem; }
+tbody tr { cursor: pointer; }
+tbody tr:hover, tr.sel { background: #eef3ff; }
+.empty { color: #7a8294; text-align: center; cursor: default; }
+aside { background: #fff; padding: 1rem; border-radius: 6px; font-size: 0.9rem; }
+aside h2 { margin-top: 0; font-size: 1.05rem; word-break: break-all; }
+dl { display: grid; grid-template-columns: 6rem 1fr; gap: 0.35rem 0.5rem; }
+dt { color: #7a8294; }
+dd { margin: 0; word-break: break-all; }
+.mono { font-family: ui-monospace, monospace; font-size: 0.8rem; }
+.badge { display: inline-block; padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.78rem; }
+.badge.good { background: #dff5e6; color: #146c2e; }
+.badge.busy { background: #fff3d6; color: #8a5a00; }
+.badge.bad { background: #fde2e1; color: #a1251b; }
+.reason { color: #a1251b; font-size: 0.8rem; margin-top: 0.2rem; }
+.jobs { padding-left: 1rem; }

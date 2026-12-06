@@ -1,0 +1,189 @@
+# paperProof local stack. Run from the repo root: `make up`
+# (= docker compose -f deploy/docker-compose.yml --env-file .env up -d --build).
+name: paperproof
+
+x-s3-env: &s3-env
+  PP_S3_ACCESS_KEY: ${PP_S3_ACCESS_KEY:?set in .env}
+  PP_S3_SECRET_KEY: ${PP_S3_SECRET_KEY:?set in .env}
+  PP_S3_BUCKET: paperproof
+
+networks:
+  # Fixed subnet so Caddy has a known address: the api only believes
+  # X-Forwarded-For from that one peer (PP_TRUSTED_PROXIES).
+  default:
+    ipam:
+      config: [{subnet: 172.29.0.0/24}]
+  # The worker parses hostile files: it gets no route to the internet, only to
+  # Postgres, object storage and the collector. (M4 adds an egress proxy that
+  # allow-lists the LLM endpoint.)
+  sandbox:
+    internal: true
+
+volumes:
+  pgdata: {}
+  s3data: {}
+  promdata: {}
+  grafanadata: {}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: paperproof
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      PP_API_DB_PASSWORD: ${PP_API_DB_PASSWORD:?set in .env}
+      PP_WORKER_DB_PASSWORD: ${PP_WORKER_DB_PASSWORD:?set in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    ports: ["127.0.0.1:5432:5432"] # dev only: tests run from the host
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d paperproof"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [default, sandbox]
+
+  migrate:
+    image: migrate/migrate:v4.18.1
+    command: ["-path", "/migrations", "-database",
+              "postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/paperproof?sslmode=disable", "up"]
+    volumes: ["../migrations:/migrations:ro"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: "no"
+
+  s3:
+    image: chrislusf/seaweedfs:4.00
+    entrypoint: ["/bin/sh", "/entrypoint-pp.sh"]
+    environment:
+      S3_ACCESS_KEY: ${PP_S3_ACCESS_KEY:?set in .env}
+      S3_SECRET_KEY: ${PP_S3_SECRET_KEY:?set in .env}
+    volumes:
+      - s3data:/data
+      - ./seaweedfs/entrypoint.sh:/entrypoint-pp.sh:ro
+    ports: ["127.0.0.1:8333:8333"]
+    networks: [default, sandbox]
+
+  storage-init:
+    build: {context: ../worker, dockerfile: ../deploy/Dockerfile.worker}
+    image: paperproof-worker:dev
+    entrypoint: ["python", "-m", "paperproof_worker.tools.ensure_bucket"]
+    environment:
+      <<: *s3-env
+      PP_S3_ENDPOINT_URL: http://s3:8333
+    depends_on: [s3]
+    restart: "no"
+
+  api:
+    build: {context: ../api, dockerfile: ../deploy/Dockerfile.api}
+    image: paperproof-api:dev
+    environment:
+      <<: *s3-env
+      PP_DATABASE_URL: postgres://pp_api:${PP_API_DB_PASSWORD}@postgres:5432/paperproof?sslmode=disable
+      PP_S3_ENDPOINT: s3:8333
+      PP_S3_USE_SSL: "false"
+      PP_MAX_UPLOAD_MB: "100"
+      # 4 concurrent uploads x 100 MB (+ multipart overhead) fits the 512 MB spool below.
+      PP_MAX_CONCURRENT_UPLOADS: "4"
+      PP_TRUSTED_PROXIES: 172.29.0.10/32
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      storage-init: {condition: service_completed_successfully}
+    read_only: true
+    tmpfs: ["/tmp:size=512m"] # upload spooling; see PP_MAX_CONCURRENT_UPLOADS
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/api", "-healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # Operator CLI, run on demand: `docker compose ... run --rm ppctl create-tenant -name X`.
+  # The only service that holds the Postgres superuser credentials; the
+  # internet-facing api never sees them.
+  ppctl:
+    image: paperproof-api:dev
+    profiles: [tools]
+    entrypoint: ["/usr/local/bin/ppctl"]
+    environment:
+      PP_ADMIN_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/paperproof?sslmode=disable
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: "no"
+
+  worker:
+    image: paperproof-worker:dev
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      storage-init: {condition: service_completed_successfully}
+    environment:
+      <<: *s3-env
+      PP_DATABASE_URL: postgresql://pp_worker:${PP_WORKER_DB_PASSWORD}@postgres:5432/paperproof
+      PP_S3_ENDPOINT_URL: http://s3:8333
+      PP_JOB_TYPES: preflight
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    networks: [sandbox]
+    # Sandbox (ARCHITECTURE §7): non-root, read-only FS, no capabilities, limits.
+    user: "10001:10001"
+    read_only: true
+    tmpfs: ["/tmp:size=512m"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 256
+    mem_limit: 2g
+    cpus: 2
+    stop_grace_period: 60s
+    restart: unless-stopped
+
+  web:
+    build: {context: ../web, dockerfile: ../deploy/Dockerfile.web}
+    image: paperproof-web:dev
+    volumes: ["./caddy/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    ports: ["127.0.0.1:8000:80"]
+    networks:
+      default: {ipv4_address: 172.29.0.10}
+    depends_on: [api]
+    restart: unless-stopped
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.140.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes: ["./otel/collector.yaml:/etc/otelcol/config.yaml:ro"]
+    depends_on: [jaeger]
+    networks: [default, sandbox]
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.64.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports: ["127.0.0.1:16686:16686"]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafanadata:/var/lib/grafana
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [prometheus, jaeger]
+    restart: unless-stopped
