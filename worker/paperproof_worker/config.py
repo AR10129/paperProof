@@ -6,12 +6,23 @@ import os
 import socket
 from dataclasses import dataclass, field
 
+from paperproof_worker.stages.base import ProcessingConfig
+
 
 def _req(name: str) -> str:
     v = os.environ.get(name, "")
     if not v:
         raise RuntimeError(f"{name} is required")
     return v
+
+
+def _parser(name: str) -> str:
+    """Fail at startup, not per job, on an unknown PP_PARSER."""
+    from paperproof_worker.parse.versions import ADAPTERS  # light import (no parser libs)
+
+    if name not in ADAPTERS:
+        raise RuntimeError(f"PP_PARSER={name!r} is not a known parser (known: {', '.join(ADAPTERS)})")
+    return name
 
 
 @dataclass(frozen=True)
@@ -27,7 +38,8 @@ class Config:
     heartbeat_interval_s: float = 30.0
     reap_interval_s: float = 30.0
     otlp_enabled: bool = False
-    extra: dict[str, str] = field(default_factory=dict)
+    proc: ProcessingConfig = field(default_factory=ProcessingConfig)
+    rlimit_as_mb: int = 6144
 
     @classmethod
     def from_env(cls) -> Config:
@@ -43,4 +55,16 @@ class Config:
             ),
             poll_interval_s=float(os.environ.get("PP_POLL_INTERVAL_S", "2")),
             otlp_enabled=bool(os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT")),
+            proc=ProcessingConfig(
+                parser=_parser(os.environ.get("PP_PARSER", "docling")),
+                scratch_dir=os.environ.get("PP_SCRATCH_DIR") or None,
+                max_pages=int(os.environ.get("PP_MAX_PAGES", "500")),
+                preflight_timeout_s=float(os.environ.get("PP_PREFLIGHT_TIMEOUT_S", "600")),
+                parse_timeout_per_page_s=float(os.environ.get("PP_PARSE_TIMEOUT_PER_PAGE_S", "30")),
+                parse_timeout_max_s=float(os.environ.get("PP_PARSE_TIMEOUT_MAX_S", "3600")),
+                supported_languages=tuple(
+                    x.strip() for x in os.environ.get("PP_SUPPORTED_LANGUAGES", "en").split(",") if x.strip()
+                ),
+            ),
+            rlimit_as_mb=int(os.environ.get("PP_CHILD_RLIMIT_AS_MB", "6144")),
         )

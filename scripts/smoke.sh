@@ -21,13 +21,42 @@ done
 curl -fsS "$BASE/readyz" >/dev/null || fail "api not ready"
 
 echo "→ seed tenant"
-KEY=$("${COMPOSE[@]}" run --rm -T ppctl create-tenant -name "smoke-$(date +%s)" 2>/dev/null \
-  | sed -n 's/^api_key=//p' | tr -d '\r')
-[ -n "$KEY" ] || fail "no api key from ppctl"
+# Retried: right after `compose up` the one-off ppctl container can fail transiently.
+# `|| true` keeps set -e/pipefail from exiting silently before fail() reports why.
+KEY=""
+for _ in 1 2 3; do
+  KEY=$("${COMPOSE[@]}" run --rm -T ppctl create-tenant -name "smoke-$(date +%s%N)" 2>"$TMP/ppctl.err" \
+    | sed -n 's/^api_key=//p' | tr -d '\r' || true)
+  [ -n "$KEY" ] && break
+  sleep 3
+done
+[ -n "$KEY" ] || fail "no api key from ppctl: $(tail -5 "$TMP/ppctl.err")"
 AUTH=(-H "Authorization: Bearer $KEY")
 
-printf '%%PDF-1.4\n%% smoke %s\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 1 >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%%%EOF\n' \
-  "$(date +%s%N)" > "$TMP/smoke.pdf"
+# A real one-page PDF with a text layer (unique per run so dedupe is tested from scratch).
+"$PY" - "$TMP/smoke.pdf" "$(date +%s%N)" <<'PYEOF'
+import sys
+path, tag = sys.argv[1], sys.argv[2]
+NL = bytes([10])
+text = f"BT /F1 14 Tf 72 720 Td (Smoke invoice INV-{tag[-8:]}) Tj 0 -24 Td (Total due: 125.00) Tj ET".encode()
+objs = [
+    b"<< /Type /Catalog /Pages 2 0 R >>",
+    b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    b"<< /Length %d >>" % len(text) + NL + b"stream" + NL + text + NL + b"endstream",
+    b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+]
+out, offsets = bytearray(b"%PDF-1.4" + NL), []
+for i, o in enumerate(objs, 1):
+    offsets.append(len(out))
+    out += b"%d 0 obj" % i + NL + o + NL + b"endobj" + NL
+xref = len(out)
+out += b"xref" + NL + b"0 %d" % (len(objs) + 1) + NL + b"0000000000 65535 f " + NL
+out += b"".join(b"%010d 00000 n " % off + NL for off in offsets)
+out += b"trailer" + NL + b"<< /Size %d /Root 1 0 R >>" % (len(objs) + 1) + NL
+out += b"startxref" + NL + b"%d" % xref + NL + b"%%EOF" + NL
+open(path, "wb").write(bytes(out))
+PYEOF
 
 echo "→ upload"
 CODE=$(curl -sS -o "$TMP/up.json" -w '%{http_code}' "${AUTH[@]}" -F "file=@$TMP/smoke.pdf" "$BASE/v1/documents")
@@ -36,18 +65,27 @@ DOC=$(json "d['document']['id']" < "$TMP/up.json")
 TRACE=$(json "d['document']['trace_id']" < "$TMP/up.json")
 echo "  document=$DOC trace=$TRACE"
 
-echo "→ wait for worker"
+echo "→ wait for preflight + parse"
 STATUS=""
-for _ in $(seq 1 60); do
+for _ in $(seq 1 120); do
   STATUS=$(curl -fsS "${AUTH[@]}" "$BASE/v1/documents/$DOC" | json "d['document']['status']")
-  [ "$STATUS" = preflighted ] && break
-  case "$STATUS" in failed*) fail "document failed: $STATUS";; esac
+  [ "$STATUS" = parsed ] && break
+  case "$STATUS" in failed*) fail "document failed: $STATUS: $(curl -fsS "${AUTH[@]}" "$BASE/v1/documents/$DOC")";; esac
   sleep 1
 done
-[ "$STATUS" = preflighted ] || fail "status stuck at $STATUS"
-JOB=$(curl -fsS "${AUTH[@]}" "$BASE/v1/documents/$DOC" | json "d['jobs'][0]['status']")
-[ "$JOB" = succeeded ] || fail "preflight job status $JOB"
-echo "  status=$STATUS job=$JOB"
+[ "$STATUS" = parsed ] || fail "status stuck at $STATUS"
+curl -fsS "${AUTH[@]}" "$BASE/v1/documents/$DOC" > "$TMP/doc.json"
+JOBS=$(json "' '.join(j['type'] + ':' + j['status'] for j in d['jobs'])" < "$TMP/doc.json")
+[ "$JOBS" = "preflight:succeeded parse:succeeded" ] || fail "jobs: $JOBS"
+[ "$(json "d['pages'][0]['page_kind']" < "$TMP/doc.json")" = native_text ] || fail "page kind: $(cat "$TMP/doc.json")"
+echo "  status=$STATUS jobs=[$JOBS]"
+
+echo "→ IR"
+CODE=$(curl -sS -o "$TMP/ir.json" -w '%{http_code}' "${AUTH[@]}" "$BASE/v1/documents/$DOC/ir")
+[ "$CODE" = 200 ] || fail "IR status $CODE"
+[ "$(json "d['ir_version']" < "$TMP/ir.json")" = 1.0 ] || fail "IR version"
+json "' '.join(b['text'] for b in d['blocks'])" < "$TMP/ir.json" | grep -q "Total due: 125.00" || fail "IR text missing"
+echo "  parser=$(json "d['parser']['name']" < "$TMP/ir.json") blocks=$(json "len(d['blocks'])" < "$TMP/ir.json")"
 
 echo "→ duplicate upload"
 CODE=$(curl -sS -o "$TMP/dup.json" -w '%{http_code}' "${AUTH[@]}" -F "file=@$TMP/smoke.pdf" "$BASE/v1/documents")
@@ -71,4 +109,4 @@ for _ in $(seq 1 30); do
 done
 [ "$SERVICES" = "api,worker" ] || fail "trace $TRACE services=[$SERVICES], want api,worker"
 
-echo "PASS: upload → queue → worker → status, dedupe, rejections, cross-service trace"
+echo "PASS: upload → preflight → parse → IR, pages, dedupe, rejections, cross-service trace"

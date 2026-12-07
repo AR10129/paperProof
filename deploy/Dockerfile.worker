@@ -1,17 +1,64 @@
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim AS base
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
+# Worker image (ADR-0018). Targets:
+#   runtime (default)  production worker: venv + system tools + baked Docling models
+#   test               runtime + dev deps + tests (CI and the parser bake-off run here)
+
+# ---- system tools shared by every target ------------------------------------
+FROM python:3.12-slim AS os
+# qpdf: check/repair/encryption; tesseract (+OSD): OCR + orientation;
+# libreoffice-writer-nogui: DOCX -> PDF; fonts: rendering of converted DOCX.
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
+    rm -f /etc/apt/apt.conf.d/docker-clean \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends \
+      qpdf tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd \
+      libreoffice-writer-nogui fonts-dejavu-core fonts-liberation2 \
+      libglib2.0-0 libgl1
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    # Read-only root FS: every cache goes to the /tmp tmpfs.
+    HOME=/tmp XDG_CACHE_HOME=/tmp/.cache TORCH_HOME=/tmp/.cache/torch \
+    HF_HOME=/opt/hf HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+    PP_DOCLING_ARTIFACTS=/opt/docling-models OMP_NUM_THREADS=2
+
+# ---- python deps -------------------------------------------------------------
+FROM os AS build
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --no-install-project
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev --extra docling --no-install-project
 COPY paperproof_worker ./paperproof_worker
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev
+COPY --from=schemas . ./schemas
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev --extra docling
+# Bake Docling's layout + table models in: the worker has no internet (sandbox net).
+RUN HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 HOME=/root \
+    /app/.venv/bin/docling-tools models download layout tableformer -o /opt/docling-models
 
-FROM python:3.12-slim
-RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin worker
-COPY --from=base /app /app
-ENV PATH=/app/.venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+# ---- production --------------------------------------------------------------
+FROM os AS runtime
+# /scratch: mount point for the disk scratch volume; a new named volume copies this owner.
+RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin worker \
+ && install -d -o 10001 -g 10001 -m 0700 /scratch
+COPY --from=build /app /app
+COPY --from=build /opt/docling-models /opt/docling-models
+ENV PATH=/app/.venv/bin:$PATH PP_SCHEMAS_DIR=/app/schemas
 WORKDIR /app
 USER 10001:10001
 ENTRYPOINT ["paperproof-worker"]
+
+# ---- tests / bake-off ----------------------------------------------------------
+FROM build AS test
+# Dev tools only; no need to byte-compile the whole venv (torch) a second time.
+RUN --mount=type=cache,target=/root/.cache/uv \
+    UV_COMPILE_BYTECODE=0 uv sync --frozen --extra docling --inexact
+COPY tests ./tests
+COPY bakeoff ./bakeoff
+COPY scripts ./scripts
+COPY --from=migrations . /migrations
+COPY --from=schemas . /schemas
+ENV PATH=/app/.venv/bin:$PATH PP_SCHEMAS_DIR=/app/schemas
+ENTRYPOINT []
+CMD ["pytest", "-q"]

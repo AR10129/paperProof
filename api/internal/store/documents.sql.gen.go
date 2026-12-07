@@ -344,3 +344,54 @@ func (q *Queries) ListJobsForDocument(ctx context.Context, arg ListJobsForDocume
 	}
 	return items, nil
 }
+
+const listPagesForDocument = `-- name: ListPagesForDocument :many
+SELECT page_no, width, height, rotation, deskew_angle, page_kind, blank, page_label
+FROM pages WHERE tenant_id = $1 AND document_id = $2
+ORDER BY page_no
+`
+
+type ListPagesForDocumentParams struct {
+	TenantID   string `json:"tenant_id"`
+	DocumentID string `json:"document_id"`
+}
+
+type ListPagesForDocumentRow struct {
+	PageNo      int32          `json:"page_no"`
+	Width       pgtype.Numeric `json:"width"`
+	Height      pgtype.Numeric `json:"height"`
+	Rotation    int16          `json:"rotation"`
+	DeskewAngle float32        `json:"deskew_angle"`
+	PageKind    string         `json:"page_kind"`
+	Blank       bool           `json:"blank"`
+	PageLabel   pgtype.Text    `json:"page_label"`
+}
+
+func (q *Queries) ListPagesForDocument(ctx context.Context, arg ListPagesForDocumentParams) ([]ListPagesForDocumentRow, error) {
+	rows, err := q.db.Query(ctx, listPagesForDocument, arg.TenantID, arg.DocumentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListPagesForDocumentRow{}
+	for rows.Next() {
+		var i ListPagesForDocumentRow
+		if err := rows.Scan(
+			&i.PageNo,
+			&i.Width,
+			&i.Height,
+			&i.Rotation,
+			&i.DeskewAngle,
+			&i.PageKind,
+			&i.Blank,
+			&i.PageLabel,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

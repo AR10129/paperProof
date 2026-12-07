@@ -25,6 +25,11 @@ SELECT id, type, status, attempts, max_attempts, error, created_at, started_at, 
 FROM jobs WHERE tenant_id = $1 AND document_id = $2
 ORDER BY created_at, id;
 
+-- name: ListPagesForDocument :many
+SELECT page_no, width, height, rotation, deskew_angle, page_kind, blank, page_label
+FROM pages WHERE tenant_id = $1 AND document_id = $2
+ORDER BY page_no;
+
 -- name: InsertJob :one
 -- Returns no rows when the idempotency key already exists.
 INSERT INTO jobs (id, tenant_id, document_id, type, priority, idempotency_key, input, versions, traceparent)

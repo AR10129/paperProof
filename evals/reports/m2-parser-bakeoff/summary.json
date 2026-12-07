@@ -1,0 +1,130 @@
+[
+ {
+  "parser": "docling",
+  "version": "docling 2.156.0 / adapter 2",
+  "errors": 0,
+  "cer": 0.0016,
+  "wer": 0.0042,
+  "bow_f1": 0.9971,
+  "table_adj_f1": 0.9817,
+  "table_count_exact": 1.0,
+  "s_per_page_mean": 10.024,
+  "s_per_page_p95": 16.254,
+  "init_s": 23.88,
+  "peak_rss_mb": 1545,
+  "by_variant": {
+   "native": {
+    "n": 15,
+    "cer": 0.0,
+    "bow_f1": 1.0,
+    "table_adj_f1": 1.0
+   },
+   "scanned": {
+    "n": 12,
+    "cer": 0.0022,
+    "bow_f1": 0.9928,
+    "table_adj_f1": 0.9387
+   },
+   "rotated": {
+    "n": 3,
+    "cer": 0.0006,
+    "bow_f1": 0.9956,
+    "table_adj_f1": 0.9774
+   },
+   "skewed": {
+    "n": 4,
+    "cer": 0.0,
+    "bow_f1": 1.0,
+    "table_adj_f1": null
+   },
+   "mixed": {
+    "n": 5,
+    "cer": 0.0007,
+    "bow_f1": 0.9975,
+    "table_adj_f1": 0.9909
+   },
+   "docx": {
+    "n": 5,
+    "cer": 0.0101,
+    "bow_f1": 0.9933,
+    "table_adj_f1": 1.0
+   },
+   "photo": {
+    "n": 4,
+    "cer": 0.0,
+    "bow_f1": 1.0,
+    "table_adj_f1": 1.0
+   },
+   "tiff": {
+    "n": 2,
+    "cer": 0.0,
+    "bow_f1": 1.0,
+    "table_adj_f1": null
+   }
+  }
+ },
+ {
+  "parser": "pymupdf-tesseract",
+  "version": "pymupdf 2.2 / adapter 2",
+  "errors": 0,
+  "cer": 0.0094,
+  "wer": 0.0184,
+  "bow_f1": 0.9867,
+  "table_adj_f1": 0.9323,
+  "table_count_exact": 0.9394,
+  "s_per_page_mean": 3.563,
+  "s_per_page_p95": 6.102,
+  "init_s": 0.3,
+  "peak_rss_mb": 875,
+  "by_variant": {
+   "native": {
+    "n": 15,
+    "cer": 0.0022,
+    "bow_f1": 0.9908,
+    "table_adj_f1": 1.0
+   },
+   "scanned": {
+    "n": 12,
+    "cer": 0.0109,
+    "bow_f1": 0.9839,
+    "table_adj_f1": 0.8943
+   },
+   "rotated": {
+    "n": 3,
+    "cer": 0.0159,
+    "bow_f1": 0.9859,
+    "table_adj_f1": 0.9409
+   },
+   "skewed": {
+    "n": 4,
+    "cer": 0.0001,
+    "bow_f1": 0.9988,
+    "table_adj_f1": null
+   },
+   "mixed": {
+    "n": 5,
+    "cer": 0.0033,
+    "bow_f1": 0.9844,
+    "table_adj_f1": 0.9576
+   },
+   "docx": {
+    "n": 5,
+    "cer": 0.0101,
+    "bow_f1": 0.9933,
+    "table_adj_f1": 1.0
+   },
+   "photo": {
+    "n": 4,
+    "cer": 0.0476,
+    "bow_f1": 0.9574,
+    "table_adj_f1": 0.75
+   },
+   "tiff": {
+    "n": 2,
+    "cer": 0.0001,
+    "bow_f1": 0.9988,
+    "table_adj_f1": null
+   }
+  }
+ }
+]

@@ -9,6 +9,9 @@ export interface DocumentSummary {
   mime: string;
   size_bytes: number;
   sha256: string;
+  page_count?: number;
+  language?: string;
+  ir_version?: string;
   trace_id?: string;
   created_at: string;
   updated_at: string;
@@ -22,6 +25,22 @@ export interface Job {
   max_attempts: number;
   error?: { code: string; message: string; retryable: boolean };
   duration_ms?: number;
+}
+
+export interface Page {
+  page_no: number;
+  width: number;
+  height: number;
+  rotation: number;
+  deskew_angle: number;
+  page_kind: "native_text" | "scanned" | "mixed";
+  blank: boolean;
+}
+
+export interface DocumentDetail {
+  document: DocumentSummary;
+  jobs: Job[];
+  pages: Page[];
 }
 
 export class ApiError extends Error {
@@ -50,8 +69,19 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
 export const listDocuments = () =>
   call<{ documents: DocumentSummary[] }>("/v1/documents?limit=100").then((r) => r.documents);
 
-export const getDocument = (id: string) =>
-  call<{ document: DocumentSummary; jobs: Job[] }>(`/v1/documents/${encodeURIComponent(id)}`);
+export const getDocument = (id: string) => call<DocumentDetail>(`/v1/documents/${encodeURIComponent(id)}`);
+
+/** The parse output (Document IR v1) as a Blob, fetched with the API key. */
+export async function getIR(id: string): Promise<Blob> {
+  const res = await fetch(`/v1/documents/${encodeURIComponent(id)}/ir`, {
+    headers: { Authorization: `Bearer ${getKey()}` },
+  });
+  if (!res.ok) {
+    const e = (await res.json().catch(() => ({})))?.error ?? {};
+    throw new ApiError(res.status, e.code ?? "error", e.message ?? res.statusText);
+  }
+  return res.blob();
+}
 
 export function uploadDocument(file: File) {
   const fd = new FormData();

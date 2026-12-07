@@ -37,6 +37,8 @@ type documentDTO struct {
 	SizeBytes        int64      `json:"size_bytes"`
 	SHA256           string     `json:"sha256"`
 	PageCount        *int32     `json:"page_count,omitempty"`
+	Language         *string    `json:"language,omitempty"`
+	IRVersion        *string    `json:"ir_version,omitempty"`
 	TraceID          *string    `json:"trace_id,omitempty"`
 	CreatedAt        time.Time  `json:"created_at"`
 	UpdatedAt        time.Time  `json:"updated_at"`
@@ -81,8 +83,35 @@ func toDocumentDTO(d store.Document) documentDTO {
 	return documentDTO{
 		ID: d.ID, Status: d.Status, StatusReason: textPtr(d.StatusReason),
 		OriginalFilename: d.OriginalFilename, Mime: d.Mime, SizeBytes: d.SizeBytes, SHA256: d.Sha256,
-		PageCount: int4Ptr(d.PageCount), TraceID: textPtr(d.TraceID),
+		PageCount: int4Ptr(d.PageCount), Language: textPtr(d.Language), IRVersion: textPtr(d.IrVersion),
+		TraceID:   textPtr(d.TraceID),
 		CreatedAt: d.CreatedAt.Time, UpdatedAt: d.UpdatedAt.Time, FinalizedAt: tsPtr(d.FinalizedAt),
+	}
+}
+
+type pageDTO struct {
+	PageNo      int32   `json:"page_no"`
+	Width       float64 `json:"width"`
+	Height      float64 `json:"height"`
+	Rotation    int16   `json:"rotation"`
+	DeskewAngle float32 `json:"deskew_angle"`
+	PageKind    string  `json:"page_kind"`
+	Blank       bool    `json:"blank"`
+	PageLabel   *string `json:"page_label,omitempty"`
+}
+
+func numF(n pgtype.Numeric) float64 {
+	f, err := n.Float64Value()
+	if err != nil || !f.Valid {
+		return 0
+	}
+	return f.Float64
+}
+
+func toPageDTO(p store.ListPagesForDocumentRow) pageDTO {
+	return pageDTO{
+		PageNo: p.PageNo, Width: numF(p.Width), Height: numF(p.Height), Rotation: p.Rotation,
+		DeskewAngle: p.DeskewAngle, PageKind: p.PageKind, Blank: p.Blank, PageLabel: textPtr(p.PageLabel),
 	}
 }
 
@@ -311,12 +340,17 @@ func (s *Server) handleGetDocument(w http.ResponseWriter, r *http.Request) {
 	}
 	var doc store.Document
 	var jobs []store.ListJobsForDocumentRow
+	var pages []store.ListPagesForDocumentRow
 	err := s.db.InTenant(ctx, p.TenantID, func(q *store.Queries) (err error) {
 		if doc, err = q.GetDocument(ctx, store.GetDocumentParams{TenantID: p.TenantID, ID: id}); err != nil {
 			return err
 		}
 		jobs, err = q.ListJobsForDocument(ctx, store.ListJobsForDocumentParams{
 			TenantID: p.TenantID, DocumentID: pgtype.Text{String: id, Valid: true}})
+		if err != nil {
+			return err
+		}
+		pages, err = q.ListPagesForDocument(ctx, store.ListPagesForDocumentParams{TenantID: p.TenantID, DocumentID: id})
 		return err
 	})
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -331,7 +365,52 @@ func (s *Server) handleGetDocument(w http.ResponseWriter, r *http.Request) {
 	for _, j := range jobs {
 		jd = append(jd, toJobDTO(j))
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"document": toDocumentDTO(doc), "jobs": jd})
+	pd := make([]pageDTO, 0, len(pages))
+	for _, pg := range pages {
+		pd = append(pd, toPageDTO(pg))
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"document": toDocumentDTO(doc), "jobs": jd, "pages": pd})
+}
+
+// handleGetIR streams the document's IR v1 JSON (409 until parse has produced it).
+func (s *Server) handleGetIR(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	p := principal(ctx)
+	id := r.PathValue("id")
+	if !ids.HasPrefix(id, ids.Document) {
+		writeError(w, r, http.StatusNotFound, "not_found", "document not found")
+		return
+	}
+	var doc store.Document
+	err := s.db.InTenant(ctx, p.TenantID, func(q *store.Queries) (err error) {
+		doc, err = q.GetDocument(ctx, store.GetDocumentParams{TenantID: p.TenantID, ID: id})
+		return err
+	})
+	if errors.Is(err, pgx.ErrNoRows) {
+		writeError(w, r, http.StatusNotFound, "not_found", "document not found")
+		return
+	}
+	if err != nil {
+		s.internalError(w, r, "get document", err)
+		return
+	}
+	if !doc.IrKey.Valid {
+		writeError(w, r, http.StatusConflict, "not_ready", "the document has not been parsed yet (status: "+doc.Status+")")
+		return
+	}
+	body, size, err := s.blob.Get(ctx, doc.IrKey.String)
+	if err != nil {
+		s.internalError(w, r, "read IR", err)
+		return
+	}
+	defer body.Close()
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
+	if doc.IrVersion.Valid {
+		w.Header().Set("X-IR-Version", doc.IrVersion.String)
+	}
+	w.WriteHeader(http.StatusOK)
+	_, _ = io.Copy(w, body)
 }
 
 func (s *Server) handleListDocuments(w http.ResponseWriter, r *http.Request) {

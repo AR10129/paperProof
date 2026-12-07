@@ -1,6 +1,7 @@
 package blob
 
 import (
+	"bytes"
 	"context"
 	"io"
 	"sync"
@@ -30,6 +31,16 @@ func (m *Memory) Exists(_ context.Context, key string) (bool, error) {
 	defer m.mu.Unlock()
 	_, ok := m.Objects[key]
 	return ok, nil
+}
+
+func (m *Memory) Get(_ context.Context, key string) (io.ReadCloser, int64, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	b, ok := m.Objects[key]
+	if !ok {
+		return nil, 0, ErrNotFound
+	}
+	return io.NopCloser(bytes.NewReader(b)), int64(len(b)), nil
 }
 
 func (m *Memory) Ping(context.Context) error { return nil }

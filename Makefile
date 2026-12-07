@@ -5,7 +5,7 @@ COMPOSE := docker compose -f deploy/docker-compose.yml --env-file .env
 # 127.0.0.1, not localhost: libpq may try ::1 first and hang on Windows.
 ADMIN_DSN ?= postgresql://postgres:$$(grep ^POSTGRES_PASSWORD= .env | cut -d= -f2)@127.0.0.1:5432/paperproof
 
-.PHONY: env up down logs ps seed smoke test test-go test-py lint lint-go lint-py lint-web sqlc
+.PHONY: worker-test-image test-worker-image bakeoff env up down logs ps seed smoke test test-go test-py lint lint-go lint-py lint-web sqlc
 
 env:
 	@test -f .env || (cp .env.example .env && echo "created .env from .env.example")
@@ -36,6 +36,22 @@ test-go:
 
 test-py:
 	cd worker && PP_TEST_ADMIN_DATABASE_URL="$(ADMIN_DSN)" uv run pytest -q
+
+# Worker test image: the full suite incl. qpdf/tesseract/libreoffice/docling (needs `make up` for Postgres).
+WORKER_TEST_IMAGE := paperproof-worker:test
+worker-test-image:
+	docker build --target test --build-context schemas=schemas --build-context migrations=migrations \
+	  -f deploy/Dockerfile.worker -t $(WORKER_TEST_IMAGE) worker
+
+test-worker-image: worker-test-image
+	docker run --rm --network paperproof_default \
+	  -e PP_TEST_ADMIN_DATABASE_URL="postgresql://postgres:$$(grep ^POSTGRES_PASSWORD= .env | cut -d= -f2)@postgres:5432/paperproof" \
+	  $(WORKER_TEST_IMAGE) pytest -q -ra
+
+# M2 parser bake-off (ADR-0019): 50 synthetic docs, both parsers; report in evals/reports/m2-parser-bakeoff/.
+bakeoff: worker-test-image
+	docker run --rm -v "$(CURDIR)/evals/reports/m2-parser-bakeoff:/out" $(WORKER_TEST_IMAGE) \
+	  sh -c 'python -m bakeoff.run --out /tmp/bakeoff && cp /tmp/bakeoff/REPORT.md /tmp/bakeoff/summary.json /tmp/bakeoff/results-*.json /out/'
 
 lint: lint-go lint-py lint-web
 

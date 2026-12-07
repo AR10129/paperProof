@@ -88,6 +88,25 @@ type Job struct {
 	CostUsd        pgtype.Numeric     `json:"cost_usd"`
 }
 
+type Page struct {
+	DocumentID    string             `json:"document_id"`
+	PageNo        int32              `json:"page_no"`
+	TenantID      string             `json:"tenant_id"`
+	Width         pgtype.Numeric     `json:"width"`
+	Height        pgtype.Numeric     `json:"height"`
+	Rotation      int16              `json:"rotation"`
+	DeskewAngle   float32            `json:"deskew_angle"`
+	PageKind      string             `json:"page_kind"`
+	Blank         bool               `json:"blank"`
+	TextCoverage  pgtype.Float4      `json:"text_coverage"`
+	ImageCoverage pgtype.Float4      `json:"image_coverage"`
+	ImageKey      pgtype.Text        `json:"image_key"`
+	PageLabel     pgtype.Text        `json:"page_label"`
+	PageLabelConf pgtype.Float4      `json:"page_label_conf"`
+	CreatedAt     pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt     pgtype.Timestamptz `json:"updated_at"`
+}
+
 type Tenant struct {
 	ID        string             `json:"id"`
 	Name      string             `json:"name"`

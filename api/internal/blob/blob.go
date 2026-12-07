@@ -14,8 +14,12 @@ import (
 type Store interface {
 	Put(ctx context.Context, key string, r io.Reader, size int64, contentType string) error
 	Exists(ctx context.Context, key string) (bool, error)
+	// Get streams an object; ErrNotFound when it does not exist. Caller closes.
+	Get(ctx context.Context, key string) (io.ReadCloser, int64, error)
 	Ping(ctx context.Context) error
 }
+
+var ErrNotFound = errors.New("object not found")
 
 type S3 struct {
 	client *minio.Client
@@ -48,6 +52,23 @@ func (s *S3) Exists(ctx context.Context, key string) (bool, error) {
 		return false, nil
 	}
 	return false, err
+}
+
+func (s *S3) Get(ctx context.Context, key string) (io.ReadCloser, int64, error) {
+	obj, err := s.client.GetObject(ctx, s.bucket, key, minio.GetObjectOptions{})
+	if err != nil {
+		return nil, 0, err
+	}
+	st, err := obj.Stat()
+	if err != nil {
+		_ = obj.Close()
+		var er minio.ErrorResponse
+		if errors.As(err, &er) && (er.Code == "NoSuchKey" || er.StatusCode == 404) {
+			return nil, 0, ErrNotFound
+		}
+		return nil, 0, err
+	}
+	return obj, st.Size, nil
 }
 
 func (s *S3) Ping(ctx context.Context) error {
