@@ -1,0 +1,399 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paperproof.dev/schemas/ir/document_ir.v1.json",
+  "title": "DocumentIR",
+  "description": "Canonical parse output (ARCHITECTURE §4). Everything after parse reads only this. Coordinates are PDF points in the upright (display) space of the normalized PDF, origin top-left, [x0, y0, x1, y1].",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ir_version",
+    "document_id",
+    "source_sha256",
+    "normalized_pdf_sha256",
+    "parser",
+    "language",
+    "pages",
+    "blocks",
+    "tables"
+  ],
+  "properties": {
+    "ir_version": {
+      "const": "1.0"
+    },
+    "document_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "normalized_pdf_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "parser": {
+      "$ref": "#/$defs/Parser"
+    },
+    "language": {
+      "$ref": "#/$defs/Language"
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Page"
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Block"
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Table"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "BBox": {
+      "description": "[x0, y0, x1, y1] in PDF points, top-left origin, x0<=x1, y0<=y1.",
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "Parser": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "ocr",
+        "config_hash"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "e.g. docling, tesseract-heuristic"
+        },
+        "version": {
+          "type": "string",
+          "description": "parser package version + our adapter version"
+        },
+        "ocr": {
+          "type": "string",
+          "description": "OCR engine and version, or 'none'"
+        },
+        "config_hash": {
+          "type": "string"
+        }
+      }
+    },
+    "Language": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "confidence"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "ISO 639-1, or 'und' when there is too little text"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "Page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page_no",
+        "width",
+        "height",
+        "rotation",
+        "page_kind",
+        "deskew_angle",
+        "blank",
+        "ocr_used",
+        "image_key",
+        "dpi"
+      ],
+      "properties": {
+        "page_no": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "rotation": {
+          "enum": [
+            0,
+            90,
+            180,
+            270
+          ],
+          "description": "/Rotate set on the normalized page so it displays upright"
+        },
+        "page_kind": {
+          "enum": [
+            "native_text",
+            "scanned",
+            "mixed"
+          ]
+        },
+        "deskew_angle": {
+          "type": "number",
+          "description": "degrees removed before OCR; 0 for native pages"
+        },
+        "blank": {
+          "type": "boolean"
+        },
+        "ocr_used": {
+          "type": "boolean"
+        },
+        "image_key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "rendered page image in object storage"
+        },
+        "dpi": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "Span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "bbox",
+        "conf"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "bbox": {
+          "$ref": "#/$defs/BBox"
+        },
+        "conf": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "Block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_id",
+        "page_no",
+        "type",
+        "text",
+        "bbox",
+        "reading_order",
+        "ocr_confidence",
+        "section_path",
+        "boilerplate",
+        "spans",
+        "table_id"
+      ],
+      "properties": {
+        "block_id": {
+          "type": "string",
+          "pattern": "^p[0-9]+_b[0-9]{4}$"
+        },
+        "page_no": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "type": {
+          "enum": [
+            "heading",
+            "paragraph",
+            "table",
+            "list",
+            "kv",
+            "header",
+            "footer"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "bbox": {
+          "$ref": "#/$defs/BBox"
+        },
+        "reading_order": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "global order across the document"
+        },
+        "ocr_confidence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "mean word confidence; null for native text"
+        },
+        "section_path": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "boilerplate": {
+          "type": "boolean",
+          "description": "repeated header/footer; excluded from extraction and chunks"
+        },
+        "table_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Span"
+          }
+        }
+      }
+    },
+    "Cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row",
+        "col",
+        "row_span",
+        "col_span",
+        "text",
+        "bbox",
+        "page_no",
+        "is_header"
+      ],
+      "properties": {
+        "row": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "col": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "row_span": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "col_span": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text": {
+          "type": "string"
+        },
+        "bbox": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "null when the parser gives no cell geometry"
+        },
+        "page_no": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "is_header": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table_id",
+        "page_nos",
+        "n_rows",
+        "n_cols",
+        "header_rows",
+        "merged_from",
+        "cells"
+      ],
+      "properties": {
+        "table_id": {
+          "type": "string",
+          "pattern": "^t[0-9]+$"
+        },
+        "page_nos": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "n_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_cols": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "header_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "merged_from": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "per-page table ids merged into this one (repeated header rows dropped)"
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Cell"
+          }
+        }
+      }
+    }
+  }
+}

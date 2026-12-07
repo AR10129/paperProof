@@ -1,6 +1,6 @@
-# ADR-0005: Parsing stack (provisional until M2 bake-off)
+# ADR-0005: Parsing stack
 
-- Status: proposed (Docling pending bake-off) · Date: 2026-12-06
+- Status: accepted · Date: 2026-12-06 · Docling confirmed as the default by the M2 bake-off ([ADR-0019](0019-m2-parser-bakeoff.md), 2026-12-07)
 
 ## Context
 We must turn native PDFs, scans, photos and DOCX into a layout-aware IR with bboxes, tables and OCR confidence, swappable without touching extraction.
@@ -22,7 +22,7 @@ We must turn native PDFs, scans, photos and DOCX into a layout-aware IR with bbo
 - qpdf: cannot repair everything; pikepdf is qpdf underneath anyway (Python binding).
 
 ## Decision
-PyMuPDF for native text; Docling (provisional) for layout/tables/OCR; LibreOffice headless for DOCX; qpdf CLI for check/repair; lingua for language ID. Parser output is normalized into our IR; Docling-specific structures never leak downstream.
+PyMuPDF for native text; Docling for layout/tables/OCR (confirmed in ADR-0019; pymupdf-tesseract kept as the alternative); LibreOffice headless for DOCX; qpdf CLI for check/repair; lingua for language ID. Parser output is normalized into our IR; Docling-specific structures never leak downstream.
 
 ## Mitigations
 `Parser` interface with ≥2 implementations by M2 (Docling, Tesseract+PyMuPDF heuristic layout); bake-off on 50 mixed docs measuring CER/WER, table cell F1, seconds/page; LibreOffice runs with a throwaway profile dir and timeout; AGPL noted in `LICENSES` for the project (we publish source).

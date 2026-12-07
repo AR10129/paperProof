@@ -297,3 +297,65 @@ func TestReadyzHidesErrorDetails(t *testing.T) {
 		t.Fatalf("readyz body: %s", b)
 	}
 }
+
+func TestDocumentPagesAndIR(t *testing.T) {
+	e := newEnv(t)
+	tenantID, key := e.tenant(t, 1000)
+	resp, body := e.upload(t, key, "a.pdf", pdf("ir"))
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("upload %d %v", resp.StatusCode, body)
+	}
+	id := body["document"].(map[string]any)["id"].(string)
+
+	// Before parse: no pages, IR not ready.
+	resp, _ = e.get(t, key, "/v1/documents/"+id+"/ir")
+	if resp.StatusCode != http.StatusConflict {
+		t.Fatalf("IR before parse: %d", resp.StatusCode)
+	}
+
+	// Simulate the worker's preflight + parse outputs.
+	ctx := context.Background()
+	irKey := "tenant/" + tenantID + "/documents/" + id + "/parse/x/ir.v1.json"
+	e.blob.Objects[irKey] = []byte(`{"ir_version":"1.0","blocks":[]}`)
+	for _, q := range []string{
+		`INSERT INTO pages (document_id, page_no, tenant_id, width, height, rotation, page_kind, blank)
+		 VALUES ($1, 1, $2, 595.28, 841.89, 90, 'scanned', false), ($1, 2, $2, 595.28, 841.89, 0, 'native_text', true)`,
+		`UPDATE documents SET status = 'parsed', ir_key = $3, ir_version = '1.0', language = 'en' WHERE id = $1 AND tenant_id = $2`,
+	} {
+		args := []any{id, tenantID}
+		if strings.Contains(q, "$3") {
+			args = append(args, irKey)
+		}
+		if _, err := e.admin.Exec(ctx, q, args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	resp, body = e.get(t, key, "/v1/documents/"+id)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("get %d", resp.StatusCode)
+	}
+	pages := body["pages"].([]any)
+	if len(pages) != 2 {
+		t.Fatalf("pages %v", pages)
+	}
+	p1 := pages[0].(map[string]any)
+	if p1["page_kind"] != "scanned" || p1["rotation"].(float64) != 90 || p1["width"].(float64) != 595.28 {
+		t.Fatalf("page 1 %v", p1)
+	}
+	if doc := body["document"].(map[string]any); doc["language"] != "en" || doc["ir_version"] != "1.0" {
+		t.Fatalf("doc %v", doc)
+	}
+
+	resp, ir := e.get(t, key, "/v1/documents/"+id+"/ir")
+	if resp.StatusCode != http.StatusOK || ir["ir_version"] != "1.0" || resp.Header.Get("X-IR-Version") != "1.0" {
+		t.Fatalf("IR %d %v", resp.StatusCode, ir)
+	}
+
+	// Another tenant cannot read it.
+	_, other := e.tenant(t, 1000)
+	resp, _ = e.get(t, other, "/v1/documents/"+id+"/ir")
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("cross-tenant IR %d", resp.StatusCode)
+	}
+}

@@ -41,19 +41,19 @@ Common guarantees:
 
 | | |
 |---|---|
-| Input | raw object |
-| Steps | PDF: `qpdf --check` → encrypted → `failed_encrypted`; damaged → `qpdf` rewrite attempt → else `failed_corrupt`. DOCX → PDF via LibreOffice headless (timeout 60 s, isolated profile dir). Images → single-page PDF (EXIF orientation applied). Per page: text coverage ratio, image area ratio → `page_kind`; orientation (Tesseract OSD on scanned pages) + deskew angle; render page image at 200 DPI (PNG) |
-| Output | `normalized_pdf_key`, `pages` rows, page image objects; `parse` job |
-| Idempotency key | raw sha256 + preflight version + render DPI |
+| Input | raw object + `mime` (job input from upload); sha256 re-verified |
+| Steps | Runs in the isolated child ([ADR-0018](adr/0018-m2-preflight-parse-runtime.md)). PDF: `qpdf --requires-password` → `failed_encrypted`; owner-password-only → `qpdf --decrypt`; `qpdf --check` errors → rewrite (repair) → recheck → else `failed_corrupt`. DOCX → PDF via LibreOffice headless (timeout 60 s, throwaway profile dir). PNG/JPEG/TIFF → one page per frame (EXIF orientation applied; PNG/JPEG photos get perspective correction when a page quad is found). Zero pages → `failed_corrupt`; > `max_pages` or a page > 200 in → `failed_limits`. Per page: text chars + image-area coverage → `page_kind`; **orientation is baked into the normalized PDF** (native: dominant text direction, page re-embedded upright with its text layer; scanned: Tesseract OSD, deskew by projection profile, re-encoded image-only at 300 DPI); blank detection; render 200 DPI PNG for the review UI |
+| Output | normalized PDF + page PNGs under `tenant/{t}/documents/{d}/preflight/v{n}/`; `pages` rows upserted (stale tail deleted) in the completion transaction; `documents.page_count`, `normalized_pdf_key`; `parse` job carrying the page facts |
+| Idempotency key | parse job: `parse` + parse stage version + normalized PDF sha256 + parser fingerprint (name, package version, adapter version) |
 
 ## 3. parse (worker)
 
 | | |
 |---|---|
-| Input | normalized PDF, `pages` |
-| Steps | native pages: PyMuPDF words+bboxes; scanned: OCR (engine per ADR-0005); mixed: both, OCR only over image regions, dedupe overlapping text; layout + tables (Docling, provisional); repeated header/footer detection across pages → `boilerplate=true`; cross-page table merge when header rows repeat; section numbering → `section_path`; language detection (`lingua`/fastText lid) |
-| Output | IR v1 JSON (validated against `schemas/ir/document_ir.v1.json`) at `ir_key`; `classify` job. Non-English → `failed_unsupported_language` |
-| Idempotency key | normalized PDF sha256 + parser name/version/config hash |
+| Input | normalized PDF (sha256 re-verified), page facts from preflight, parser name (`PP_PARSER`) |
+| Steps | Parser behind `parse.types.Parser` in the isolated child (timeout 120 s + 30 s/page, cap 1 h): `docling` (default, ADR-0019: layout + TableFormer, Tesseract OCR) or `pymupdf-tesseract` (PyMuPDF text + vector table finder; for page images, OpenCV ruled-grid tables with ruling lines erased before Tesseract OCR; rule-based block types). Shared post-processing: block ids `p{page}_b{nnnn}` + global reading order; repeated text in the top/bottom 12% band on ≥ 50% of pages (min 2) → `header`/`footer`, `boilerplate=true`; a table ending page *p* merges with the table starting page *p+1* when column counts match and the header row repeats (header dropped, `page_nos` = both); clause numbering (`8.2`, `Section 4.1.3`, `ARTICLE IV`) → `section_path`, inherited by following blocks; lingua language ID over non-boilerplate text; JSON-Schema validation |
+| Output | IR v1 JSON at `tenant/{t}/documents/{d}/parse/{fingerprint-hash}/ir.v1.json`; `documents.ir_key/ir_version/language`; status `parsed`. Non-English (confidence ≥ 0.5) → `failed_unsupported_language` (IR kept). **Until classify exists (M5), parse is the last stage and enqueues nothing.** |
+| Idempotency key | IR object key is derived from the parser fingerprint; re-runs overwrite the same object |
 
 ## 4. classify (worker)
 

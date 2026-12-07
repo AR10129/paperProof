@@ -4,9 +4,12 @@ A self-hostable document-to-decision engine: messy business documents (PDFs, sca
 phone photos, DOCX) in; typed fields with evidence and calibrated confidence, risk
 flags, cited answers and a human review loop out.
 
-**Status: M1 (skeleton).** Upload → raw file stored → job queued → worker picks it up →
-status visible, with health checks, one OpenTelemetry trace across api and worker, and
-CI. Extraction arrives in later milestones; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+**Status: M2 (preflight + parse).** Upload → preflight (encryption/repair checks, DOCX
+and image conversion, per-page kind, orientation, deskew, phone-photo perspective) →
+parse into a layout-aware Document IR v1 (blocks with boxes, OCR confidence, tables
+merged across pages, running headers/footers, section numbers, language). Extraction
+arrives in later milestones; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the
+parser bake-off in [evals/reports/m2-parser-bakeoff](evals/reports/m2-parser-bakeoff/REPORT.md).
 
 No document data is used for training any model.
 
@@ -36,22 +39,27 @@ docker compose -f deploy/docker-compose.yml --env-file .env run --rm ppctl creat
 | http://localhost:9090 | Prometheus |
 | http://localhost:3000 | Grafana (admin / `GRAFANA_ADMIN_PASSWORD` from `.env`) |
 
-## API (M1)
+## API
 
 ```bash
 KEY=pp_xxxxxxxx_...
 curl -H "Authorization: Bearer $KEY" -F file=@invoice.pdf http://localhost:8000/v1/documents
 curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents
-curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_...
+curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_...      # status, jobs, pages
+curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../ir   # Document IR v1 (409 until parsed)
 ```
 
 Uploads are checked by content type (PDF, PNG, JPEG, TIFF, DOCX), size, page count and
 image dimensions before anything is stored, and deduplicated per tenant by SHA-256.
+Terminal failure statuses explain themselves in `status_reason`: `failed_encrypted`,
+`failed_corrupt`, `failed_limits`, `failed_unsupported_language` (v1 is English-only).
 
 ## Develop
 
 ```bash
 make test      # Go + Python tests; integration tests use the compose Postgres
+make test-worker-image   # full worker suite in the image (qpdf, Tesseract, LibreOffice, Docling)
+make bakeoff   # re-run the M2 parser bake-off (50 synthetic docs, ~30 min on CPU)
 make lint
 make sqlc      # regenerate Go DB code after changing migrations/ or queries
 ```
@@ -60,10 +68,12 @@ make sqlc      # regenerate Go DB code after changing migrations/ or queries
 
 ```
 api/         Go API (stdlib net/http, pgx, sqlc) + ppctl operator CLI
-worker/      Python worker (uv): queue runner and pipeline stages
+worker/      Python worker (uv): queue runner, preflight/parse stages, parsers, bake-off
+schemas/     JSON Schemas (Document IR v1); Pydantic models are generated from them
 web/         React + Vite UI
 migrations/  SQL migrations (shared by both services)
 deploy/      docker compose, Dockerfiles, Caddy/OTel/Prometheus/Grafana config
 docs/        architecture, data model, stage contracts, eval plan, edge cases, ADRs
+evals/       eval reports (M2 parser bake-off)
 scripts/     smoke test
 ```

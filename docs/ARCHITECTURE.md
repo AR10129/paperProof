@@ -140,34 +140,40 @@ versions of code/model/prompt/schema it ran with. Full contracts:
 
 ## 4. Document IR (v1)
 
-Canonical, versioned JSON (`schemas/ir/document_ir.v1.json`). Coordinates are PDF
-points in the **unrotated normalized page space**, origin top-left, `[x0, y0, x1, y1]`.
+Canonical, versioned JSON (`schemas/ir/document_ir.v1.json`; Pydantic models generated
+into `worker/paperproof_worker/ir/models.py`). Coordinates are PDF points in the
+**upright display space of the normalized PDF**, origin top-left, `[x0, y0, x1, y1]`.
+Preflight bakes orientation and deskew into the normalized PDF
+([ADR-0018](adr/0018-m2-preflight-parse-runtime.md)), so these are exactly the
+coordinates pdf.js renders; `rotation`/`deskew_angle` only record what was corrected.
 
 ```jsonc
 {
   "ir_version": "1.0",
   "document_id": "doc_01J…",
-  "source_sha256": "…",
-  "parser": {"name": "docling", "version": "x.y", "ocr": "tesseract 5.x", "config_hash": "…"},
-  "language": "en",
+  "source_sha256": "…", "normalized_pdf_sha256": "…",
+  "parser": {"name": "docling", "version": "docling 2.x / adapter 1", "ocr": "tesseract 5.5.0", "config_hash": "…"},
+  "language": {"code": "en", "confidence": 0.98},
   "pages": [{"page_no": 1, "width": 612, "height": 792, "rotation": 0,
-             "page_kind": "native_text|scanned|mixed", "image_key": "…", "dpi": 200,
-             "deskew_angle": 0.0}],
+             "page_kind": "native_text|scanned|mixed", "deskew_angle": 0.0,
+             "blank": false, "ocr_used": false, "image_key": "…", "dpi": 200}],
   "blocks": [{"block_id": "p1_b0007", "page_no": 1,
               "type": "heading|paragraph|table|list|kv|header|footer",
               "text": "Invoice No: INV-20391", "bbox": [412, 88, 520, 104],
               "reading_order": 7, "ocr_confidence": 0.97 /* null for native */,
-              "section_path": ["8", "8.2"], "boilerplate": false,
+              "section_path": ["8", "8.2"], "boilerplate": false, "table_id": null,
               "spans": [{"text": "INV-20391", "bbox": [470, 88, 520, 104], "conf": 0.98}]}],
-  "tables": [{"table_id": "t3", "page_nos": [2, 3], "header_rows": 1,
-              "continued_from": null,
+  "tables": [{"table_id": "t3", "page_nos": [2, 3], "n_rows": 14, "n_cols": 4, "header_rows": 1,
+              "merged_from": ["t3.p2", "t3.p3"],
               "cells": [{"row": 0, "col": 0, "row_span": 1, "col_span": 1,
-                         "text": "Qty", "bbox": [..], "page_no": 2, "block_id": "p2_b0011"}]}]
+                         "text": "Qty", "bbox": [..], "page_no": 2, "is_header": true}]}]
 }
 ```
 
-`block_id` is stable for a given `(source_sha256, parser config)`; evidence references
-block ids, and the api resolves them to `page + bbox` when serving results.
+`block_id` is stable for a given `(normalized PDF, parser fingerprint)`; evidence
+references block ids, and the api resolves them to `page + bbox` when serving results.
+A table block points at its table via `table_id`; every page piece of a merged table
+has its own block with the same `table_id`.
 
 ---
 

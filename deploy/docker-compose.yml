@@ -23,6 +23,7 @@ volumes:
   pgdata: {}
   s3data: {}
   promdata: {}
+  workerscratch: {}
   grafanadata: {}
 
 services:
@@ -67,7 +68,7 @@ services:
     networks: [default, sandbox]
 
   storage-init:
-    build: {context: ../worker, dockerfile: ../deploy/Dockerfile.worker}
+    build: {context: ../worker, dockerfile: ../deploy/Dockerfile.worker, additional_contexts: {schemas: ../schemas}, target: runtime}
     image: paperproof-worker:dev
     entrypoint: ["python", "-m", "paperproof_worker.tools.ensure_bucket"]
     environment:
@@ -128,17 +129,34 @@ services:
       <<: *s3-env
       PP_DATABASE_URL: postgresql://pp_worker:${PP_WORKER_DB_PASSWORD}@postgres:5432/paperproof
       PP_S3_ENDPOINT_URL: http://s3:8333
-      PP_JOB_TYPES: preflight
+      PP_JOB_TYPES: preflight,parse
+      # ADR-0019 (bake-off) picks the default parser; override per deployment.
+      PP_PARSER: ${PP_PARSER:-docling}
+      PP_MAX_PAGES: ${PP_MAX_PAGES:-500}
+      # Disk-backed scratch: a 500-page scan (raw + 300 DPI normalized PDF + one PNG
+      # per page) is several GB, more than a memory-backed tmpfs should hold.
+      PP_SCRATCH_DIR: /scratch
+      # Isolated child (PIPELINE_CONTRACTS): address-space cap + per-page time budget.
+      # Keep RLIMIT_AS < mem_limit - parent (~0.5 GB) - /tmp tmpfs, so the child gets a
+      # clean MemoryError before the cgroup OOM killer picks a process.
+      PP_CHILD_RLIMIT_AS_MB: "6144"
+      PP_PARSE_TIMEOUT_PER_PAGE_S: "30"
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     networks: [sandbox]
     # Sandbox (ARCHITECTURE §7): non-root, read-only FS, no capabilities, limits.
     user: "10001:10001"
     read_only: true
-    tmpfs: ["/tmp:size=512m"]
+    # Small tmpfs for library temp files (HOME=/tmp); job scratch lives on the volume.
+    tmpfs: ["/tmp:size=256m"]
+    volumes: ["workerscratch:/scratch"]
+    # Reaps tool processes (LibreOffice, Tesseract) reparented after a child is killed.
+    init: true
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     pids_limit: 256
-    mem_limit: 2g
+    # Docling peaks ~1.5 GB RSS (bake-off); the child may use up to RLIMIT_AS (6 GB).
+    # 6 GB child + ~0.5 GB parent + 256 MB tmpfs < 7 GB. Demo VM has 16 GB (ADR-0016).
+    mem_limit: 7g
     cpus: 2
     stop_grace_period: 60s
     restart: unless-stopped

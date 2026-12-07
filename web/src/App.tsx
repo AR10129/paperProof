@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ApiError,
+  DocumentDetail,
   DocumentSummary,
-  Job,
   getDocument,
+  getIR,
   getKey,
   listDocuments,
   setKey,
   uploadDocument,
 } from "./api";
 
-const TERMINAL = new Set(["preflighted", "finalized"]);
+// Parse is the last stage until classify lands (M5).
+const TERMINAL = new Set(["parsed", "finalized"]);
 const isFailed = (s: string) => s.startsWith("failed");
 
 function StatusBadge({ status }: { status: string }) {
@@ -18,10 +20,16 @@ function StatusBadge({ status }: { status: string }) {
   return <span className={`badge ${cls}`}>{status}</span>;
 }
 
+async function openIR(id: string) {
+  const url = URL.createObjectURL(await getIR(id));
+  window.open(url, "_blank", "noopener");
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 export default function App() {
   const [apiKey, setApiKey] = useState(getKey());
   const [docs, setDocs] = useState<DocumentSummary[]>([]);
-  const [selected, setSelected] = useState<{ document: DocumentSummary; jobs: Job[] } | null>(null);
+  const [selected, setSelected] = useState<DocumentDetail | null>(null);
   const [message, setMessage] = useState<string>("");
   const [busy, setBusy] = useState(false);
 
@@ -158,9 +166,31 @@ export default function App() {
               <dd>{selected.document.mime}</dd>
               <dt>SHA-256</dt>
               <dd className="mono">{selected.document.sha256}</dd>
+              <dt>Pages</dt>
+              <dd>{selected.document.page_count ?? "—"}</dd>
+              <dt>Language</dt>
+              <dd>{selected.document.language ?? "—"}</dd>
               <dt>Trace</dt>
               <dd className="mono">{selected.document.trace_id ?? "—"}</dd>
             </dl>
+            {selected.document.ir_version && (
+              <button onClick={() => openIR(selected.document.id)}>Open IR v{selected.document.ir_version}</button>
+            )}
+            {selected.pages.length > 0 && (
+              <>
+                <h3>Pages</h3>
+                <ul className="jobs">
+                  {selected.pages.map((p) => (
+                    <li key={p.page_no}>
+                      <b>{p.page_no}</b> {p.page_kind.replace("_", " ")}
+                      {p.blank && " · blank"}
+                      {p.rotation !== 0 && <> · rotated {p.rotation}°</>}
+                      {p.deskew_angle !== 0 && <> · deskewed {p.deskew_angle.toFixed(1)}°</>}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             <h3>Jobs</h3>
             <ul className="jobs">
               {selected.jobs.map((j) => (

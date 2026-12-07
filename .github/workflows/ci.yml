@@ -57,7 +57,40 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
+      # Unit + DB tests; tool/docling tests skip here and run in worker-image.
       - run: uv run pytest -q
+
+  worker-image:
+    # Full worker suite inside the production image's test target (qpdf,
+    # tesseract, libreoffice, docling + baked models), against Postgres.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: {POSTGRES_PASSWORD: ci, POSTGRES_DB: paperproof}
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: worker
+          file: deploy/Dockerfile.worker
+          target: test
+          build-contexts: |
+            schemas=schemas
+            migrations=migrations
+          tags: paperproof-worker:test
+          load: true
+          cache-from: type=gha,scope=worker
+          cache-to: type=gha,scope=worker,mode=max
+      - name: pytest (tools + docling + pipeline)
+        run: >-
+          docker run --rm --network host
+          -e PP_TEST_ADMIN_DATABASE_URL=postgresql://postgres:ci@127.0.0.1:5432/paperproof
+          paperproof-worker:test pytest -q -ra
 
   web:
     runs-on: ubuntu-latest
@@ -70,7 +103,7 @@ jobs:
       - run: npm run build
 
   e2e:
-    needs: [api, worker, web]
+    needs: [api, worker, worker-image, web]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

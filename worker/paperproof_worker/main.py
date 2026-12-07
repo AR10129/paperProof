@@ -18,6 +18,7 @@ from paperproof_worker import queue, telemetry
 from paperproof_worker.blob import BlobStore
 from paperproof_worker.config import Config
 from paperproof_worker.errors import LostLease, StageError
+from paperproof_worker.isolate import Isolated
 from paperproof_worker.stages import REGISTRY
 from paperproof_worker.stages.base import StageContext
 
@@ -71,7 +72,7 @@ class Heartbeat:
 class Worker:
     def __init__(self, cfg: Config, blob: BlobStore):
         self.cfg = cfg
-        self.ctx = StageContext(blob=blob)
+        self.ctx = StageContext(blob=blob, proc=cfg.proc, isolated=Isolated(rlimit_as_mb=cfg.rlimit_as_mb))
         self.stopping = threading.Event()
         unknown = set(cfg.job_types) - set(REGISTRY)
         if unknown:
@@ -114,6 +115,7 @@ class Worker:
                     doc_status=result.doc_status,
                     doc_fields=result.doc_fields,
                     next_jobs=result.next_jobs,
+                    extra_writes=result.extra_writes,
                 )
                 log.info("job succeeded", extra={"fields": {**fields, "duration_ms": ms}})
             except LostLease:
@@ -184,6 +186,7 @@ def main() -> None:
     try:
         worker.run()
     finally:
+        worker.ctx.isolated.kill()
         provider.shutdown()
 
 

@@ -53,7 +53,7 @@ webhook_endpoints ── webhook_deliveries
 | Table | Columns |
 |---|---|
 | `documents` | `id`, `tenant_id`, `sha256`, `original_filename`, `mime`, `size_bytes`, `page_count`, `raw_key`, `normalized_pdf_key`, `ir_key`, `ir_version`, `status` (see below), `status_reason`, `language`, `cost_usd numeric`, `trace_id`, `batch_id`, `created_at`, `finalized_at`, `deleted_at`. **unique(tenant_id, sha256)** |
-| `pages` | `document_id`, `page_no`, `tenant_id`, `width`, `height`, `rotation`, `deskew_angle`, `page_kind`, `image_key`, `text_coverage`, `page_label` (classify output), `page_label_conf`. PK `(document_id, page_no)` |
+| `pages` | `document_id`, `page_no`, `tenant_id`, `width`, `height` (normalized, upright), `rotation` (clockwise correction applied), `deskew_angle`, `page_kind`, `blank`, `image_key`, `text_coverage`, `image_coverage`, `page_label` (classify output), `page_label_conf`. PK `(document_id, page_no)`. Written by preflight (migration 000003, M2); forced RLS like every tenant table |
 | `sub_documents` | `id`, `tenant_id`, `document_id`, `page_start`, `page_end`, `doc_type` (`invoice|receipt|contract|other`), `doc_type_confidence`, `doc_type_source` (`heuristic|llm|human`), `status`, `precedence_rank` (contracts), `schema_version`, `version` |
 
 `documents.status`: `received → preflighting → parsing → classifying → extracting →
