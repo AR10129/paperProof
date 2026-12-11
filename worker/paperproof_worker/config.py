@@ -17,11 +17,16 @@ def _req(name: str) -> str:
 
 
 def _parser(name: str) -> str:
-    """Fail at startup, not per job, on an unknown PP_PARSER."""
-    from paperproof_worker.parse.versions import ADAPTERS  # light import (no parser libs)
+    """Fail at startup, not per job, on an unknown PP_PARSER or a bad parser option."""
+    from paperproof_worker.parse.versions import ADAPTERS, docling_table_mode  # light imports
 
     if name not in ADAPTERS:
         raise RuntimeError(f"PP_PARSER={name!r} is not a known parser (known: {', '.join(ADAPTERS)})")
+    if name == "docling":
+        try:
+            docling_table_mode()
+        except ValueError as e:
+            raise RuntimeError(str(e)) from e
     return name
 
 

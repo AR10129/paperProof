@@ -1,0 +1,18 @@
+{% extends "_base.html.j2" %}
+{% import "_claim.j2" as c with context %}
+{% block font %}"DejaVu Sans", sans-serif{% endblock %}
+{% block css %}
+.ins { display: flex; justify-content: space-between; border-bottom: 3px solid #1d6fa5; padding-bottom: 2mm; }
+h1 { color: #1d6fa5; font-size: 16pt; margin: 0; }
+.cf { width: 100%; margin-top: 5mm; }
+.cf th { text-align: left; font-size: 7.5pt; color: #555; font-weight: normal; width: 22%; border: 0.5px solid #999; padding: 1.5mm; }
+.cf td { border: 0.5px solid #999; padding: 1.5mm; }
+.items th { border-bottom: 1px solid #1d6fa5; text-align: left; }
+.decl { margin-top: 10mm; font-size: 7.5pt; color: #444; }
+{% endblock %}
+{% block body %}
+<div class="ins">{{ m.party(d.vendor) }}<h1>Health Insurance Claim Form</h1></div>
+{{ c.claim_fields(d, f) }}
+{{ m.items(d, f, L, cols=cols, numbered=numbered) }}{{ c.claim_total(d, f) }}
+<div class="decl">I certify that the information above is true and complete to the best of my knowledge.<br><br>Signature ______________________</div>
+{% endblock %}

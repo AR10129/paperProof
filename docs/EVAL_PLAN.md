@@ -20,14 +20,24 @@ milestone reports deltas against it.
 | Real holdout | FCC public files, EDGAR, UCSF IDL (scraped) | final numbers only | real_holdout | public record; redacted before demo |
 | Security | Injection set (ours) | injection resistance | test | ours |
 
-Each dataset: downloader in `data/scripts/` with checksums + manifest; license in
-`data/LICENSES.md`; never committed. Unified case format:
+Each dataset: downloader in `data/scripts/` (wrappers over `ppdata download`) with
+checksums pinned in `data/manifests/downloads.v1.json`; license in `data/LICENSES.md`;
+never committed. Unified case format, JSON Schema `schemas/eval/eval_case.v1.json` (ADR-0020):
 
 ```json
-{"doc_id": "...", "source": "docile", "doc_type": "invoice", "file_path": "...",
- "ground_truth": {"invoice_number": "INV-1", "total_amount": {"amount": "10.00", "currency": "EUR"}},
- "split": "dev", "meta": {"layout_id": "...", "page_kind": "scanned", "degradation": {...}, "published": "2025-03-01"}}
+{"doc_id": "cord:test_0001", "source": "cord", "doc_type": "receipt", "file_path": "raw/cord/images/test_0001.png",
+ "sha256": "…", "gt_quality": "gold", "split": "test",
+ "ground_truth": {"total_amount": {"amount": "30800", "currency": "IDR"}},
+ "meta": {"layout_id": null, "group": null, "page_kind": "scanned", "degradation": null, "published": null}}
 ```
+
+`gt_quality`: `gold` (published labels), `synthetic`, `verified` (owner-verified holdout),
+`prelabel` (never counted). Absent ground-truth fields mean "not in the document".
+
+**M3 status (2026-12):** downloaded and converted: FUNSD, CORD v2, SROIE, CUAD, Kleister-NDA,
+Deepform 2020, synthetic (17 layouts). Not yet: DocILE (registration), RealKIE, RVL-CDIP
+(size), EDGAR/XBRL, FinanceBench, DocVQA (deferred by owner decision). The holdout is
+scraped from FCC and UCSF only (no EDGAR for now).
 
 ## 2. Splits (fixed by versioned manifest `data/manifests/splits.v1.json`)
 

@@ -1,0 +1,23 @@
+{% import "_macros.j2" as m with context %}<!DOCTYPE html>
+<html lang="{{ d.style.lang }}"><head><meta charset="utf-8"><title>{{ d.number }}</title>
+<style>
+@page { size: {{ page_size }}; margin: {% block margin %}18mm 16mm 20mm 16mm{% endblock %};
+  {% block page_boxes %}@bottom-right { content: "{{ L.page }} " counter(page) " / " counter(pages); font-size: 8pt; color: #555; }{% endblock %} }
+body { font-family: {% block font %}"DejaVu Sans", sans-serif{% endblock %}; font-size: {% block fsize %}9.5pt{% endblock %}; color: #111; }
+table { border-collapse: collapse; }
+.items { width: 100%; margin-top: 6mm; }
+.items th, .items td { padding: 1.6mm 2mm; vertical-align: top; }
+.items thead { display: table-header-group; }
+.items tr { page-break-inside: avoid; }
+.c-qty, .c-unit, .c-amount, .c-rate, .num { text-align: right; white-space: nowrap; }
+.items th.c-qty, .items th.c-unit, .items th.c-amount, .items th.c-rate { text-align: right; }
+.totals { margin-left: auto; margin-top: 4mm; min-width: 70mm; }
+.totals th { text-align: left; font-weight: normal; padding: 1mm 4mm 1mm 0; }
+.totals td { text-align: right; padding: 1mm 0; white-space: nowrap; }
+.totals .grand th, .totals .grand td { font-weight: bold; }
+.pname { font-weight: bold; }
+.ptitle { font-size: 8pt; text-transform: uppercase; color: #666; margin-bottom: 1mm; }
+.foot { margin-top: 10mm; font-size: 8pt; color: #444; }
+{% block css %}{% endblock %}
+</style></head>
+<body>{% block body %}{% endblock %}</body></html>

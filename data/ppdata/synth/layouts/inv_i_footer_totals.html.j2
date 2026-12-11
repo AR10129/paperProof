@@ -1,0 +1,16 @@
+{% extends "_base.html.j2" %}
+{% block margin %}16mm 16mm 16mm 16mm{% endblock %}
+{% block css %}
+.top { display: flex; justify-content: space-between; }
+h1 { font-size: 11pt; text-transform: uppercase; letter-spacing: 3px; color: #777; margin: 0; }
+.num-big { font-size: 20pt; font-weight: bold; }
+.items thead th { text-align: left; border-bottom: 1px solid #aaa; color: #777; font-weight: normal; }
+.band { margin-top: 8mm; border-top: 1px solid #000; border-bottom: 1px solid #000; display: flex; justify-content: space-between; padding: 3mm 0; }
+.band .totals { margin: 0; }
+{% endblock %}
+{% block body %}
+<div class="top"><div><h1>{{ m.title(d, L) }}</h1><div class="num-big">{{ d.number }}</div>{{ m.party(d.customer, L.bill_to) }}</div>{{ m.party(d.vendor) }}</div>
+<div style="margin-top:4mm">{{ m.meta_rows(d, f, L) }}</div>
+{{ m.items(d, f, L, cols=cols, numbered=numbered) }}
+<div class="band">{{ m.footer(d, L) }}{{ m.totals(d, f, L) }}</div>
+{% endblock %}

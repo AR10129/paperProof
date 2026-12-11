@@ -41,9 +41,16 @@ services:
     ports: ["127.0.0.1:5432:5432"] # dev only: tests run from the host
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d paperproof"]
-      interval: 3s
-      timeout: 3s
+      # When Docker kills a timed-out pg_isready mid-handshake, the half-started backend
+      # exits abnormally and Postgres crash-restarts every connection. The long timeout
+      # makes that rarer but cannot prevent it: if the Docker VM stalls (seen when the VM
+      # was given all of the host's RAM and Windows paged), checks overrun any timeout.
+      # Size the VM below host RAM. start_interval keeps `up --wait` fast.
+      interval: 10s
+      timeout: 10s
       retries: 30
+      start_period: 60s
+      start_interval: 2s
     networks: [default, sandbox]
 
   migrate:
@@ -132,6 +139,8 @@ services:
       PP_JOB_TYPES: preflight,parse
       # ADR-0019 (bake-off) picks the default parser; override per deployment.
       PP_PARSER: ${PP_PARSER:-docling}
+      # TableFormer mode for docling (ADR-0019 FCC follow-up): fast | accurate.
+      PP_DOCLING_TABLE_MODE: ${PP_DOCLING_TABLE_MODE:-fast}
       PP_MAX_PAGES: ${PP_MAX_PAGES:-500}
       # Disk-backed scratch: a 500-page scan (raw + 300 DPI normalized PDF + one PNG
       # per page) is several GB, more than a memory-backed tmpfs should hold.

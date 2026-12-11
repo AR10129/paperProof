@@ -1,0 +1,83 @@
+{
+ "version": 1,
+ "artifacts": {
+  "cord/test-00000-of-00001-9c204eb3f4e11791.parquet": {
+   "url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/data/test-00000-of-00001-9c204eb3f4e11791.parquet",
+   "sha256": "51c65f1788faff392abe2a0b55b023eb23e9be551c509138eaa3a832514224e7",
+   "bytes": 234202795,
+   "first_fetched": "2026-12-07T06:28:49Z"
+  },
+  "cord/train-00000-of-00004-b4aaeceff1d90ecb.parquet": {
+   "url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/data/train-00000-of-00004-b4aaeceff1d90ecb.parquet",
+   "sha256": "da3994eee1bf9bd3c57f0d53a72c3a6812c8696c5ba26245987949ddf73483cc",
+   "bytes": 490224630,
+   "first_fetched": "2026-12-07T06:21:18Z"
+  },
+  "cord/train-00001-of-00004-7dbbe248962764c5.parquet": {
+   "url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/data/train-00001-of-00004-7dbbe248962764c5.parquet",
+   "sha256": "cce4def16a0d6a6c75f80be712f7494c56c318a8829b712f5c62650155c9e58e",
+   "bytes": 441418432,
+   "first_fetched": "2026-12-07T06:23:38Z"
+  },
+  "cord/train-00002-of-00004-688fe1305a55e5cc.parquet": {
+   "url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/data/train-00002-of-00004-688fe1305a55e5cc.parquet",
+   "sha256": "591e2db8fe8b1d364b054f46e8c375b7f00e72578914ba46a573b6858162cab2",
+   "bytes": 443802181,
+   "first_fetched": "2026-12-07T06:25:36Z"
+  },
+  "cord/train-00003-of-00004-2d0cd200555ed7fd.parquet": {
+   "url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/data/train-00003-of-00004-2d0cd200555ed7fd.parquet",
+   "sha256": "1ffd9de8d6fbcee7630fd4cdfedff05b9b7fabc0fae4fc17557c5fe7cf178748",
+   "bytes": 455555434,
+   "first_fetched": "2026-12-07T06:27:17Z"
+  },
+  "cord/validation-00000-of-00001-cc3c5779fe22e8ca.parquet": {
+   "url": "https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/main/data/validation-00000-of-00001-cc3c5779fe22e8ca.parquet",
+   "sha256": "0d0f6dac11fdcc549de2746aa9f53136a3bc22a2a1aff2b0b847f7622ad60c15",
+   "bytes": 242080800,
+   "first_fetched": "2026-12-07T06:28:11Z"
+  },
+  "cuad/CUAD_v1.zip": {
+   "url": "https://zenodo.org/records/4595826/files/CUAD_v1.zip?download=1",
+   "sha256": "88b694d99007d39777fa44cd72daf8297773d285dc3eab0091ba32078888d18e",
+   "bytes": 105883672,
+   "first_fetched": "2026-12-07T06:01:43Z"
+  },
+  "deepform/2020_manifest.csv": {
+   "url": "https://raw.githubusercontent.com/project-deepform/deepform/master/data/2020_manifest.csv",
+   "sha256": "a7df07cd34b10914b20309c1b6b09e006a4be3ec942997e7aad8aed2a0aa4e6e",
+   "bytes": 13081862,
+   "first_fetched": "2026-12-07T06:05:13Z"
+  },
+  "deepform/fcc-data-2020-labeled-manifest.csv": {
+   "url": "https://raw.githubusercontent.com/project-deepform/deepform/master/data/fcc-data-2020-labeled-manifest.csv",
+   "sha256": "2d0b6df6557f3c7ea77d87fc9a3fba526b6e810bf540dd59cd10a39cdc4a432c",
+   "bytes": 242637,
+   "first_fetched": "2026-12-07T06:05:10Z"
+  },
+  "funsd/dataset.zip": {
+   "url": "https://guillaumejaume.github.io/FUNSD/dataset.zip",
+   "sha256": "c31735649e4f441bcbb4fd0f379574f7520b42286e80b01d80b445649d54761f",
+   "bytes": 16838830,
+   "first_fetched": "2026-12-07T05:57:38Z"
+  },
+  "kleister_nda/git": {
+   "url": "https://github.com/applicaai/kleister-nda.git",
+   "sha256": "c2c7bf069b919bfb618b268fda2a2c079c0db316",
+   "note": "git commit id",
+   "first_fetched": "2026-12-07T06:05:08Z"
+  },
+  "sroie/test.parquet": {
+   "url": "https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE/resolve/main/data/test-00000-of-00001.parquet",
+   "sha256": "04f8f31b45944cc6e6459a7a95c851a721fc93ffec0a5c29ece9ded734a684c2",
+   "bytes": 191045976,
+   "first_fetched": "2026-12-07T06:04:53Z"
+  },
+  "sroie/train.parquet": {
+   "url": "https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE/resolve/main/data/train-00000-of-00001.parquet",
+   "sha256": "b18c16b4d8481e5e4537a1700e4616907fe4acd92d6362a7e430b0e866213887",
+   "bytes": 318620215,
+   "first_fetched": "2026-12-07T06:04:18Z"
+  }
+ }
+}

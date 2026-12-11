@@ -1,0 +1,17 @@
+{% extends "_base.html.j2" %}
+{% block font %}"Liberation Mono", monospace{% endblock %}
+{% block fsize %}9pt{% endblock %}
+{% block page_boxes %}{% endblock %}
+{% block css %}
+body { line-height: 1.35; }
+.items th { text-align: left; font-weight: normal; text-decoration: underline; }
+.totals th, .totals td { font-weight: normal; }
+.pname { font-weight: normal; text-decoration: underline; }
+{% endblock %}
+{% block body %}
+{{ m.party(d.vendor) }}
+<p>{{ m.title(d, L) }} {{ d.number }}</p>
+{{ m.meta_rows(d, f, L) }}
+<p></p>{{ m.party(d.customer, L.bill_to) }}
+{{ m.items(d, f, L, cols=cols, numbered=numbered) }}{{ m.totals(d, f, L) }}{{ m.footer(d, L) }}
+{% endblock %}

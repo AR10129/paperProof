@@ -314,6 +314,20 @@ def test_adapter_versions_have_one_source() -> None:
     )
 
 
+def test_docling_table_mode_is_in_the_fingerprint(monkeypatch: pytest.MonkeyPatch) -> None:
+    from paperproof_worker.parse import versions
+
+    monkeypatch.delenv("PP_DOCLING_TABLE_MODE", raising=False)
+    assert versions.docling_table_mode() == "fast"
+    fast = versions.parser_fingerprint("docling")
+    assert fast.endswith(":tables=fast")
+    monkeypatch.setenv("PP_DOCLING_TABLE_MODE", " Accurate ")
+    assert versions.parser_fingerprint("docling").endswith(":tables=accurate")
+    monkeypatch.setenv("PP_DOCLING_TABLE_MODE", "turbo")
+    with pytest.raises(ValueError, match="PP_DOCLING_TABLE_MODE"):
+        versions.parser_fingerprint("docling")
+
+
 def test_find_grids_ignores_page_frames_and_framed_forms() -> None:
     from paperproof_worker.parse.raster_tables import find_grids
 

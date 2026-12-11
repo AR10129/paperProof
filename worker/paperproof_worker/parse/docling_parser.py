@@ -22,7 +22,7 @@ from paperproof_worker.parse.types import (
     RawTable,
     center_in,
 )
-from paperproof_worker.parse.versions import DOCLING_ADAPTER_VERSION
+from paperproof_worker.parse.versions import DOCLING_ADAPTER_VERSION, docling_table_mode
 
 ADAPTER_VERSION = DOCLING_ADAPTER_VERSION
 
@@ -52,7 +52,7 @@ class DoclingParser:
 
         self.config: dict[str, Any] = {
             "ocr": "tesseract-cli eng",
-            "table_mode": "accurate",
+            "table_mode": docling_table_mode(),
             "cell_matching": True,
             "threads": int(os.environ.get("PP_DOCLING_THREADS", "2")),
         }
@@ -60,7 +60,9 @@ class DoclingParser:
         opts.do_ocr = True
         opts.ocr_options = TesseractCliOcrOptions(lang=["eng"])
         opts.do_table_structure = True
-        opts.table_structure_options.mode = TableFormerMode.ACCURATE
+        # TableFormerMode values are "fast" / "accurate": map by value, no branch to get wrong.
+        opts.table_structure_options.mode = TableFormerMode(self.config["table_mode"])
+        self.pipeline_options = opts
         opts.table_structure_options.do_cell_matching = True
         # Keep word/line cells after assembly: they carry spans and OCR confidences.
         opts.generate_parsed_pages = True
@@ -78,9 +80,10 @@ class DoclingParser:
         self._converter.initialize_pipeline(InputFormat.PDF)  # load models now, not on the first document
 
     def info(self) -> ParserInfo:
+        mode = self.config["table_mode"]
         return ParserInfo(
             name=self.name,
-            version=f"docling {version('docling')} / adapter {ADAPTER_VERSION}",
+            version=f"docling {version('docling')} / adapter {ADAPTER_VERSION} / tables {mode}",
             ocr=tools.tesseract_version(),
             config=self.config,
         )

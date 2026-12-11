@@ -6,6 +6,9 @@
 # data (never commit datasets or holdout files)
 data/raw/
 data/cache/
+data/cases/
+data/synthetic/
+data/.venv/
 data/real_holdout/*
 !data/real_holdout/README.md
 !data/real_holdout/manifest*.json
@@ -25,3 +28,4 @@ evals/runs/
 # local tooling
 .claude/settings.local.json
 .DS_Store
+data/logs/

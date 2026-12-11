@@ -128,3 +128,18 @@ def test_outlined_text_is_recovered_by_ocr(tmp_path: Path) -> None:
     ir = parse(tmp_path, synth.outlined_text_pdf(spec), "pymupdf-tesseract")
     assert ir.pages[0].ocr_used and not ir.pages[0].blank
     assert spec.meta["invoice_no"] in text_of(ir).replace(" ", "")
+
+
+@pytest.mark.docling
+@pytest.mark.skipif(not HAVE_DOCLING, reason="no docling")
+@pytest.mark.parametrize("mode", ["fast", "accurate"])
+def test_docling_table_mode_reaches_tableformer(mode: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    from docling.datamodel.pipeline_options import TableFormerMode
+
+    from paperproof_worker.parse.docling_parser import DoclingParser
+
+    monkeypatch.setenv("PP_DOCLING_TABLE_MODE", mode)
+    p = DoclingParser()
+    assert p.pipeline_options.table_structure_options.mode is TableFormerMode(mode)
+    assert p.pipeline_options.table_structure_options.mode.value == mode
+    assert p.info().version.endswith(f"/ tables {mode}")

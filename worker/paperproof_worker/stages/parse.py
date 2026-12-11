@@ -8,6 +8,7 @@ the IR, apply the language gate (EDGE_CASES #20). Classify is not built yet
 from __future__ import annotations
 
 import json
+import logging
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,8 @@ from paperproof_worker.queue import Job
 from paperproof_worker.stages.base import StageContext, StageResult, doc_prefix
 
 MIN_LANG_CONFIDENCE = 0.5
+
+log = logging.getLogger(__name__)
 
 
 class ParseStage:
@@ -81,6 +84,15 @@ class ParseStage:
                 raise StageError(e.code, e.message, retryable=e.code == "tool_timeout") from e
 
         fp = parser_fingerprint(parser)
+        # Preflight keyed this job with its own worker's fingerprint. A worker with a
+        # different parser config (rolling change) still parses with its own and stores
+        # the IR under its own fingerprint; record both so the job never misdescribes it.
+        enqueued_fp = str(job.versions.get("parser") or "")
+        if enqueued_fp and enqueued_fp != fp:
+            log.warning(
+                "parser fingerprint differs from the one this job was enqueued with",
+                extra={"fields": {"enqueued": enqueued_fp, "fingerprint": fp, "doc": job.document_id}},
+            )
         ir_key = f"{doc_prefix(job)}/parse/{sha256_hex(fp.encode())[:12]}/ir.v1.json"
         body = json.dumps(ir, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         try:
@@ -108,6 +120,8 @@ class ParseStage:
                 "ir_key": ir_key,
                 "ir_sha256": sha256_hex(body),
                 "parser": ir["parser"],
+                "parser_fingerprint": fp,
+                "enqueued_parser_fingerprint": enqueued_fp or None,
                 "language": lang,
                 "blocks": len(ir["blocks"]),
                 "tables": len(ir["tables"]),

@@ -1,0 +1,16 @@
+{% extends "_base.html.j2" %}
+{% block font %}"Liberation Sans Narrow", "Liberation Sans", sans-serif{% endblock %}
+{% block fsize %}10pt{% endblock %}
+{% block css %}
+.hdr { border-bottom: 4px solid {{ accent }}; display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 3mm; }
+.hdr h1 { margin: 0; font-size: 30pt; color: #333; }
+.parties { display: flex; justify-content: space-between; margin-top: 6mm; }
+.items tbody tr:nth-child(odd) td { background: {{ accent }}18; }
+.items thead th { text-align: left; text-transform: uppercase; font-size: 8pt; color: #555; }
+.totals { background: {{ accent }}18; padding: 2mm; }
+{% endblock %}
+{% block body %}
+<div class="hdr"><h1>{{ m.title(d, L) }}</h1><div>{{ m.meta_rows(d, f, L) }}</div></div>
+<div class="parties">{{ m.party(d.vendor, L.supplier) }}{{ m.party(d.customer, L.bill_to) }}{% if d.ship_to %}{{ m.party(d.ship_to, L.ship_to) }}{% endif %}</div>
+{{ m.items(d, f, L, cols=cols, numbered=numbered) }}{{ m.totals(d, f, L) }}{{ m.footer(d, L) }}
+{% endblock %}

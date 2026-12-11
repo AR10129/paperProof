@@ -1,0 +1,18 @@
+{% extends "_base.html.j2" %}
+{% block font %}"DejaVu Sans Mono", "Liberation Mono", monospace{% endblock %}
+{% block fsize %}8.5pt{% endblock %}
+{% block css %}
+.hdr { text-align: center; border: 1px dashed #333; padding: 2mm; }
+.hdr .pname { font-size: 12pt; }
+.two { display: flex; justify-content: space-between; margin-top: 4mm; }
+.items tbody tr:nth-child(6n+1) td, .items tbody tr:nth-child(6n+2) td, .items tbody tr:nth-child(6n+3) td { background: #e3f1e3; }
+.items th { border-bottom: 1px dashed #000; text-align: left; }
+.totals th, .totals td { border-top: 1px dashed #000; }
+h1 { font-size: 11pt; margin: 3mm 0 0; }
+{% endblock %}
+{% block body %}
+<div class="hdr">{{ m.party(d.vendor) }}</div>
+<h1>*** {{ m.title(d, L) | upper }} ***</h1>
+<div class="two">{{ m.party(d.customer, L.bill_to) }}<div>{{ m.meta_rows(d, f, L) }}</div></div>
+{{ m.items(d, f, L, cols=cols, numbered=numbered) }}{{ m.totals(d, f, L) }}{{ m.footer(d, L) }}
+{% endblock %}

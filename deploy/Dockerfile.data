@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1
+# Eval-data tooling image (ADR-0020): WeasyPrint needs pango, so the synthetic generator,
+# its tests and dataset conversion run here on Windows hosts. Build context: data/.
+#   docker build -f deploy/Dockerfile.data --build-context schemas=schemas -t paperproof-data data
+FROM python:3.12-slim AS os
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
+    rm -f /etc/apt/apt.conf.d/docker-clean \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends \
+      libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 \
+      fonts-dejavu-core fonts-dejavu-extra fonts-liberation2 fonts-noto-core \
+      libglib2.0-0 libgl1 git ca-certificates
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_LINK_MODE=copy \
+    PP_DATA_DIR=/data PP_SCHEMAS_DIR=/schemas
+
+FROM os AS app
+COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-install-project
+COPY ppdata ./ppdata
+COPY tests ./tests
+COPY --from=schemas . /schemas
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen
+ENV PATH=/app/.venv/bin:$PATH
+# Outputs land in the bind-mounted data/ directory (PP_DATA_DIR=/data).
+WORKDIR /data
+ENTRYPOINT ["ppdata"]

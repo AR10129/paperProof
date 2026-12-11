@@ -22,7 +22,7 @@ Both contenders write the same Document IR v1, so the choice is a config value
   - Whether the table count is exact. Multi-page tables count as one after the merge.
 - **Speed metrics:** seconds per page (mean and p95, first document excluded as warm-up), model init time, and peak RSS. Each parser runs in its own process.
 - **Environment:** CPU only, Docker `--cpus 4 --memory 6g`, the M2 worker test image.
-- **Versions:** docling 2.156.0 (TableFormer ACCURATE, Tesseract CLI OCR) and PyMuPDF 2.2 + Tesseract 5 with OpenCV ruled-grid tables. Both parsers use the same Tesseract, so the gap comes from layout and table structure, not OCR.
+- **Versions:** docling 2.156.0 (TableFormer ACCURATE at the time; FAST since the follow-up below; Tesseract CLI OCR) and PyMuPDF 2.2 + Tesseract 5 with OpenCV ruled-grid tables. Both parsers use the same Tesseract, so the gap comes from layout and table structure, not OCR.
 - **Reproduce:** `make bakeoff`. Report and raw per-document results: [evals/reports/m2-parser-bakeoff](../../evals/reports/m2-parser-bakeoff/REPORT.md).
 
 ## Results
@@ -67,7 +67,7 @@ What the bake-off found on the way:
 ## Failure modes
 - **The synthetic corpus flatters both parsers.** Clean fonts, ruled tables and known vocabulary mean real scans will be worse; treat absolute numbers as an upper bound. The ranking is the result, not the levels.
 - **Docling's CPU cost:**
-  - About 10 s/page mean and 16 s p95. The parse timeout of 30 s/page (ADR-0018) leaves roughly 2× headroom over p95.
+  - About 10 s/page mean and 16 s p95 on the synthetic set. The parse timeout of 30 s/page (ADR-0018) leaves roughly 2× headroom over p95. Real FCC invoices are slower (see the follow-up).
   - A cold worker pays about 24 s of model load. The long-lived isolated child keeps models warm and recycles every 50 jobs.
 - **Memory:** peak RSS is about 1.5 GB inside a 6 GB `RLIMIT_AS` and a 7 GB container limit. A pathological page can still hit the limit, which ends as `failed_limits`.
 - **Upstream changes:** a Docling upgrade can change block segmentation (we already hit 0- vs 1-based `page_no`). The parser fingerprint goes into the parse idempotency key and the IR path, so an upgrade re-parses rather than mixing outputs. Pin the version and re-run `make bakeoff` on every upgrade.
@@ -80,3 +80,36 @@ What the bake-off found on the way:
 ## How we'll know it was wrong
 - **M3 eval set (real public documents):** if Docling's text or table accuracy is within noise of the baseline, switch the default to pymupdf-tesseract for speed. If the baseline's borderless-table recall is much worse, that confirms this decision.
 - **Production telemetry:** if p95 parse time passes about 20 s/page, or more than 1% of jobs end `failed_limits` (no SLOs are defined before M8; these are the working thresholds), revisit per-page routing (option 3) before buying hardware.
+
+## Follow-up (2026-12-10): TableFormer FAST is the default
+
+**Why.** The M3 holdout ingest of real FCC political-ad invoices (dense spot-listing tables) ran at 70–165 s/page with ACCURATE. More than half of the documents hit the 30 s/page parse timeout, which would have skewed the holdout toward easy documents. Profiling showed `table_structure` took about 95% of the parse time, for example 335 s of 341 s on one 2-page invoice. Giving Docling 5 threads instead of 2 did not help.
+
+**What we measured.** Evidence: [table-mode-followup](../../evals/reports/m2-parser-bakeoff/table-mode-followup/).
+- **Bake-off set, FAST:**
+  - Same 50 documents, same environment.
+  - Table adjacency F1 98.2 and CER 0.2: identical to ACCURATE on every document.
+  - 7.7 s/page mean and 10.9 s p95, against 10.0 and 16.3.
+  - The set cannot tell the modes apart: each document has one small ruled table.
+- **20 real FCC invoices, both modes:** one invoice per station, 71 pages, 190 tables, CPU, `--cpus 4`.
+
+| mode | s/page mean | doc s/page p95 | table-word recall vs PDF text layer | tables discarded |
+|---|---|---|---|---|
+| **fast** | **24.5** | **35** | **99.7%** | **0** |
+| accurate | 68.5 | 131 | 97.2% | 3 |
+
+- **Visual check of three pages** where the two modes gave grids of different shapes:
+  - ACCURATE collapsed a scanned 42-row line-item table into 3 rows.
+  - On two digital invoices, ACCURATE attached spot rows to the wrong order line and merged several spots' rates into one cell.
+  - FAST kept every spot row on its own line. Its errors were small: two header cells merged, and noisy OCR text on the scan.
+  - Word recall measures text capture only, not structure. The structure errors are what decided the switch.
+
+**Decision.**
+- `PP_DOCLING_TABLE_MODE` defaults to `fast`. `accurate` stays available as an operator switch.
+- The table mode is part of the parser fingerprint (`docling:...:tables=fast`), so it is part of the parse idempotency key and the IR path. Changing the mode re-parses; it never mixes outputs.
+- The IR's `parser.version` says the mode (`docling 2.156.0 / adapter 2 / tables fast`), so bake-off reports and IR show which mode produced them. The committed bake-off report above predates this label and is ACCURATE; re-running `make bakeoff` now measures FAST.
+- An invalid `PP_DOCLING_TABLE_MODE` stops the worker at startup.
+
+**Still open.**
+- FCC invoices still parse at about 25 s/page. That is above the 20 s/page working threshold in "How we'll know it was wrong" and close to the 30 s/page timeout.
+- Per-page routing (option 3) and the timeout budget are to be revisited with the M3 eval numbers.
