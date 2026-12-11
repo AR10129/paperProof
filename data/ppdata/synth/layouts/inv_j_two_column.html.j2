@@ -1,0 +1,16 @@
+{% extends "_base.html.j2" %}
+{% block font %}"DejaVu Sans", sans-serif{% endblock %}
+{% block css %}
+h1 { font-size: 18pt; font-weight: normal; border-left: 6px solid {{ accent }}; padding-left: 3mm; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 10mm; }
+.grid .cell { border-top: 1px solid #bbb; padding-top: 2mm; }
+.items { border-top: 2px solid #000; border-bottom: 2px solid #000; }
+.items thead th { border-bottom: 1px solid #000; }
+.items td.c-description { width: 55%; }
+{% endblock %}
+{% block body %}
+<h1>{{ m.title(d, L) }}</h1>
+<div class="grid"><div class="cell">{{ m.party(d.vendor, L.supplier) }}</div><div class="cell">{{ m.meta_rows(d, f, L) }}</div>
+<div class="cell">{{ m.party(d.customer, L.bill_to) }}</div><div class="cell">{% if d.ship_to %}{{ m.party(d.ship_to, L.ship_to) }}{% endif %}</div></div>
+{{ m.items(d, f, L, cols=cols, numbered=numbered) }}{{ m.totals(d, f, L) }}{{ m.footer(d, L) }}
+{% endblock %}

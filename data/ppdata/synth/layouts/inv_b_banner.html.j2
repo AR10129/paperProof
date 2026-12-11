@@ -1,0 +1,18 @@
+{% extends "_base.html.j2" %}
+{% block font %}"Liberation Sans", Arial, sans-serif{% endblock %}
+{% block margin %}0 0 20mm 0{% endblock %}
+{% block css %}
+.banner { background: {{ accent }}; color: #fff; padding: 10mm 16mm 8mm; display: flex; justify-content: space-between; }
+.banner h1 { font-size: 26pt; margin: 0; font-weight: 300; text-transform: uppercase; }
+.banner .party .ptitle, .banner .taxid { color: #eee; }
+.wrap { padding: 8mm 16mm 0; }
+.cols { display: flex; justify-content: space-between; }
+.items thead th { background: {{ accent }}; color: #fff; text-align: left; }
+.items tbody tr:nth-child(even) td { background: #f1f4f8; }
+.totals .grand td, .totals .grand th { border-top: 2px solid {{ accent }}; color: {{ accent }}; }
+{% endblock %}
+{% block body %}
+<div class="banner"><h1>{{ m.title(d, L) }}</h1>{{ m.party(d.vendor) }}</div>
+<div class="wrap"><div class="cols">{{ m.party(d.customer, L.bill_to) }}<div>{{ m.meta_rows(d, f, L) }}</div></div>
+{{ m.items(d, f, L, cols=cols, numbered=numbered) }}{{ m.totals(d, f, L) }}{{ m.footer(d, L) }}</div>
+{% endblock %}

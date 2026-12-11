@@ -99,3 +99,10 @@ def test_unknown_parser_fails_at_startup(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setenv("PP_PARSER", "Docling")
     with pytest.raises(RuntimeError, match="not a known parser"):
         Config.from_env()
+    # A bad docling option fails at startup too, not as a per-job error on every document.
+    monkeypatch.setenv("PP_PARSER", "docling")
+    monkeypatch.setenv("PP_DOCLING_TABLE_MODE", "acurate")
+    with pytest.raises(RuntimeError, match="PP_DOCLING_TABLE_MODE"):
+        Config.from_env()
+    monkeypatch.setenv("PP_DOCLING_TABLE_MODE", "accurate")
+    assert Config.from_env().proc.parser == "docling"

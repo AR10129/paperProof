@@ -1,0 +1,21 @@
+{% extends "_base.html.j2" %}
+{% block font %}"DejaVu Sans Condensed", "DejaVu Sans", sans-serif{% endblock %}
+{% block margin %}12mm 20mm 25mm 25mm{% endblock %}
+{% block page_boxes %}@bottom-left { content: "{{ d.vendor.name }} · {{ d.vendor.address }}"; font-size: 7pt; color: #666; }
+@bottom-right { content: "{{ L.page }} " counter(page); font-size: 7pt; }{% endblock %}
+{% block css %}
+.logo { text-align: right; font-size: 16pt; font-weight: bold; color: {{ accent }}; height: 30mm; }
+.window { height: 45mm; width: 85mm; float: left; }
+.sender { font-size: 6.5pt; text-decoration: underline; margin-bottom: 2mm; }
+.info { float: right; width: 65mm; }
+.info th { text-align: left; font-weight: normal; padding-right: 3mm; }
+h1 { clear: both; font-size: 13pt; padding-top: 8mm; }
+.items thead th { border-bottom: 1px solid #000; border-top: 1px solid #000; }
+{% endblock %}
+{% block body %}
+<div class="logo">{{ d.vendor.name }}</div>
+<div class="window"><div class="sender">{{ d.vendor.name }} · {{ d.vendor.address }}</div>{{ m.party(d.customer) }}</div>
+<table class="info">{{ m.meta_rows(d, f, L, tag="tr") }}{% if d.vendor.tax_id %}<tr><th>{{ d.style.tax_id_label }}</th><td>{{ d.vendor.tax_id }}</td></tr>{% endif %}</table>
+<h1>{{ m.title(d, L) }} {{ d.number }}</h1>
+{{ m.items(d, f, L, cols=cols, numbered=numbered) }}{{ m.totals(d, f, L) }}{{ m.footer(d, L) }}
+{% endblock %}

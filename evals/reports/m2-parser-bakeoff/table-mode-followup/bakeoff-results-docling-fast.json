@@ -1,0 +1,915 @@
+{
+ "parser": {
+  "name": "docling",
+  "version": "docling 2.156.0 / adapter 2",
+  "ocr": "tesseract 5.5.0",
+  "config": {
+   "ocr": "tesseract-cli eng",
+   "table_mode": "fast",
+   "cell_matching": true,
+   "threads": 2
+  }
+ },
+ "init_s": 33.6,
+ "peak_rss_mb": 1579,
+ "docs": [
+  {
+   "doc_id": "native-invoice-101",
+   "variant": "native",
+   "pages": 1,
+   "seconds": 16.266,
+   "warmup": true,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "native-invoice-102",
+   "variant": "native",
+   "pages": 1,
+   "seconds": 8.38,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "native-invoice-103",
+   "variant": "native",
+   "pages": 1,
+   "seconds": 6.878,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "native-invoice-104",
+   "variant": "native",
+   "pages": 1,
+   "seconds": 6.856,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "native-invoice-105",
+   "variant": "native",
+   "pages": 1,
+   "seconds": 8.012,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "native-invoice-106",
+   "variant": "native",
+   "pages": 1,
+   "seconds": 9.319,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "native-invoice-107",
+   "variant": "native",
+   "pages": 1,
+   "seconds": 8.064,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "native-invoice_multipage-111",
+   "variant": "native",
+   "pages": 2,
+   "seconds": 11.534,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "native-invoice_multipage-112",
+   "variant": "native",
+   "pages": 2,
+   "seconds": 12.435,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "native-invoice_multipage-113",
+   "variant": "native",
+   "pages": 2,
+   "seconds": 10.614,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "native-contract-121",
+   "variant": "native",
+   "pages": 2,
+   "seconds": 7.201,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "native-contract-122",
+   "variant": "native",
+   "pages": 2,
+   "seconds": 5.903,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "native-contract-123",
+   "variant": "native",
+   "pages": 2,
+   "seconds": 5.398,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "native-contract-124",
+   "variant": "native",
+   "pages": 2,
+   "seconds": 5.26,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "native-contract-125",
+   "variant": "native",
+   "pages": 2,
+   "seconds": 9.521,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "scanned-invoice-131",
+   "variant": "scanned",
+   "pages": 1,
+   "seconds": 10.778,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "scanned-invoice-132",
+   "variant": "scanned",
+   "pages": 1,
+   "seconds": 10.676,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "scanned-invoice-133",
+   "variant": "scanned",
+   "pages": 1,
+   "seconds": 12.506,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0019,
+    "wer": 0.0141,
+    "bow_f1": 0.9859
+   },
+   "tables": {
+    "adj_precision": 0.9231,
+    "adj_recall": 0.9231,
+    "adj_f1": 0.9231,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "scanned-invoice-134",
+   "variant": "scanned",
+   "pages": 1,
+   "seconds": 10.236,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0086,
+    "wer": 0.0328,
+    "bow_f1": 0.9833
+   },
+   "tables": {
+    "adj_precision": 0.9118,
+    "adj_recall": 0.8158,
+    "adj_f1": 0.8611,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "scanned-invoice-135",
+   "variant": "scanned",
+   "pages": 1,
+   "seconds": 10.199,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "scanned-invoice-136",
+   "variant": "scanned",
+   "pages": 1,
+   "seconds": 10.128,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0106,
+    "wer": 0.0526,
+    "bow_f1": 0.9536
+   },
+   "tables": {
+    "adj_precision": 0.7895,
+    "adj_recall": 0.7627,
+    "adj_f1": 0.7759,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "scanned-invoice_multipage-141",
+   "variant": "scanned",
+   "pages": 2,
+   "seconds": 12.97,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "scanned-invoice_multipage-142",
+   "variant": "scanned",
+   "pages": 2,
+   "seconds": 13.56,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0049,
+    "wer": 0.0175,
+    "bow_f1": 0.9912
+   },
+   "tables": {
+    "adj_precision": 0.9691,
+    "adj_recall": 0.9307,
+    "adj_f1": 0.9495,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "scanned-contract-151",
+   "variant": "scanned",
+   "pages": 2,
+   "seconds": 18.173,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "scanned-contract-152",
+   "variant": "scanned",
+   "pages": 2,
+   "seconds": 20.857,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "scanned-contract-153",
+   "variant": "scanned",
+   "pages": 2,
+   "seconds": 19.322,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "scanned-contract-154",
+   "variant": "scanned",
+   "pages": 2,
+   "seconds": 21.179,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "rotated-invoice-161",
+   "variant": "rotated",
+   "pages": 1,
+   "seconds": 12.141,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0018,
+    "wer": 0.0132,
+    "bow_f1": 0.9868
+   },
+   "tables": {
+    "adj_precision": 0.9322,
+    "adj_recall": 0.9322,
+    "adj_f1": 0.9322,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "rotated-invoice-162",
+   "variant": "rotated",
+   "pages": 1,
+   "seconds": 12.168,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "rotated-invoice-163",
+   "variant": "rotated",
+   "pages": 1,
+   "seconds": 8.958,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "skewed-contract-171",
+   "variant": "skewed",
+   "pages": 1,
+   "seconds": 7.897,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "skewed-contract-172",
+   "variant": "skewed",
+   "pages": 1,
+   "seconds": 7.298,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "skewed-contract-173",
+   "variant": "skewed",
+   "pages": 1,
+   "seconds": 8.608,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "skewed-contract-174",
+   "variant": "skewed",
+   "pages": 1,
+   "seconds": 7.87,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "mixed-invoice-181",
+   "variant": "mixed",
+   "pages": 1,
+   "seconds": 6.198,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "mixed-invoice-182",
+   "variant": "mixed",
+   "pages": 1,
+   "seconds": 7.844,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "mixed-invoice-183",
+   "variant": "mixed",
+   "pages": 1,
+   "seconds": 10.875,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0034,
+    "wer": 0.0123,
+    "bow_f1": 0.9877
+   },
+   "tables": {
+    "adj_precision": 0.9545,
+    "adj_recall": 0.9545,
+    "adj_f1": 0.9545,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "mixed-invoice-184",
+   "variant": "mixed",
+   "pages": 1,
+   "seconds": 8.553,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "mixed-invoice-185",
+   "variant": "mixed",
+   "pages": 1,
+   "seconds": 8.283,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "docx-invoice-191",
+   "variant": "docx",
+   "pages": 1,
+   "seconds": 6.935,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "docx-invoice-192",
+   "variant": "docx",
+   "pages": 1,
+   "seconds": 6.657,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "docx-invoice-193",
+   "variant": "docx",
+   "pages": 1,
+   "seconds": 5.464,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "docx-contract-195",
+   "variant": "docx",
+   "pages": 2,
+   "seconds": 6.766,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0251,
+    "wer": 0.0329,
+    "bow_f1": 0.9833
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "docx-contract-196",
+   "variant": "docx",
+   "pages": 2,
+   "seconds": 6.084,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0254,
+    "wer": 0.0332,
+    "bow_f1": 0.9831
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "photo-invoice-201",
+   "variant": "photo",
+   "pages": 1,
+   "seconds": 8.135,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "photo-invoice-202",
+   "variant": "photo",
+   "pages": 1,
+   "seconds": 8.548,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "photo-invoice-203",
+   "variant": "photo",
+   "pages": 1,
+   "seconds": 7.93,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "photo-invoice-204",
+   "variant": "photo",
+   "pages": 1,
+   "seconds": 9.076,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": {
+    "adj_precision": 1.0,
+    "adj_recall": 1.0,
+    "adj_f1": 1.0,
+    "gt_tables": 1,
+    "pred_tables": 1
+   }
+  },
+  {
+   "doc_id": "tiff-contract-211",
+   "variant": "tiff",
+   "pages": 2,
+   "seconds": 14.629,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  },
+  {
+   "doc_id": "tiff-contract-212",
+   "variant": "tiff",
+   "pages": 2,
+   "seconds": 12.6,
+   "warmup": false,
+   "error": null,
+   "text": {
+    "cer": 0.0,
+    "wer": 0.0,
+    "bow_f1": 1.0
+   },
+   "tables": null
+  }
+ ]
+}

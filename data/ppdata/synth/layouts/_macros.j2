@@ -1,0 +1,63 @@
+{# Shared building blocks. `d` = SynthDoc, `f` = Formatter, `L` = labels. #}
+{% macro party(p, title=None, cls="party") -%}
+<div class="{{ cls }}">
+  {% if title %}<div class="ptitle">{{ title }}</div>{% endif %}
+  <div class="pname">{{ p.name }}</div>
+  {% for ln in p.address_lines %}<div>{{ ln }}</div>{% endfor %}
+  {% if p.tax_id %}<div class="taxid">{{ d.style.tax_id_label }} {{ p.tax_id }}</div>{% endif %}
+  {% if p.email %}<div>{{ p.email }}</div>{% endif %}
+  {% if p.phone %}<div>{{ p.phone }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro meta_rows(d, f, L, tag="div") -%}
+{% set rows = [(L.number if d.kind != 'purchase_order' else L.po, d.number), (L.date, f.date(d.issue_date))] %}
+{% if d.due_date %}{% set rows = rows + [(L.due, f.date(d.due_date))] %}{% endif %}
+{% if d.po_number %}{% set rows = rows + [(L.po_number, d.po_number)] %}{% endif %}
+{% if d.payment_terms %}{% set rows = rows + [(L.terms, d.payment_terms)] %}{% endif %}
+{% if d.extra.get('delivery_date') %}{% set rows = rows + [(L.delivery, f.iso(d.extra['delivery_date']))] %}{% endif %}
+{% for k, v in rows %}
+{% if tag == "tr" %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% else %}<div class="mrow"><span class="mk">{{ k }}:</span> <span class="mv">{{ v }}</span></div>{% endif %}
+{% endfor %}
+{%- endmacro %}
+
+{% macro items(d, f, L, cols=("description", "qty", "unit", "amount"), numbered=False) -%}
+{% set heads = {"description": L.description, "qty": L.qty, "unit": L.unit, "amount": L.amount, "rate": d.style.tax_label + " %"} %}
+{% set show = cols if d.mixed_rates or "rate" not in cols else cols | reject("equalto", "rate") | list %}
+<table class="items">
+  <thead><tr>{% if numbered %}<th class="num">#</th>{% endif %}{% for c in show %}<th class="c-{{ c }}">{{ heads[c] }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for ln in d.lines %}<tr>{% if numbered %}<td class="num">{{ loop.index }}</td>{% endif %}
+    {% for c in show %}{% if c == "description" %}<td class="c-description">{{ ln.description }}</td>
+    {% elif c == "qty" %}<td class="c-qty">{{ f.num(ln.quantity) }}</td>
+    {% elif c == "unit" %}<td class="c-unit">{{ f.money(ln.unit_price) }}</td>
+    {% elif c == "rate" %}<td class="c-rate">{{ f.num(ln.tax_rate) }}</td>
+    {% else %}<td class="c-amount">{{ f.money(ln.amount) }}</td>{% endif %}{% endfor %}
+  </tr>{% endfor %}
+  </tbody>
+</table>
+{%- endmacro %}
+
+{% macro totals(d, f, L, cls="totals") -%}
+<table class="{{ cls }}">
+  <tr><th>{{ L.subtotal }}</th><td>{{ f.money(d.subtotal) }}</td></tr>
+  {% for rate, base, tax in d.tax_breakdown() %}
+  <tr><th>{{ d.style.tax_label }} {{ f.num(rate) }}%</th><td>{{ f.money(tax) }}</td></tr>
+  {% endfor %}
+  <tr class="grand"><th>{{ L.total }}</th><td>{{ f.money(d.total) }}</td></tr>
+  {% if d.amount_paid %}
+  <tr><th>{{ L.paid }}</th><td>{{ f.money(-d.amount_paid) }}</td></tr>
+  <tr class="grand"><th>{{ L.due_amount }}</th><td>{{ f.money(d.amount_due) }}</td></tr>
+  {% endif %}
+</table>
+{%- endmacro %}
+
+{% macro footer(d, L) -%}
+<div class="foot">
+  {% if d.bank %}<div>{{ d.bank }}</div>{% endif %}
+  {% if d.notes %}<div class="notes">{{ d.notes }}</div>{% endif %}
+  <div>{{ L.thanks }}</div>
+</div>
+{%- endmacro %}
+
+{% macro title(d, L) -%}{% if d.kind == "credit_note" %}{{ L.credit_note }}{% elif d.kind == "purchase_order" %}{{ L.po }}{% else %}{{ L.invoice }}{% endif %}{%- endmacro %}

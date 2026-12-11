@@ -92,6 +92,27 @@ jobs:
           -e PP_TEST_ADMIN_DATABASE_URL=postgresql://postgres:ci@127.0.0.1:5432/paperproof
           paperproof-worker:test pytest -q -ra
 
+  data:
+    # Eval-data tooling (ADR-0020): lint, types, tests incl. WeasyPrint rendering,
+    # and the guarantee that no document ever changes split.
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: data}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: pango + fonts for WeasyPrint
+        run: >-
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core fonts-dejavu-extra fonts-liberation2
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest -q
+      - name: splits never move
+        run: uv run ppdata splits check --base "${{ github.event.pull_request.base.sha || github.event.before }}"
+
   web:
     runs-on: ubuntu-latest
     defaults: {run: {working-directory: web}}

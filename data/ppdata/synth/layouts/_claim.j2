@@ -1,0 +1,12 @@
+{% macro claim_fields(d, f) -%}
+<table class="cf">
+<tr><th>Claim number</th><td>{{ d.number }}</td><th>Policy number</th><td>{{ d.extra.policy_number }}</td></tr>
+<tr><th>Claimant</th><td>{{ d.customer.name }}</td><th>Date of incident</th><td>{{ f.iso(d.extra.incident_date) }}</td></tr>
+<tr><th>Address</th><td>{{ d.customer.address }}</td><th>Date submitted</th><td>{{ f.date(d.issue_date) }}</td></tr>
+{% if d.customer.phone %}<tr><th>Phone</th><td colspan="3">{{ d.customer.phone }}</td></tr>{% endif %}
+<tr><th>Description</th><td colspan="3">{{ d.extra.incident_description }}</td></tr>
+</table>
+{%- endmacro %}
+{% macro claim_total(d, f) -%}
+<table class="totals"><tr class="grand"><th>Total amount claimed</th><td>{{ f.money(d.subtotal) }}</td></tr></table>
+{%- endmacro %}

@@ -1,0 +1,13 @@
+{% extends "_base.html.j2" %}
+{% block css %}
+.head { display: flex; justify-content: space-between; }
+h1 { font-size: 22pt; margin: 0 0 4mm 0; letter-spacing: 1px; }
+.addr { display: flex; gap: 20mm; margin-top: 8mm; }
+.items thead th { border-bottom: 1.5px solid #000; text-align: left; }
+.items td { border-bottom: 0.5px solid #ccc; }
+{% endblock %}
+{% block body %}
+<div class="head">{{ m.party(d.vendor) }}<div><h1>{{ m.title(d, L) }}</h1>{{ m.meta_rows(d, f, L) }}</div></div>
+<div class="addr">{{ m.party(d.customer, L.bill_to) }}{% if d.ship_to %}{{ m.party(d.ship_to, L.ship_to) }}{% endif %}</div>
+{{ m.items(d, f, L, cols=cols, numbered=numbered) }}{{ m.totals(d, f, L) }}{{ m.footer(d, L) }}
+{% endblock %}

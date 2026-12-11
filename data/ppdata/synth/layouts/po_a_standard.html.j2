@@ -1,0 +1,15 @@
+{% extends "_base.html.j2" %}
+{% block css %}
+.top { display: flex; justify-content: space-between; border-bottom: 2px solid {{ accent }}; padding-bottom: 3mm; }
+h1 { margin: 0; font-size: 20pt; color: {{ accent }}; }
+.parties { display: flex; gap: 12mm; margin-top: 6mm; }
+.items thead th { background: #333; color: #fff; text-align: left; }
+.items td { border-bottom: 0.5px solid #bbb; }
+.sign { margin-top: 18mm; width: 70mm; border-top: 1px solid #000; font-size: 8pt; padding-top: 1mm; }
+{% endblock %}
+{% block body %}
+<div class="top"><h1>{{ m.title(d, L) }}</h1><div>{{ m.meta_rows(d, f, L) }}</div></div>
+<div class="parties">{{ m.party(d.customer, L.buyer) }}{{ m.party(d.vendor, L.supplier) }}{% if d.ship_to %}{{ m.party(d.ship_to, L.ship_to) }}{% endif %}</div>
+{{ m.items(d, f, L, cols=cols, numbered=numbered) }}{{ m.totals(d, f, L) }}
+<div class="sign">Authorized signature</div>{{ m.footer(d, L) }}
+{% endblock %}

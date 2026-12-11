@@ -1,0 +1,20 @@
+{% extends "_base.html.j2" %}
+{% block font %}"Liberation Sans", sans-serif{% endblock %}
+{% block fsize %}9pt{% endblock %}
+{% block css %}
+.box { border: 1px solid #000; padding: 2mm 3mm; }
+.row { display: flex; }
+.row > * { flex: 1; }
+h1 { border: 2px solid #000; text-align: center; margin: 0 0 3mm; padding: 2mm; font-size: 16pt; }
+.meta th { text-align: left; padding-right: 4mm; font-weight: normal; font-size: 8pt; }
+.items, .items th, .items td { border: 1px solid #000; }
+.items th { background: #ddd; }
+.totals { border: 1px solid #000; }
+.totals th, .totals td { border: 1px solid #000; padding: 1.5mm 3mm; }
+{% endblock %}
+{% block body %}
+<h1>{{ m.title(d, L) }}</h1>
+<div class="row"><div class="box">{{ m.party(d.vendor, L.supplier) }}</div><div class="box"><table class="meta">{{ m.meta_rows(d, f, L, tag="tr") }}</table></div></div>
+<div class="row"><div class="box">{{ m.party(d.customer, L.bill_to) }}</div><div class="box">{% if d.ship_to %}{{ m.party(d.ship_to, L.ship_to) }}{% else %}&nbsp;{% endif %}</div></div>
+{{ m.items(d, f, L, cols=cols, numbered=numbered) }}{{ m.totals(d, f, L) }}{{ m.footer(d, L) }}
+{% endblock %}

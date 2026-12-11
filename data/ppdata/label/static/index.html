@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Holdout verification</title>
+<style>
+:root { --bg:#f6f6f4; --ink:#1d1d1b; --muted:#6b6b66; --line:#dcdcd6; --ok:#2e7d32; --warn:#b26a00; --bad:#b3261e; --sel:#1f4e79; }
+* { box-sizing: border-box; }
+body { margin:0; font: 14px/1.4 system-ui, sans-serif; color:var(--ink); background:var(--bg); display:grid;
+  grid-template-columns: 240px 1fr 420px; height:100vh; }
+aside, section { overflow:auto; border-right:1px solid var(--line); }
+#queue div { padding:6px 10px; border-bottom:1px solid var(--line); cursor:pointer; }
+#queue div.cur { background:#e4ecf5; }
+#queue .done { color:var(--muted); text-decoration: line-through; }
+.badge { font-size:11px; padding:0 5px; border-radius:8px; background:#eee; margin-left:4px; }
+.badge.d { background:#fde3c0; color:var(--warn); }
+#pages { padding:12px; }
+.page { position:relative; margin:0 auto 16px; box-shadow:0 1px 4px #0003; background:#fff; }
+.page img { display:block; width:100%; }
+.box { position:absolute; border:2px solid var(--warn); background:#ffb30033; pointer-events:none; }
+.box.cur { border-color:var(--sel); background:#1f4e7933; }
+#fields { padding:10px 12px; }
+.f { border:1px solid var(--line); border-radius:6px; padding:8px; margin-bottom:8px; background:#fff; }
+.f.cur { outline:2px solid var(--sel); }
+.f .n { font-weight:600; } .f .v { font-family: ui-monospace, monospace; }
+.f .q { color:var(--muted); font-size:12px; margin-top:3px; }
+.f .r { color:var(--warn); font-size:12px; }
+.f.accept { border-left:5px solid var(--ok); } .f.correct { border-left:5px solid var(--sel); } .f.absent { border-left:5px solid var(--bad); opacity:.7; }
+.keys { font-size:12px; color:var(--muted); padding:8px 12px; border-bottom:1px solid var(--line); background:#fff; position:sticky; top:0; }
+kbd { border:1px solid #bbb; border-bottom-width:2px; border-radius:3px; padding:0 4px; font-size:11px; background:#fafafa; }
+button { font:inherit; }
+</style></head>
+<body>
+<aside id="queue"></aside>
+<section id="pages"></section>
+<aside id="fields-wrap">
+  <div class="keys"><kbd>a</kbd> accept · <kbd>e</kbd> edit · <kbd>n</kbd> not present · <kbd>j</kbd>/<kbd>k</kbd> field ·
+    <kbd>]</kbd> next doc · <kbd>+</kbd> add missing field · <kbd>u</kbd> unusable doc
+    <div id="docinfo"></div></div>
+  <div id="fields"></div>
+</aside>
+<script>
+"use strict";
+let Q = [], doc = null, cur = 0, qi = 0;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function loadQueue() {
+  Q = await api("/api/queue");
+  if (doc) qi = Math.max(0, Q.findIndex((d) => d.key === doc.key));  // the queue re-sorts as docs finish
+  $("#queue").innerHTML = Q.map((d, i) => `<div data-i="${i}" class="${i === qi ? "cur" : ""}">
+    <span class="${d.verified_at || d.unusable ? "done" : ""}">${esc(d.key)}</span><br>
+    <small>${esc(d.category)} · ${esc(d.doc_type)}</small>
+    ${d.disputed ? `<span class="badge d">${d.disputed} disputed</span>` : ""}<span class="badge">${d.pending} left</span></div>`).join("");
+  $("#queue").querySelectorAll("div[data-i]").forEach((el) => el.onclick = () => openDoc(+el.dataset.i));
+}
+async function openDoc(i) {
+  qi = i; if (!Q[i]) return;
+  doc = await api(`/api/doc/${encodeURIComponent(Q[i].key)}`);
+  // disputed first, then undecided
+  doc.order = doc.label.fields.map((f, idx) => idx).sort((a, b) => {
+    const fa = doc.label.fields[a], fb = doc.label.fields[b];
+    return (!!fa.verified - !!fb.verified) || ((fb.status === "disputed") - (fa.status === "disputed")) || a - b;
+  });
+  cur = 0;
+  $("#pages").innerHTML = doc.pages.map((p) => `<div class="page" data-p="${p.page_no}" style="max-width:900px;aspect-ratio:${p.width}/${p.height}">
+    <img loading="lazy" alt="page ${p.page_no}" src="/api/page/${encodeURIComponent(doc.key)}/${p.page_no}.png"></div>`).join("");
+  $("#docinfo").innerHTML = `<b>${esc(doc.label.cand_id)}</b> · labeler ${esc(doc.label.labeler.model)} ·
+    doc type <select id="dt">${["invoice","purchase_order","receipt","contract","other"].map((t) =>
+    `<option ${t === (doc.label.verified_doc_type || doc.label.doc_type) ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+  $("#dt").onchange = (e) => api(`/api/doc/${encodeURIComponent(doc.key)}/doc`, {doc_type: e.target.value});
+  render(); loadQueue();
+}
+function render() {
+  const fs = doc.label.fields;
+  $("#fields").innerHTML = doc.order.map((idx, k) => { const f = fs[idx], v = f.verified;
+    return `<div class="f ${k === cur ? "cur" : ""} ${v ? v.action : ""}" data-k="${k}">
+      <div><span class="n">${esc(f.name)}</span> <span class="v">${esc(v && v.action === "correct" ? v.value : f.value)}</span>
+      ${v ? `<small>(${esc(v.action)})</small>` : ""}</div>
+      <div class="q">“${esc(f.quote)}” · p.${esc(f.page)} · quote match ${esc(f.quote_score)}</div>
+      ${(f.reasons || []).map((r) => `<div class="r">⚠ ${esc(r)}</div>`).join("")}</div>`; }).join("") +
+    (doc.label.added_fields || []).map((a) => `<div class="f correct"><span class="n">${esc(a.name)}</span> <span class="v">${esc(a.value)}</span> <small>(added)</small></div>`).join("");
+  $("#fields").querySelectorAll(".f[data-k]").forEach((el) => el.onclick = () => { cur = +el.dataset.k; render(); });
+  document.querySelectorAll(".box").forEach((b) => b.remove());
+  fs.forEach((f, idx) => (f.boxes || []).forEach((b) => {
+    const pg = doc.pages.find((p) => p.page_no === b.page), host = document.querySelector(`.page[data-p="${b.page}"]`);
+    if (!pg || !host) return;
+    const [x0, y0, x1, y1] = b.bbox, el = document.createElement("div");
+    el.className = "box" + (idx === doc.order[cur] ? " cur" : "");
+    Object.assign(el.style, {left: `${100 * x0 / pg.width}%`, top: `${100 * y0 / pg.height}%`,
+      width: `${100 * (x1 - x0) / pg.width}%`, height: `${100 * (y1 - y0) / pg.height}%`});
+    host.appendChild(el);
+    if (idx === doc.order[cur]) el.scrollIntoView({block: "center", behavior: "smooth"});
+  }));
+}
+async function decide(action) {
+  const idx = doc.order[cur], f = doc.label.fields[idx];
+  let value;
+  if (action === "correct") { value = prompt(`Correct value for ${f.name}`, f.value); if (value === null) return; if (!value.trim()) action = "absent"; }
+  const r = await api(`/api/doc/${encodeURIComponent(doc.key)}/field`, {index: idx, action, value});
+  f.verified = {action, value: action === "accept" ? f.value : value};
+  if (cur < doc.order.length - 1) cur++;
+  render();
+  if (r.verified_at) loadQueue();
+}
+document.addEventListener("keydown", async (e) => {
+  if (!doc || e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey) return;
+  const k = e.key;
+  if (k === "a") decide("accept");
+  else if (k === "e") decide("correct");
+  else if (k === "n") decide("absent");
+  else if (k === "j") { cur = Math.min(cur + 1, doc.order.length - 1); render(); }
+  else if (k === "k") { cur = Math.max(cur - 1, 0); render(); }
+  else if (k === "]") openDoc(Math.min(qi + 1, Q.length - 1));
+  else if (k === "[") openDoc(Math.max(qi - 1, 0));
+  else if (k === "+") {
+    const name = prompt(`Missing field name (${doc.field_names.join(", ")})`); if (!name || !doc.field_names.includes(name)) return;
+    const value = prompt(`Value for ${name}`); if (!value) return;
+    await api(`/api/doc/${encodeURIComponent(doc.key)}/add`, {name, value});
+    (doc.label.added_fields ||= []).push({name, value}); render();
+  } else if (k === "u" && confirm("Mark this document unusable (excluded from the holdout)?")) {
+    await api(`/api/doc/${encodeURIComponent(doc.key)}/doc`, {unusable: true}); loadQueue();
+  }
+});
+loadQueue().then(() => Q.length && openDoc(0));
+</script>
+</body></html>

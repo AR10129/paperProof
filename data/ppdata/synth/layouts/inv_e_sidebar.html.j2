@@ -1,0 +1,14 @@
+{% extends "_base.html.j2" %}
+{% block margin %}14mm 14mm 18mm 0{% endblock %}
+{% block css %}
+.layout { display: flex; }
+.side { width: 52mm; background: {{ accent }}22; padding: 6mm; min-height: 240mm; font-size: 8.5pt; }
+.side .party { margin-bottom: 8mm; }
+.main { flex: 1; padding-left: 8mm; }
+h1 { color: {{ accent }}; font-size: 28pt; margin: 0 0 6mm; }
+.items thead th { border-bottom: 2px solid {{ accent }}; text-align: left; color: {{ accent }}; }
+{% endblock %}
+{% block body %}
+<div class="layout"><div class="side">{{ m.party(d.vendor, L.supplier) }}{{ m.party(d.customer, L.bill_to) }}{% if d.ship_to %}{{ m.party(d.ship_to, L.ship_to) }}{% endif %}</div>
+<div class="main"><h1>{{ m.title(d, L) }}</h1>{{ m.meta_rows(d, f, L) }}{{ m.items(d, f, L, cols=cols, numbered=numbered) }}{{ m.totals(d, f, L) }}{{ m.footer(d, L) }}</div></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "_base.html.j2" %}
+{% block fsize %}7.5pt{% endblock %}
+{% block margin %}10mm 10mm 14mm 10mm{% endblock %}
+{% block css %}
+.top { display: flex; justify-content: space-between; font-size: 7.5pt; }
+h1 { font-size: 12pt; margin: 0; }
+.items { margin-top: 3mm; }
+.items th, .items td { padding: 0.6mm 1.2mm; border: 0.4px solid #888; }
+.items th { background: #eee; }
+.meta th { text-align: right; font-weight: normal; color: #555; padding-right: 2mm; }
+{% endblock %}
+{% block body %}
+<div class="top">{{ m.party(d.vendor) }}<div><h1>{{ m.title(d, L) }} {{ d.number }}</h1><table class="meta">{{ m.meta_rows(d, f, L, tag="tr") }}</table></div>{{ m.party(d.customer, L.bill_to) }}</div>
+{{ m.items(d, f, L, cols=cols, numbered=numbered) }}{{ m.totals(d, f, L) }}{{ m.footer(d, L) }}
+{% endblock %}
