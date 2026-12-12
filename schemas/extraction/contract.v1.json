@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paperproof.dev/schemas/extraction/contract.v1.json",
+  "title": "ContractExtraction v1",
+  "description": "Commercial contracts and NDAs. Clause fields follow in M6. Raw candidates: values as printed, normalized later by deterministic code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fields"
+  ],
+  "properties": {
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "parties",
+        "effective_date",
+        "expiration_date",
+        "governing_law",
+        "term"
+      ],
+      "properties": {
+        "title": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Title of the agreement.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parties": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Full legal name of each contracting party.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "effective_date": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Date the agreement takes effect.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "expiration_date": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Date the agreement ends, if a date is stated.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "governing_law": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "State or country whose law governs the agreement: the place name only.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "term": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Length of the agreement or confidentiality obligation, for example '2 years'.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

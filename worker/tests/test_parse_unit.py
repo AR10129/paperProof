@@ -345,3 +345,19 @@ def test_find_grids_ignores_page_frames_and_framed_forms() -> None:
     d.line([(100, 600), (1100, 600)], fill=0, width=3)
     d.line([(600, 200), (600, 1000)], fill=0, width=3)
     assert find_grids(form)[0] == []
+
+
+def test_docling_partial_success_is_refused() -> None:
+    from types import SimpleNamespace as NS
+
+    from paperproof_worker.parse.docling_parser import IncompleteParse, check_complete
+
+    def result(status: str, *errors: str) -> NS:
+        return NS(status=NS(value=status), errors=[NS(error_message=e) for e in errors])
+
+    check_complete(result("success"))
+    with pytest.raises(IncompleteParse, match="page 3 failed"):
+        check_complete(result("partial_success", "page 3 failed"))
+    # An allocation failure must replace the child (Isolated does that on MemoryError).
+    with pytest.raises(MemoryError):
+        check_complete(result("partial_success", "DefaultCPUAllocator: can't allocate memory: 12"))

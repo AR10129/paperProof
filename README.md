@@ -4,12 +4,15 @@ A self-hostable document-to-decision engine: messy business documents (PDFs, sca
 phone photos, DOCX) in; typed fields with evidence and calibrated confidence, risk
 flags, cited answers and a human review loop out.
 
-**Status: M2 (preflight + parse).** Upload → preflight (encryption/repair checks, DOCX
+**Status: M4 (eval harness + baseline).** Upload → preflight (encryption/repair checks, DOCX
 and image conversion, per-page kind, orientation, deskew, phone-photo perspective) →
 parse into a layout-aware Document IR v1 (blocks with boxes, OCR confidence, tables
-merged across pages, running headers/footers, section numbers, language). Extraction
-arrives in later milestones; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the
-parser bake-off in [evals/reports/m2-parser-bakeoff](evals/reports/m2-parser-bakeoff/REPORT.md).
+merged across pages, running headers/footers, section numbers, language). Extraction runs
+in the eval harness only so far: a rules baseline without an LLM scores 64.3 F1 on `test`
+([report](evals/reports/m4-baseline/README.md), [error analysis](docs/ERROR_ANALYSIS_M4.md)).
+No LLM has been evaluated yet. It joins the pipeline in later milestones; see
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the
+[parser bake-off](evals/reports/m2-parser-bakeoff/REPORT.md).
 
 No document data is used for training any model.
 
@@ -60,6 +63,10 @@ Terminal failure statuses explain themselves in `status_reason`: `failed_encrypt
 make test      # Go + Python tests; integration tests use the compose Postgres
 make test-worker-image   # full worker suite in the image (qpdf, Tesseract, LibreOffice, Docling)
 make bakeoff   # re-run the M2 parser bake-off (50 synthetic docs, ~30 min on CPU)
+make eval-parse SUBSET=small   # parse eval documents once (worker image; needs the datasets in data/)
+make eval SUBSET=small         # score the baseline on them, seconds
+make eval-diff A=<run> B=<run> # compare two runs
+make eval-gate                 # the CI check; works from a fresh clone
 make lint
 make sqlc      # regenerate Go DB code after changing migrations/ or queries
 ```
@@ -68,12 +75,14 @@ make sqlc      # regenerate Go DB code after changing migrations/ or queries
 
 ```
 api/         Go API (stdlib net/http, pgx, sqlc) + ppctl operator CLI
-worker/      Python worker (uv): queue runner, preflight/parse stages, parsers, bake-off
+worker/      Python worker (uv): queue runner, preflight/parse stages, parsers, extractors;
+             ppeval/ is the eval harness
 schemas/     JSON Schemas (Document IR v1); Pydantic models are generated from them
 web/         React + Vite UI
 migrations/  SQL migrations (shared by both services)
 deploy/      docker compose, Dockerfiles, Caddy/OTel/Prometheus/Grafana config
 docs/        architecture, data model, stage contracts, eval plan, edge cases, ADRs
-evals/       eval reports (M2 parser bake-off)
+evals/       eval subsets, CI gate fixtures and reports
+prompts/     versioned LLM prompts
 scripts/     smoke test
 ```

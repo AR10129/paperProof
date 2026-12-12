@@ -9,14 +9,22 @@ from dateutil import parser as dateparser
 
 
 def digits_amount(raw: str | None) -> str | None:
-    """'60,000' / 'Rp 60.000' / '1 234' -> '60000' (integer-only currencies such as IDR)."""
+    """'60,000' / 'Rp 60.000' / '1 234' -> '60000' (currencies written without decimals, e.g. IDR).
+
+    Three digits after the last separator are a thousands group. One or two are decimals that
+    some tills print anyway: '9.500,00' is 9500, not 950000.
+    """
     if raw is None:
         return None
     neg = raw.strip().startswith("-")
-    d = re.sub(r"[^0-9]", "", raw)
+    s = re.sub(r"[^0-9.,]", "", raw)
+    m = re.search(r"(?<=\d)[.,](\d{1,2})$", s)
+    frac = m[1].rstrip("0") if m else ""
+    d = re.sub(r"[.,]", "", s[: m.start()] if m else s)
     if not d:
         return None
-    return f"-{int(d)}" if neg else str(int(d))
+    out = f"{int(d)}.{frac}" if frac else str(int(d))
+    return f"-{out}" if neg else out
 
 
 def decimal_amount(raw: str | None) -> str | None:

@@ -29,6 +29,13 @@ def test_decimal_amount(raw: str, want: str | None) -> None:
 def test_digits_and_dates() -> None:
     assert digits_amount("Rp 60.000") == "60000"
     assert digits_amount("") is None
+    # Some tills print decimals even for rupiah.
+    assert digits_amount("9.500,00") == "9500"
+    assert digits_amount("47619.00") == "47619"
+    assert digits_amount("39,200.0") == "39200"
+    assert digits_amount("45454.55") == "45454.55"
+    assert digits_amount("Rp.0") == "0"
+    assert digits_amount("-60.000") == "-60000"
     assert iso_date("25/12/2018", dayfirst=True) == "2018-12-25"
     assert iso_date("02/03/20", dayfirst=False) == "2020-02-03"
     assert iso_date("not a date", dayfirst=True) is None

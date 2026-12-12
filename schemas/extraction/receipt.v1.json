@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paperproof.dev/schemas/extraction/receipt.v1.json",
+  "title": "ReceiptExtraction v1",
+  "description": "Shop and restaurant receipts. Raw candidates: values as printed, normalized later by deterministic code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fields",
+    "line_items"
+  ],
+  "properties": {
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "merchant_name",
+        "merchant_address",
+        "date",
+        "subtotal",
+        "tax_total",
+        "total_amount"
+      ],
+      "properties": {
+        "merchant_name": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Business that issued the receipt.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "merchant_address": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Address of the merchant.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "date": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Date of purchase.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "subtotal": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sum before tax and service charge.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tax_total": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Total tax.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "total_amount": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Final amount payable. Not the cash tendered and not the change.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "line_items": {
+      "type": "array",
+      "description": "One entry per billed row, in document order. Not subtotals, taxes or totals.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "description",
+          "quantity",
+          "unit_price",
+          "amount"
+        ],
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_price": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "amount": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

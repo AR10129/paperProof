@@ -20,7 +20,7 @@ import httpx
 from ppdata import paths
 from ppdata.cases import EvalCase
 from ppdata.datasets.convert_util import decimal_amount, iso_date
-from ppdata.prelabel.base import DATE_FIELDS, MONEY_FIELDS, Labeler, cached_label
+from ppdata.prelabel.base import DATE_FIELDS, MONEY_FIELDS, Labeler, QuotaExhausted, cached_label
 from ppdata.sample import ir_path
 from ppdata.scrapers.common import Candidate
 from ppdata.verify import auto_verify
@@ -184,9 +184,11 @@ def page_texts(cand_id: str) -> list[str]:
 
 
 # --- pre-label + auto-verify -------------------------------------------------------
-def prelabel(docs: list[dict[str, Any]], labeler: Labeler, second: Labeler | None = None) -> dict[str, int]:
+def prelabel(docs: list[dict[str, Any]], labeler: Labeler, second: Labeler | None = None) -> dict[str, Any]:
+    """Pre-label + auto-verify each doc that has IR and no label yet. Resumable: a doc's label is
+    written as soon as it is done, and a used-up quota stops the run without losing any."""
     done = skipped = 0
-    for d in docs:
+    for i, d in enumerate(docs):
         out = label_path(d["cand_id"])
         if out.exists() or not ir_path(d["cand_id"]).exists():
             skipped += 1
@@ -197,7 +199,10 @@ def prelabel(docs: list[dict[str, Any]], labeler: Labeler, second: Labeler | Non
             continue
         pdf = paths.resolve(d["file_path"]).read_bytes()
         texts = page_texts(d["cand_id"])
-        res = cached_label(labeler, pdf, "application/pdf", d["category"], texts)
+        try:
+            res = cached_label(labeler, pdf, "application/pdf", d["category"], texts)
+        except QuotaExhausted as e:
+            return {"labeled": done, "skipped": skipped, "remaining": len(docs) - i, "stopped": str(e)}
         label: dict[str, Any] = {
             "cand_id": d["cand_id"],
             "category": d["category"],
@@ -217,7 +222,10 @@ def prelabel(docs: list[dict[str, Any]], labeler: Labeler, second: Labeler | Non
         }
         sec = None
         if second is not None:
-            r2 = cached_label(second, pdf, "application/pdf", d["category"], texts)
+            try:
+                r2 = cached_label(second, pdf, "application/pdf", d["category"], texts)
+            except QuotaExhausted as e:
+                return {"labeled": done, "skipped": skipped, "remaining": len(docs) - i, "stopped": str(e)}
             sec = {"fields": r2.fields}
             label["second_labeler"] = {
                 "name": r2.labeler,
@@ -228,7 +236,7 @@ def prelabel(docs: list[dict[str, Any]], labeler: Labeler, second: Labeler | Non
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(label, indent=1, ensure_ascii=False), encoding="utf-8")
         done += 1
-    return {"labeled": done, "skipped": skipped}
+    return {"labeled": done, "skipped": skipped, "remaining": 0}
 
 
 # --- verified labels -> eval cases ---------------------------------------------------

@@ -9,11 +9,40 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 
-from ppdata.prelabel.base import PROMPT_VERSION, SYSTEM, LabelResult, response_schema, user_prompt
+from ppdata.prelabel.base import (
+    PROMPT_VERSION,
+    SYSTEM,
+    LabelResult,
+    QuotaExhausted,
+    response_schema,
+    user_prompt,
+)
 
 DEFAULT_MODEL = "gemini-4-carbon"
+# Longest server-requested wait we sit out; anything longer (a daily limit) stops the run.
+MAX_QUOTA_WAIT_S = 120.0
+
+
+def retry_delay_s(err: Exception) -> float | None:
+    """The wait a 429 asks for (RetryInfo `retryDelay`), if it states one."""
+    m = re.search(r"retryDelay'?\"?:\s*'?\"?(\d+(?:\.\d+)?)s", str(err))
+    return float(m.group(1)) if m else None
+
+
+def quota_exhausted(err: Exception) -> str | None:
+    """Why waiting will not help: a zero limit or a per-day quota (None if a short wait might)."""
+    msg = str(err)
+    if re.search(r"limit: 0\b", msg):
+        return "this model has no quota on this key's tier (limit 0)"
+    delay = retry_delay_s(err)
+    if "PerDay" in msg and (delay is None or delay > MAX_QUOTA_WAIT_S):
+        return "the daily quota is used up"
+    if delay is not None and delay > MAX_QUOTA_WAIT_S:
+        return f"the quota resets in {delay / 60:.0f} min"
+    return None
 
 
 class GeminiLabeler:
@@ -55,10 +84,15 @@ class GeminiLabeler:
                 )
                 break
             except errors.APIError as e:
-                retryable = getattr(e, "code", None) in (429, 500, 502, 503, 504)
-                if not retryable or attempt == self._retries:
+                code = getattr(e, "code", None)
+                if code == 429 and (why := quota_exhausted(e)):
+                    raise QuotaExhausted(f"{self.model}: {why}") from e
+                if code == 429 and attempt == self._retries:
+                    # Some daily limits ask for a short wait; waiting did not help, so stop cleanly.
+                    raise QuotaExhausted(f"{self.model}: still rate limited after {attempt} retries") from e
+                if code not in (429, 500, 502, 503, 504) or attempt == self._retries:
                     raise
-                time.sleep(delay)
+                time.sleep(max(delay, retry_delay_s(e) or 0.0) if code == 429 else delay)
                 delay *= 2
         data = json.loads(resp.text or "{}")
         usage = resp.usage_metadata

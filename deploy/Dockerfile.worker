@@ -56,9 +56,11 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     UV_COMPILE_BYTECODE=0 uv sync --frozen --extra docling --inexact
 COPY tests ./tests
 COPY bakeoff ./bakeoff
+COPY ppeval ./ppeval
 COPY scripts ./scripts
 COPY --from=migrations . /migrations
 COPY --from=schemas . /schemas
+COPY --from=prompts . /prompts
 ENV PATH=/app/.venv/bin:$PATH PP_SCHEMAS_DIR=/app/schemas
 ENTRYPOINT []
 CMD ["pytest", "-q"]

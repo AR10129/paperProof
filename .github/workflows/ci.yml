@@ -59,6 +59,9 @@ jobs:
       - run: uv run mypy
       # Unit + DB tests; tool/docling tests skip here and run in worker-image.
       - run: uv run pytest -q
+      # Extraction and scoring on committed fixtures; fails if a key metric drops (ADR-0021).
+      - name: eval gate
+        run: uv run python -m ppeval gate
 
   worker-image:
     # Full worker suite inside the production image's test target (qpdf,
@@ -82,6 +85,7 @@ jobs:
           build-contexts: |
             schemas=schemas
             migrations=migrations
+            prompts=prompts
           tags: paperproof-worker:test
           load: true
           cache-from: type=gha,scope=worker

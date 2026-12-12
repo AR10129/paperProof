@@ -38,6 +38,32 @@ _LABEL_TO_TYPE = {
 _SKIP = {"picture", "chart"}
 
 
+class IncompleteParse(RuntimeError):
+    """Docling converted only some of the pages."""
+
+
+def out_of_memory(message: str) -> bool:
+    m = message.lower()
+    return any(s in m for s in ("allocate memory", "bad_alloc", "memoryerror", "out of memory"))
+
+
+def check_complete(res: Any) -> None:
+    """Refuse a partial conversion.
+
+    When a page fails (typically an allocation failure under the child's memory limit), Docling
+    returns PARTIAL_SUCCESS with that page empty, and raises_on_error does not raise for it.
+    Accepting that would store an IR that silently lacks pages of the document.
+    MemoryError makes Isolated replace the child, so the retry starts with a clean one.
+    """
+    status = str(getattr(res.status, "value", res.status))
+    if status == "success":
+        return
+    detail = "; ".join(str(e.error_message) for e in res.errors)[:500]
+    if out_of_memory(detail):
+        raise MemoryError(f"docling {status}: {detail}")
+    raise IncompleteParse(f"docling {status}: {detail or 'no detail'}")
+
+
 class DoclingParser:
     name = "docling"
 
@@ -89,7 +115,13 @@ class DoclingParser:
         )
 
     def parse(self, pdf_path: str, pages: list[PageInput]) -> list[ParsedPage]:
-        res = self._converter.convert(pdf_path, raises_on_error=True)
+        try:
+            res = self._converter.convert(pdf_path, raises_on_error=True)
+        except Exception as e:
+            if out_of_memory(str(e)):
+                raise MemoryError(str(e)[:500]) from e
+            raise
+        check_complete(res)
         doc = res.document
         heights = {p.page_no: p.height for p in pages}
         cells = _page_cells(res, heights)

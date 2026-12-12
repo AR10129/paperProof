@@ -77,8 +77,10 @@ class ParseStage:
             except IsolationTimeout as e:
                 raise StageError("parse_timeout", str(e), retryable=False, doc_status="failed_limits") from e
             except IsolationCrash as e:
+                # Retryable: the child was replaced, and the memory may have been used up by
+                # earlier documents. A document that is really too big ends as failed_limits.
                 raise StageError(
-                    "parse_resource_limit", str(e), retryable=False, doc_status="failed_limits"
+                    "parse_resource_limit", str(e), retryable=True, doc_status="failed_limits"
                 ) from e
             except ToolError as e:
                 raise StageError(e.code, e.message, retryable=e.code == "tool_timeout") from e

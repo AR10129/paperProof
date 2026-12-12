@@ -59,15 +59,20 @@ extend-exclude = ["paperproof_worker/ir/models.py"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
 ignore = ["S101"] # assert is fine in tests
+# Minus, en dash and curly apostrophe, as printed in amounts.
+allowed-confusables = ["−", "–", "’"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S"]
 "bakeoff/*" = ["S", "E501"]
+"ppeval/*" = ["S603", "S607"]  # git with fixed arguments
+"ppeval/report.py" = ["E501"]  # inline CSS
+"paperproof_worker/extract/rules.py" = ["E501"]  # label patterns
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
-packages = ["paperproof_worker"]
+packages = ["paperproof_worker", "ppeval"]
 
 [[tool.mypy.overrides]]
 module = ["boto3.*", "botocore.*", "pytesseract.*", "cv2.*", "docling.*", "docling_core.*", "lingua.*"]

@@ -146,3 +146,10 @@ def cached_label(
         encoding="utf-8",
     )
     return res
+
+
+class QuotaExhausted(RuntimeError):
+    """The provider's quota is used up for longer than is worth waiting (e.g. a daily limit).
+
+    Pre-labeling stops cleanly; labels already written are kept and a rerun resumes.
+    """

@@ -174,7 +174,7 @@ def setup_labeled(data_root: Path) -> dict[str, Any]:
         "url": c.url,
     }
     (paths.holdout_dir() / "manifest.json").write_text(json.dumps({"docs": [doc]}))
-    assert holdout.prelabel([doc], FakeLabeler()) == {"labeled": 1, "skipped": 0}
+    assert holdout.prelabel([doc], FakeLabeler()) == {"labeled": 1, "skipped": 0, "remaining": 0}
     return doc
 
 
@@ -430,3 +430,66 @@ def test_ingest_ignores_stale_ir_while_reparsing(data_root: Path) -> None:
         [c], "http://api", "k", poll_s=0, client=http, min_interval=0, sleep=lambda s: None
     ) == {"fcc:13": "parsed"}
     assert json.loads(ir_path("fcc:13").read_text())["ir"]["mode"] == "fast"
+
+
+DAILY_429 = (
+    "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Quota exceeded for metric: "
+    "generate_content_free_tier_requests, limit: 20, model: m', 'details': [{'quotaId': "
+    "'GenerateRequestsPerDayPerProjectPerModel-FreeTier'}, {'@type': "
+    "'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '10434s'}]}}"
+)
+
+
+def test_gemini_quota_errors_are_classified() -> None:
+    from ppdata.prelabel.gemini import quota_exhausted, retry_delay_s
+
+    assert retry_delay_s(Exception(DAILY_429)) == 10434.0
+    assert quota_exhausted(Exception(DAILY_429)) == "the daily quota is used up"
+    assert "limit 0" in str(quota_exhausted(Exception(DAILY_429.replace("limit: 20", "limit: 0"))))
+    per_minute = DAILY_429.replace("PerDay", "PerMinute").replace("10434s", "21s")
+    assert retry_delay_s(Exception(per_minute)) == 21.0 and quota_exhausted(Exception(per_minute)) is None
+
+
+def test_prelabel_stops_cleanly_when_quota_runs_out(data_root: Path) -> None:
+    from ppdata.prelabel.base import QuotaExhausted
+
+    docs = []
+    for i in (1, 2, 3):
+        c = cand(i)
+        make_pdf(paths.resolve(c.file_path))
+        write_ir(c.cand_id, INVOICE_TEXT + f" doc {i}")
+        docs.append({"cand_id": c.cand_id, "category": "invoice", "file_path": c.file_path})
+
+    class TwoPerDay(FakeLabeler):
+        n = 0
+
+        def label(self, *a: Any) -> Any:
+            TwoPerDay.n += 1
+            if TwoPerDay.n > 2:
+                raise QuotaExhausted("m: the daily quota is used up")
+            return super().label(*a)
+
+    out = holdout.prelabel(docs, TwoPerDay())
+    assert out == {"labeled": 2, "skipped": 0, "remaining": 1, "stopped": "m: the daily quota is used up"}
+    assert [holdout.label_path(d["cand_id"]).exists() for d in docs] == [True, True, False]
+    # Next day: the two done docs are skipped, the third is labeled.
+    assert holdout.prelabel(docs, FakeLabeler()) == {"labeled": 1, "skipped": 2, "remaining": 0}
+
+
+def test_daily_limit_with_a_short_retry_delay_stops_cleanly(monkeypatch: pytest.MonkeyPatch) -> None:
+    from google.genai import errors
+
+    from ppdata.prelabel import gemini
+    from ppdata.prelabel.base import QuotaExhausted
+
+    waits: list[float] = []
+    monkeypatch.setattr(gemini.time, "sleep", waits.append)
+    labeler = gemini.GeminiLabeler("m", api_key="test", max_retries=2)
+
+    def limited(**kw: Any) -> Any:
+        raise errors.APIError(429, {"error": {"message": DAILY_429.replace("10434s", "40s")}})
+
+    monkeypatch.setattr(labeler._client.models, "generate_content", limited)
+    with pytest.raises(QuotaExhausted, match="after 2 retries"):
+        labeler.label(b"", "application/pdf", "invoice", [])
+    assert waits == [40.0, 40.0]
