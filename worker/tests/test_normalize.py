@@ -64,3 +64,16 @@ def test_currency() -> None:
     assert parse_currency("12 EUR") == "EUR"
     assert parse_currency("£5") == "GBP"
     assert parse_currency("$5") is None  # many dollars
+    assert parse_currency("CA$ 5") == "CAD"  # not "A$"
+    assert parse_currency("SUBTOTAL FORM 5") is None  # not "RM", nor any code inside a word
+
+
+def test_separators_misread_by_ocr() -> None:
+    assert parse_amount("$1.812.33") == Decimal("1812.33")
+    assert parse_amount("4.917.450") == Decimal("4917450")
+    assert parse_date("January 22.2026") == ("2026-01-22", False)
+
+
+def test_australian_dollars_mean_day_first() -> None:
+    assert infer_dayfirst("05/01/2026 A$ 2,112.95") is True
+    assert infer_dayfirst("05/01/2026 CA$ 2,112.95") is None

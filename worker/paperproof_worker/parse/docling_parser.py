@@ -1,16 +1,19 @@
 """Docling adapter: DoclingDocument -> parser-neutral pages (ADR-0005).
 
-Docling-specific types stay in this file. OCR is Tesseract (CLI) so both bake-off
-contenders share an OCR engine and differ in layout + table structure.
+Docling-specific types stay in this file. OCR is RapidOCR (PP-OCRv6 on ONNX Runtime, ADR-0022):
+it reads receipt photos that Tesseract cannot, and has no orientation step that turns a correctly
+oriented page upside down on a weak guess.
 """
 
 from __future__ import annotations
 
 import os
+import re
+from collections import Counter
 from importlib.metadata import version
+from pathlib import Path
 from typing import Any
 
-from paperproof_worker.docproc import tools
 from paperproof_worker.parse.types import (
     BBox,
     PageInput,
@@ -21,6 +24,7 @@ from paperproof_worker.parse.types import (
     RawSpan,
     RawTable,
     center_in,
+    union,
 )
 from paperproof_worker.parse.versions import DOCLING_ADAPTER_VERSION, docling_table_mode
 
@@ -44,7 +48,9 @@ class IncompleteParse(RuntimeError):
 
 def out_of_memory(message: str) -> bool:
     m = message.lower()
-    return any(s in m for s in ("allocate memory", "bad_alloc", "memoryerror", "out of memory"))
+    # "Unable to allocate 41.6 MiB" is NumPy, "Could not allocate bytes object!" is Pillow/pybind11.
+    phrases = ("allocate memory", "bad_alloc", "memoryerror", "out of memory")
+    return any(s in m for s in (*phrases, "unable to allocate", "could not allocate"))
 
 
 def check_complete(res: Any) -> None:
@@ -58,10 +64,26 @@ def check_complete(res: Any) -> None:
     status = str(getattr(res.status, "value", res.status))
     if status == "success":
         return
-    detail = "; ".join(str(e.error_message) for e in res.errors)[:500]
-    if out_of_memory(detail):
+    full = "; ".join(str(e.error_message) for e in res.errors)
+    detail = full[:500]
+    if out_of_memory(full):  # a traceback can fill the first 500 characters
         raise MemoryError(f"docling {status}: {detail}")
     raise IncompleteParse(f"docling {status}: {detail or 'no detail'}")
+
+
+def _rapidocr_models() -> dict[str, str]:
+    """The models shipped inside the rapidocr package: the worker has no internet."""
+    import rapidocr
+
+    root = Path(rapidocr.__file__).parent / "models"
+    names = {
+        "det_model_path": "PP-OCRv6_det_small.onnx",
+        "rec_model_path": "PP-OCRv6_rec_small.onnx",
+        "cls_model_path": "ch_ppocr_mobile_v2.0_cls_mobile.onnx",
+    }
+    if missing := [n for n in names.values() if not (root / n).is_file()]:
+        raise RuntimeError(f"rapidocr {version('rapidocr')} does not ship {', '.join(missing)}")
+    return {k: str(root / n) for k, n in names.items()}
 
 
 class DoclingParser:
@@ -71,20 +93,20 @@ class DoclingParser:
         from docling.datamodel.base_models import InputFormat
         from docling.datamodel.pipeline_options import (
             PdfPipelineOptions,
+            RapidOcrOptions,
             TableFormerMode,
-            TesseractCliOcrOptions,
         )
         from docling.document_converter import DocumentConverter, PdfFormatOption
 
         self.config: dict[str, Any] = {
-            "ocr": "tesseract-cli eng",
+            "ocr": "rapidocr PP-OCRv6 small",
             "table_mode": docling_table_mode(),
             "cell_matching": True,
             "threads": int(os.environ.get("PP_DOCLING_THREADS", "2")),
         }
         opts = PdfPipelineOptions(artifacts_path=os.environ.get("PP_DOCLING_ARTIFACTS") or None)
         opts.do_ocr = True
-        opts.ocr_options = TesseractCliOcrOptions(lang=["eng"])
+        opts.ocr_options = RapidOcrOptions(**_rapidocr_models())
         opts.do_table_structure = True
         # TableFormerMode values are "fast" / "accurate": map by value, no branch to get wrong.
         opts.table_structure_options.mode = TableFormerMode(self.config["table_mode"])
@@ -110,7 +132,7 @@ class DoclingParser:
         return ParserInfo(
             name=self.name,
             version=f"docling {version('docling')} / adapter {ADAPTER_VERSION} / tables {mode}",
-            ocr=tools.tesseract_version(),
+            ocr=f"rapidocr {version('rapidocr')}",
             config=self.config,
         )
 
@@ -150,7 +172,19 @@ class DoclingParser:
             ocr_conf = round(sum(ocr_confs) / len(ocr_confs), 4) if ocr_confs else None
             if label in ("table", "document_index") and getattr(item, "data", None) is not None:
                 table = _table(item, pno, heights[pno])
-                if table is None:
+                lost = unplaced(_table_text(table) if table else "", spans)
+                if lost:
+                    confs = [s.conf for s in lost if s.conf is not None]
+                    out[pno].blocks.append(
+                        RawBlock(
+                            type="paragraph",
+                            text=rows_text(lost),
+                            bbox=union([s.bbox for s in lost]),
+                            ocr_confidence=round(sum(confs) / len(confs), 4) if confs else None,
+                            spans=lost,
+                        )
+                    )
+                if table is None or not any(c.text for c in table.cells):
                     continue
                 out[pno].blocks.append(
                     RawBlock(
@@ -172,17 +206,122 @@ class DoclingParser:
             if marker and marker not in "-•·*" and not text.startswith(marker):
                 text = f"{marker} {text}"
             btype = _LABEL_TO_TYPE.get(label, "paragraph")
-            out[pno].blocks.append(
-                RawBlock(
-                    type=btype,
-                    text=text,
-                    bbox=bbox,
-                    ocr_confidence=ocr_conf,
-                    spans=spans,
-                    boilerplate=btype in ("header", "footer"),
+            # Docling joins text set in several places (columns, page breaks) into one item. Each
+            # place becomes a block, so that evidence points at the right page and box.
+            offset = len(text) - len((item.text or "").strip())
+            starts = [int(p.charspan[0]) + offset for p in item.prov]
+            for p, part in zip(item.prov, split_at(text, starts), strict=True):
+                if (page := out.get(int(p.page_no))) is None:
+                    continue
+                box = _tl(p.bbox, heights[int(p.page_no)])
+                own = [c for c in cells.get(int(p.page_no), []) if center_in(c[1], box)]
+                part_spans = [RawSpan(t, b, conf) for t, b, conf, _ocr in own]
+                confs = [c[2] for c in own if c[3] and c[2] is not None]
+                if not (part or (part := rows_text(part_spans))):
+                    continue
+                page.blocks.append(
+                    RawBlock(
+                        type=btype,
+                        text=part,
+                        bbox=box,
+                        ocr_confidence=round(sum(confs) / len(confs), 4) if confs else None,
+                        spans=part_spans,
+                        boilerplate=btype in ("header", "footer"),
+                    )
                 )
-            )
+        for pno, page in out.items():
+            boxes = [b.bbox for b in page.blocks]
+            free = [c for c in cells.get(pno, []) if not any(center_in(c[1], b) for b in boxes)]
+            for group in clusters([RawSpan(t, b, conf) for t, b, conf, _ocr in free]):
+                insert_below(page.blocks, group)
         return [out[p.page_no] for p in pages]
+
+
+def clusters(spans: list[RawSpan]) -> list[list[RawSpan]]:
+    """Words that stand close together: up to a line apart, or two line heights on the same line."""
+    groups: list[list[RawSpan]] = []
+    for s in spans:
+        if not re.search(r"\w", s.text):
+            continue
+        h = s.bbox[3] - s.bbox[1]
+        near = (s.bbox[0] - 2 * h, s.bbox[1] - h, s.bbox[2] + 2 * h, s.bbox[3] + h)
+        touching = [g for g in groups if any(_overlap(near, o.bbox) for o in g)]
+        groups = [g for g in groups if not any(g is t for t in touching)]
+        groups.append([*(o for g in touching for o in g), s])
+    return groups
+
+
+def insert_below(blocks: list[RawBlock], spans: list[RawSpan]) -> None:
+    """Add words Docling left out of its result as a paragraph where they stand on the page.
+
+    Text inside what Docling takes for a picture is not in its document: on a TV station's invoice
+    that was the customer and the total.
+    """
+    box = union([s.bbox for s in spans])
+    confs = [s.conf for s in spans if s.conf is not None]
+    at = next(
+        (
+            i
+            for i, b in enumerate(blocks)
+            if b.bbox[1] >= box[1] and b.bbox[0] < box[2] and box[0] < b.bbox[2]
+        ),
+        len(blocks),
+    )
+    blocks.insert(
+        at,
+        RawBlock(
+            type="paragraph",
+            text=rows_text(spans),
+            bbox=box,
+            ocr_confidence=round(sum(confs) / len(confs), 4) if confs else None,
+            spans=spans,
+        ),
+    )
+
+
+def _overlap(a: BBox, b: BBox) -> bool:
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def split_at(text: str, starts: list[int]) -> list[str]:
+    """Cut a joined text where each piece starts. A word joined across a hyphen is not cut."""
+    cuts = [0]
+    for at in starts[1:]:
+        at = min(max(at, cuts[-1]), len(text))
+        while cuts[-1] < at < len(text) and not text[at - 1].isspace():
+            at -= 1
+        cuts.append(at)
+    return [text[a:b].strip() for a, b in zip(cuts, [*cuts[1:], len(text)], strict=True)]
+
+
+def unplaced(table_text: str, spans: list[RawSpan]) -> list[RawSpan]:
+    """Words inside a table region that ended up in no cell.
+
+    Docling drops words that fit no row or column, and can return a table of empty cells. The
+    words exist on the page, so they must exist in the IR.
+    """
+    have = Counter(re.findall(r"\w+", table_text))
+    lost: list[RawSpan] = []
+    for s in spans:
+        tokens = Counter(re.findall(r"\w+", s.text))
+        if not tokens:
+            continue
+        if any(have[t] < n for t, n in tokens.items()):
+            lost.append(s)
+        else:
+            have -= tokens
+    return lost
+
+
+def rows_text(spans: list[RawSpan]) -> str:
+    rows: list[list[RawSpan]] = []
+    for s in sorted(spans, key=lambda s: (s.bbox[1] + s.bbox[3]) / 2):
+        mid = (s.bbox[1] + s.bbox[3]) / 2
+        if rows and rows[-1][0].bbox[1] <= mid <= rows[-1][0].bbox[3]:
+            rows[-1].append(s)
+        else:
+            rows.append([s])
+    return "\n".join(" ".join(s.text for s in sorted(r, key=lambda s: s.bbox[0])) for r in rows)
 
 
 def _tl(bb: Any, page_h: float) -> BBox:

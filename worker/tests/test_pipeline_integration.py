@@ -130,7 +130,8 @@ def test_pdf_flows_to_parsed_with_pages_and_ir(db_url, admin_conn, isolated):
     jobs = admin_conn.execute(
         "SELECT type, status FROM jobs WHERE document_id = %s ORDER BY created_at", (did,)
     ).fetchall()
-    assert jobs == [("preflight", "succeeded"), ("parse", "succeeded")]
+    # classify waits for its own stage (test_understand_integration); this worker runs only the first two.
+    assert jobs == [("preflight", "succeeded"), ("parse", "succeeded"), ("classify", "queued")]
 
 
 def test_foreign_language_is_terminal(db_url, admin_conn, isolated):

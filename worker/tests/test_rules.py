@@ -6,6 +6,8 @@ import pytest
 
 from paperproof_worker.extract.layout import build_lines
 from paperproof_worker.extract.rules import RulesExtractor
+from paperproof_worker.extract.types import Extraction
+from paperproof_worker.validate import validate
 
 
 def make_ir(rows: list[tuple[float, list[tuple[float, str]]]], tables: Any = ()) -> dict[str, Any]:
@@ -237,3 +239,220 @@ def test_total_rows_and_services_in_tables() -> None:
     t = table(("Description", "Amount"), *((n, "10.00") for n in names))
     items = RulesExtractor().extract(make_ir([(10, [(50, "Acme Ltd")])], [t]), "invoice").line_items
     assert [r["description"] for r in items] == ["Service fee", "Tax consulting"]
+
+
+def _page(*rows: str) -> dict[str, Any]:
+    """Rows of "x:text | x:text", 20 points apart."""
+    cells = [[c.split(":", 1) for c in row.split(" | ")] for row in rows]
+    return make_ir([(40 + 20 * i, [(float(x), t) for x, t in row]) for i, row in enumerate(cells)])
+
+
+def _values(*rows: str) -> dict[str, Any]:
+    return {k: c.value for k, c in RulesExtractor().extract(_page(*rows), "invoice").fields.items()}
+
+
+def test_vendor_without_a_company_suffix_is_not_replaced_by_the_customer() -> None:
+    v = _values(
+        "50:Green and Clarke",
+        "50:1 High Street",
+        "50:Leeds LS1 4AP",
+        "50:VAT No. GB925929739",
+        "50:INVOICE",
+        "50:BILL TO",
+        "50:Collinder Ltd",
+        "50:55 Black Street",
+        "50:York YO1 2AB",
+        "50:VAT No. GB111111111",
+    )
+    assert (v["vendor_name"], v["customer_name"]) == ("Green and Clarke", "Collinder Ltd")
+    assert v["vendor_address"] == "1 High Street, Leeds LS1 4AP"
+    assert v["customer_address"] == "55 Black Street, York YO1 2AB"
+    assert v["vendor_tax_id"] == "GB925929739"
+
+
+def test_a_stamp_is_not_the_vendor() -> None:
+    def vendor(name: str) -> str | None:
+        rows = [(20, [(50, name), (400, "INVOICE")]), (60, [(50, "Invoice No: INV-1")])]
+        return RulesExtractor().extract(make_ir(rows), "invoice").fields["vendor_name"].value
+
+    assert vendor("RECEIVED") is None
+    assert vendor("Paid Media Ltd") == "Paid Media Ltd"
+
+
+def test_the_issuer_of_a_purchase_order_is_the_buyer() -> None:
+    v = _values(
+        "50:Purchase Order: 7460198",
+        "50:BUYER | 300:SUPPLIER",
+        "50:Vega Sherman | 300:Glover Sims",
+        "50:9539 Jason Road | 300:45848 Jamie Road",
+        "50:Tax ID 94-2949957 | 300:Tax ID 47-1134825",
+    )
+    assert (v["vendor_name"], v["customer_name"]) == ("Glover Sims", "Vega Sherman")
+    assert (v["vendor_address"], v["vendor_tax_id"]) == ("45848 Jamie Road", "47-1134825")
+    assert v["po_number"] == "7460198"
+
+
+def test_a_window_envelope_names_sender_and_recipient() -> None:
+    v = _values(
+        "400:Le Goff",
+        "50:Le Goff · 709, boulevard de Thierry, 18613 Meunier",
+        "50:Pauline Besson",
+        "50:13, avenue Ramos",
+        "50:65728 Hebert",
+    )
+    assert v["vendor_address"] == "709, boulevard de Thierry, 18613 Meunier"
+    assert (v["customer_name"], v["customer_address"]) == ("Pauline Besson", "13, avenue Ramos, 65728 Hebert")
+
+
+def test_tax_at_two_rates_is_added_up_and_grounded() -> None:
+    page = _page(
+        "50:ACME GmbH",
+        "50:MwSt. 7% | 300:2.967,49 €",
+        "50:MwSt. 19% | 300:1.065,69 €",
+        "50:Gesamtbetrag | 300:52.034,84 €",
+    )
+    ext = RulesExtractor().extract(page, "invoice")
+    tax = ext.fields["tax_total"]
+    assert tax.value == "4033.18" and len(tax.evidence) == 2
+    f = validate(ext, page).fields["tax_total"]
+    assert (f.value, f.status) == ({"amount": "4033.18", "currency": "EUR"}, "found")
+
+
+def test_label_and_value_run_together() -> None:
+    assert _values("50:ACME Ltd", "50:Payment TermsNet 14")["payment_terms"] == "Net 14"
+
+
+def test_evidence_names_every_block_it_came_from() -> None:
+    page = _page("50:ACME Ltd", "50:Invoice No.: | 112:RE131097")
+    c = RulesExtractor().extract(page, "invoice").fields["invoice_number"]
+    assert [(e.block_id, e.quote) for e in c.evidence] == [
+        ("p1_b0001", "Invoice No.:"),
+        ("p1_b0002", "RE131097"),
+    ]
+    assert (
+        validate(Extraction("invoice", {"invoice_number": c}), page).fields["invoice_number"].status
+        == "found"
+    )
+
+
+def _receipt(*rows: str) -> Extraction:
+    return RulesExtractor().extract(_page(*rows), "receipt")
+
+
+def test_receipt_items_with_unit_price_and_names_on_their_own_line() -> None:
+    items = _receipt(
+        "20:2X Matcha Latte @25,000 | 250:50,000",
+        "20:Less ice",
+        "20:green tea",
+        "20:1 8,500 | 250:8,500",
+        "20:SUBTTL | 250:58,500",
+        "20:SVC CHG 6% | 250:3,510",
+    ).line_items
+    assert items == [
+        {"description": "Matcha Latte", "quantity": "2", "unit_price": "25,000", "amount": "50,000"},
+        {"description": "green tea", "quantity": "1", "unit_price": "8,500", "amount": "8,500"},
+    ]
+
+
+def test_total_printed_half_a_line_above_its_label() -> None:
+    ir = make_ir(
+        [(40, [(20, "CHEESE JOHN"), (250, "9.500,00")]), (93, [(250, "9.500,00")]), (100, [(20, "Total")])]
+    )
+    assert RulesExtractor().extract(ir, "receipt").fields["total_amount"].value == "9.500,00"
+
+
+def test_an_empty_buyer_row_does_not_hide_the_advertiser() -> None:
+    rows = (
+        ("Advertiser", "Agency", "Buyer", "Salesperson"),
+        ("Bloomberg 2020 (2961)", "Assembly", "", "Phila"),
+    )
+    page = _page(*(f"50:{a} | 200:{b}" if b else f"50:{a}" for a, b in zip(*rows, strict=True)))
+    assert RulesExtractor().extract(page, "invoice").fields["customer_name"].value == "Bloomberg 2020 (2961)"
+
+
+def test_spanish_and_french_labels_as_ocr_reads_them() -> None:
+    v = _values(
+        "50:Acero S.L. | 300:N.°de factura INV-2026",
+        "50:NIF ES642956704 | 300:Fecha: 14/10/2026",
+        "50:FACTURAR A | 300:N.º de pedido: PO-710894",
+        "50:Hermanos Pazos S.L. | 300:Forma de pago: Net 60",
+        "50:Calle Simó 59",
+        "50:NIFES488145334",
+        "50:Base imponible | 300:9.217,41 €",
+    )
+    assert (v["invoice_number"], v["po_number"], v["payment_terms"]) == ("INV-2026", "PO-710894", "Net 60")
+    assert (v["customer_name"], v["customer_address"]) == ("Hermanos Pazos S.L.", "Calle Simó 59")
+    assert (v["vendor_tax_id"], v["subtotal"]) == ("ES642956704", "9.217,41 €")
+    v = _values(
+        "50:Lebon S.A.R.L. | 300:N° defacture: IN636033", "50:FACTURER À", "50:Launay", "50:rue de Lebon 4"
+    )
+    assert (v["invoice_number"], v["customer_name"]) == ("IN636033", "Launay")
+
+
+def test_a_word_claimed_by_two_blocks_is_read_once() -> None:
+    ir = make_ir([(40.4, [(50.4, "Acme")]), (41.6, [(51.6, "Acme")]), (80, [(50, "Acme")])])
+    assert [ln.text for ln in build_lines(ir)] == ["Acme", "Acme"]
+
+
+def test_a_tax_number_is_not_a_tax_amount() -> None:
+    v = _values("50:Morales Ltd", "50:Tax ID19-2724708", "50:Total | 300:$2,158.42")
+    assert (v["tax_total"], v["vendor_tax_id"]) == (None, "19-2724708")
+
+
+@pytest.mark.parametrize(
+    ("top", "name"),
+    [
+        (("MYDIN", "TRI SHAAS SDN BHD (728515-M)", "LOT 5 JALAN UTAMA"), "TRI SHAAS SDN BHD"),
+        (("POPULAR BOOK", "CO. (M) SDN BHD", "(CO. NO. 113825-W)", "LOT 5 JALAN UTAMA"),
+         "POPULAR BOOK CO. (M) SDN BHD"),
+        (("AIK HUAT HARDWARE", "ENTERPRISE (SETIA", "ALAM) SDN BHD", "822737-X", "LOT 5 JALAN UTAMA"),
+         "AIK HUAT HARDWARE ENTERPRISE (SETIA ALAM) SDN BHD"),
+        (("OLD ASIA", "OWN BY: CHEF LEE SDN BHD", "LOT 5 JALAN UTAMA"), "CHEF LEE SDN BHD"),
+        (("RESTORAN WAN SHENG", "002043319-W", "LOT 5 JALAN UTAMA"), "RESTORAN WAN SHENG"),
+    ],
+)  # fmt: skip
+def test_shop_name_at_the_top_of_a_receipt(top: tuple[str, ...], name: str) -> None:
+    rows = [f"50:{t}" for t in (*top, "40000 SHAH ALAM", "TEL: 03-5519 0823", "BILL TO:", "ABC SDN BHD")]
+    f = _receipt(*rows).fields
+    assert f["merchant_name"].value == name
+    assert f["merchant_address"].value == "LOT 5 JALAN UTAMA, 40000 SHAH ALAM"
+
+
+def test_the_total_to_pay_is_the_one_after_rounding_and_not_of_the_tax_table() -> None:
+    rows = [
+        "20:TOTAL SALES (INCL GST 6%) | 250:64.13",
+        "20:ROUNDING ADJUSTMENT | 250:0.02",
+        "20:TOTAL | 250:64.15",
+    ]
+    table = ["20:GST SUMMARY | 150:AMOUNT | 250:TAX", "20:TOTAL | 150:60.50 | 250:3.63"]
+    assert _receipt(*rows, *table).fields["total_amount"].value == "64.15"
+    assert _receipt(rows[0], *table).fields["total_amount"].value == "64.13"
+
+
+@pytest.mark.parametrize("label", ["TL", "DUE", "Netto", "3 Total", "TAKEOUT TOTAL (INCL GST)"])
+def test_short_total_labels(label: str) -> None:
+    f = _receipt(
+        "20:Kopi | 250:14,000", f"20:{label} | 250:14,000", "20:TOTAL INCLUDES 6% GST | 250:1,000"
+    ).fields
+    assert f["total_amount"].value == "14,000"
+
+
+@pytest.mark.parametrize(
+    ("row", "want"),
+    [
+        ("Silky Green Tea 1x 12,500 | 250:12,500", ("Silky Green Tea", "1", "12,500", "12,500")),
+        ("KOREAN COLD TEA 1 9,000 | 250:9,000", ("KOREAN COLD TEA", "1", "9,000", "9,000")),
+        ("RTD Madu Aloevera 1 | 250:15000", ("RTD Madu Aloevera", "1", None, "15000")),
+        ("2 PAKET CHICKEN 4 | 250:58,000", ("PAKET CHICKEN 4", "2", None, "58,000")),
+        ("MEGA Rp | 250:30,000", ("MEGA", None, None, "30,000")),
+    ],
+)
+def test_receipt_row(row: str, want: tuple[str | None, ...]) -> None:
+    items = _receipt(
+        f"20:{row}", "20:ITEMS: 1 | 250:99,000", "20:TL | 250:99,000", "20:Tunai | 250:99,000"
+    ).line_items
+    assert [tuple(i[k] for k in ("description", "quantity", "unit_price", "amount")) for i in items] == [want]
+
+
+def test_an_amount_alone_is_not_a_quantity_and_a_price() -> None:
+    assert _receipt("20:TRIPPLE CHEESE", "20:17,000 | 250:17,000").line_items == []

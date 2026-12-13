@@ -57,7 +57,7 @@ bakeoff: worker-test-image
 # M4 evals (ADR-0021). Parsing needs the worker image; scoring runs on the host in seconds.
 SPLIT ?= dev
 SUBSET ?= small
-EXTRACTOR ?= rules
+EXTRACTOR ?= pipeline
 # Runs as the calling user: the image's own user cannot write to evals/cache on a Linux host.
 eval-parse: worker-test-image
 	mkdir -p evals/cache

@@ -38,7 +38,7 @@ AUTH=(-H "Authorization: Bearer $KEY")
 import sys
 path, tag = sys.argv[1], sys.argv[2]
 NL = bytes([10])
-text = f"BT /F1 14 Tf 72 720 Td (Smoke invoice INV-{tag[-8:]}) Tj 0 -24 Td (Total due: 125.00) Tj ET".encode()
+text = f"BT /F1 14 Tf 72 720 Td (INVOICE) Tj 0 -24 Td (Smoke Test Widgets Ltd) Tj 0 -24 Td (Invoice No: INV-{tag[-8:]}) Tj 0 -24 Td (Invoice date: 2026-05-13) Tj 0 -24 Td (Total due: 125.00) Tj ET".encode()
 objs = [
     b"<< /Type /Catalog /Pages 2 0 R >>",
     b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -65,18 +65,18 @@ DOC=$(json "d['document']['id']" < "$TMP/up.json")
 TRACE=$(json "d['document']['trace_id']" < "$TMP/up.json")
 echo "  document=$DOC trace=$TRACE"
 
-echo "→ wait for preflight + parse"
+echo "→ wait for the pipeline"
 STATUS=""
 for _ in $(seq 1 120); do
   STATUS=$(curl -fsS "${AUTH[@]}" "$BASE/v1/documents/$DOC" | json "d['document']['status']")
-  [ "$STATUS" = parsed ] && break
+  [ "$STATUS" = validated ] && break
   case "$STATUS" in failed*) fail "document failed: $STATUS: $(curl -fsS "${AUTH[@]}" "$BASE/v1/documents/$DOC")";; esac
   sleep 1
 done
-[ "$STATUS" = parsed ] || fail "status stuck at $STATUS"
+[ "$STATUS" = validated ] || fail "status stuck at $STATUS"
 curl -fsS "${AUTH[@]}" "$BASE/v1/documents/$DOC" > "$TMP/doc.json"
 JOBS=$(json "' '.join(j['type'] + ':' + j['status'] for j in d['jobs'])" < "$TMP/doc.json")
-[ "$JOBS" = "preflight:succeeded parse:succeeded" ] || fail "jobs: $JOBS"
+[ "$JOBS" = "preflight:succeeded parse:succeeded classify:succeeded extract:succeeded validate:succeeded" ] || fail "jobs: $JOBS"
 [ "$(json "d['pages'][0]['page_kind']" < "$TMP/doc.json")" = native_text ] || fail "page kind: $(cat "$TMP/doc.json")"
 echo "  status=$STATUS jobs=[$JOBS]"
 
@@ -86,6 +86,15 @@ CODE=$(curl -sS -o "$TMP/ir.json" -w '%{http_code}' "${AUTH[@]}" "$BASE/v1/docum
 [ "$(json "d['ir_version']" < "$TMP/ir.json")" = 1.0 ] || fail "IR version"
 json "' '.join(b['text'] for b in d['blocks'])" < "$TMP/ir.json" | grep -q "Total due: 125.00" || fail "IR text missing"
 echo "  parser=$(json "d['parser']['name']" < "$TMP/ir.json") blocks=$(json "len(d['blocks'])" < "$TMP/ir.json")"
+
+echo "→ result"
+CODE=$(curl -sS -o "$TMP/res.json" -w '%{http_code}' "${AUTH[@]}" "$BASE/v1/documents/$DOC/result")
+[ "$CODE" = 200 ] || fail "result status $CODE"
+[ "$(json "d['documents'][0]['doc_type']" < "$TMP/res.json")" = invoice ] || fail "type: $(cat "$TMP/res.json")"
+[ "$(json "d['documents'][0]['fields']['total_amount']['value']['amount']" < "$TMP/res.json")" = 125.00 ] \
+  || [ "$(json "d['documents'][0]['fields']['amount_due']['value']['amount']" < "$TMP/res.json")" = 125.00 ] \
+  || fail "amount: $(cat "$TMP/res.json")"
+echo "  type=invoice flags=$(json "','.join(f['code'] for f in d['documents'][0]['flags'])" < "$TMP/res.json")"
 
 echo "→ duplicate upload"
 CODE=$(curl -sS -o "$TMP/dup.json" -w '%{http_code}' "${AUTH[@]}" -F "file=@$TMP/smoke.pdf" "$BASE/v1/documents")
@@ -109,4 +118,4 @@ for _ in $(seq 1 30); do
 done
 [ "$SERVICES" = "api,worker" ] || fail "trace $TRACE services=[$SERVICES], want api,worker"
 
-echo "PASS: upload → preflight → parse → IR, pages, dedupe, rejections, cross-service trace"
+echo "PASS: upload → preflight → parse → classify → extract → validate, IR, result, pages, dedupe, rejections, cross-service trace"

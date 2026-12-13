@@ -15,6 +15,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 import psycopg
@@ -99,6 +100,19 @@ def heartbeat(conn: psycopg.Connection[Any], job: Job, worker_id: str) -> None:
         )
         if cur.rowcount != 1:
             raise LostLease(job.id)
+
+
+def llm_budget(conn: psycopg.Connection[Any], job: Job) -> Decimal:
+    """What this document may still cost: the tenant's cap minus every call already paid for it."""
+    with tenant_tx(conn, job.tenant_id) as cur:
+        cur.execute(
+            """SELECT s.max_cost_usd_per_doc
+                      - coalesce((SELECT sum(cost_usd) FROM llm_calls WHERE document_id = %s), 0) AS left_usd
+               FROM tenant_settings s WHERE s.tenant_id = %s""",
+            (job.document_id, job.tenant_id),
+        )
+        row = cur.fetchone()
+    return Decimal(row["left_usd"]) if row else Decimal(0)
 
 
 def set_document_status(conn: psycopg.Connection[Any], job: Job, worker_id: str, status: str) -> None:
@@ -211,6 +225,8 @@ def fail(
         )
         if cur.rowcount != 1:
             raise LostLease(job.id)
+        if err.writes:
+            err.writes(cur)
         if job.document_id and not retry:
             _update_document(
                 cur,

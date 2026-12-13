@@ -10,12 +10,19 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Any, Protocol
 
 import psycopg
 
 from paperproof_worker.blob import BlobStore
+from paperproof_worker.errors import StageError
+from paperproof_worker.extract.llm_baseline import PROMPT_VERSION, LLMBaseline
+from paperproof_worker.extract.rules import RulesExtractor
+from paperproof_worker.extract.types import SCHEMA_VERSION
 from paperproof_worker.isolate import Isolated
+from paperproof_worker.llm import LLMClient
+from paperproof_worker.llm.metered import MeteredClient, Price
 from paperproof_worker.queue import Job, NextJob
 
 
@@ -29,6 +36,18 @@ class ProcessingConfig:
     parse_timeout_max_s: float = 3600
     supported_languages: tuple[str, ...] = ("en",)
     scratch_dir: str | None = None  # None: system temp (the /tmp tmpfs in the container)
+    extractor: str = "rules"  # rules | llm
+    llm_model: str = ""
+
+    def extractor_versions(self) -> dict[str, str]:
+        if self.extractor == "rules":
+            return RulesExtractor().versions()
+        return {
+            "extractor": LLMBaseline.name,
+            "model": self.llm_model,
+            "prompt": PROMPT_VERSION,
+            "schema": SCHEMA_VERSION,
+        }
 
 
 @dataclass
@@ -37,6 +56,14 @@ class StageContext:
     max_object_bytes: int = 200 * 1024 * 1024
     proc: ProcessingConfig = field(default_factory=ProcessingConfig)
     isolated: Isolated = field(default_factory=Isolated)
+    llm: LLMClient | None = None
+    llm_price: Price | None = None
+    llm_budget_usd: Decimal = Decimal(0)  # set per job, from the tenant's settings
+
+    def metered_llm(self) -> MeteredClient:
+        if self.llm is None or self.llm_price is None:
+            raise StageError("llm_not_configured", "PP_EXTRACTOR=llm without a client", retryable=False)
+        return MeteredClient(self.llm, self.llm_price, self.llm_budget_usd)
 
 
 ExtraWrites = Callable[[psycopg.Cursor[dict[str, Any]]], None]

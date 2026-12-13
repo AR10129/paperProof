@@ -40,3 +40,26 @@ RETURNING id;
 -- name: InsertAudit :exec
 INSERT INTO audit_log (tenant_id, actor_type, actor_id, action, target_type, target_id, after, ip)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+
+-- name: ListSubDocuments :many
+SELECT id, page_start, page_end, doc_type, doc_type_confidence, doc_type_source, versions
+FROM sub_documents WHERE tenant_id = $1 AND document_id = $2
+ORDER BY page_start, id;
+
+-- name: ListExtractionsForDocument :many
+SELECT e.sub_document_id, e.field, e.value, e.raw_value, e.status, e.confidence, e.problems, e.evidence
+FROM extractions e JOIN sub_documents s ON s.id = e.sub_document_id
+WHERE e.tenant_id = $1 AND s.document_id = $2
+ORDER BY e.sub_document_id, e.field;
+
+-- name: ListLineItemsForDocument :many
+SELECT l.sub_document_id, l.row_no, l.fields
+FROM line_items l JOIN sub_documents s ON s.id = l.sub_document_id
+WHERE l.tenant_id = $1 AND s.document_id = $2
+ORDER BY l.sub_document_id, l.row_no;
+
+-- name: ListFlagsForDocument :many
+SELECT f.sub_document_id, f.code, f.severity, f.message, f.fields, f.evidence
+FROM flags f JOIN sub_documents s ON s.id = f.sub_document_id
+WHERE f.tenant_id = $1 AND s.document_id = $2
+ORDER BY f.sub_document_id, f.code, f.id;

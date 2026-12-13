@@ -21,6 +21,8 @@ class Segment:
     x1: float
     y1: float
     block_id: str
+    # The text each block contributes, in order: a label and its value can be in two blocks.
+    parts: tuple[tuple[str, str], ...] = ()
 
     @property
     def height(self) -> float:
@@ -57,12 +59,13 @@ def _block_words(b: dict[str, Any]) -> list[tuple[str, float, float, float, floa
 
 def build_lines(ir: dict[str, Any]) -> list[Line]:
     words: dict[int, list[tuple[str, float, float, float, float, str, int]]] = {}
-    seen: set[tuple[Any, ...]] = set()
+    seen: dict[tuple[int, str], list[tuple[float, float]]] = {}
     for b in ir["blocks"]:
         for w in _block_words(b):
-            key = (w[6], w[0], round(w[1]), round(w[2]))
-            if key not in seen:  # overlapping blocks can both claim a word
-                seen.add(key)
+            at = seen.setdefault((w[6], w[0]), [])
+            # Overlapping blocks can both claim a word, with boxes a point or two apart.
+            if all(abs(w[1] - x) > 3 or abs(w[2] - y) > 3 for x, y in at):
+                at.append((w[1], w[2]))
                 words.setdefault(w[6], []).append(w)
     out: list[Line] = []
     for page in sorted(words):
@@ -88,11 +91,23 @@ def _segments(row: list[tuple[str, float, float, float, float, str, int]]) -> li
         if segs:
             p = segs[-1]
             if x0 - p.x1 <= 0.9 * max(1.0, min(p.height, y1 - y0)):
+                parts = list(p.parts)
+                if parts[-1][0] == bid:
+                    parts[-1] = (bid, f"{parts[-1][1]} {t}")
+                else:
+                    parts.append((bid, t))
                 segs[-1] = Segment(
-                    f"{p.text} {t}", page, p.x0, min(p.y0, y0), max(p.x1, x1), max(p.y1, y1), p.block_id
+                    f"{p.text} {t}",
+                    page,
+                    p.x0,
+                    min(p.y0, y0),
+                    max(p.x1, x1),
+                    max(p.y1, y1),
+                    p.block_id,
+                    tuple(parts),
                 )
                 continue
-        segs.append(Segment(t, page, x0, y0, x1, y1, bid))
+        segs.append(Segment(t, page, x0, y0, x1, y1, bid, ((bid, t),)))
     return segs
 
 

@@ -43,6 +43,32 @@ export interface DocumentDetail {
   pages: Page[];
 }
 
+export interface Field {
+  value: unknown;
+  raw_value: unknown;
+  status: "found" | "not_found" | "ambiguous";
+  problems: string[];
+  evidence: { page: number | null; quote: string }[];
+}
+
+export interface LineItem {
+  description: string | null;
+  quantity: string | null;
+  unit_price: unknown;
+  amount: unknown;
+}
+
+export interface SubDocument {
+  id: string;
+  page_start: number;
+  page_end: number;
+  doc_type: string;
+  doc_type_confidence: number;
+  fields: Record<string, Field>;
+  line_items: LineItem[];
+  flags: { code: string; severity: "low" | "medium" | "high"; message: string }[];
+}
+
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
     super(message);
@@ -70,6 +96,9 @@ export const listDocuments = () =>
   call<{ documents: DocumentSummary[] }>("/v1/documents?limit=100").then((r) => r.documents);
 
 export const getDocument = (id: string) => call<DocumentDetail>(`/v1/documents/${encodeURIComponent(id)}`);
+
+export const getResult = (id: string) =>
+  call<{ documents: SubDocument[] }>(`/v1/documents/${encodeURIComponent(id)}/result`).then((r) => r.documents);
 
 /** The parse output (Document IR v1) as a Blob, fetched with the API key. */
 export async function getIR(id: string): Promise<Blob> {

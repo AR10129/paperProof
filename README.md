@@ -4,15 +4,18 @@ A self-hostable document-to-decision engine: messy business documents (PDFs, sca
 phone photos, DOCX) in; typed fields with evidence and calibrated confidence, risk
 flags, cited answers and a human review loop out.
 
-**Status: M4 (eval harness + baseline).** Upload → preflight (encryption/repair checks, DOCX
+**Status: M5 (invoices and receipts).** Upload → preflight (encryption/repair checks, DOCX
 and image conversion, per-page kind, orientation, deskew, phone-photo perspective) →
 parse into a layout-aware Document IR v1 (blocks with boxes, OCR confidence, tables
-merged across pages, running headers/footers, section numbers, language). Extraction runs
-in the eval harness only so far: a rules baseline without an LLM scores 64.3 F1 on `test`
-([report](evals/reports/m4-baseline/README.md), [error analysis](docs/ERROR_ANALYSIS_M4.md)).
-No LLM has been evaluated yet. It joins the pipeline in later milestones; see
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the
-[parser bake-off](evals/reports/m2-parser-bakeoff/REPORT.md).
+merged across pages, running headers/footers, section numbers, language) → classify and split
+→ extract fields and line items, each with the text it came from → validate (arithmetic, dates,
+evidence) and flag what does not add up.
+
+Extraction is done by rules, without an LLM. On `test` it scores 83.6 F1 (M4 baseline: 64.3), and
+74.1 on the real invoices and receipts in it; contracts are still weak. **No flag does not mean no
+error**: about 45% of the documents without one have an error, so nothing is accepted
+automatically yet. See the [report](evals/reports/m5-invoices-receipts/README.md), the
+[error analysis](docs/ERROR_ANALYSIS_M5.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 No document data is used for training any model.
 
@@ -50,6 +53,7 @@ curl -H "Authorization: Bearer $KEY" -F file=@invoice.pdf http://localhost:8000/
 curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents
 curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_...      # status, jobs, pages
 curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../ir   # Document IR v1 (409 until parsed)
+curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../result  # fields, evidence, line items, flags
 ```
 
 Uploads are checked by content type (PDF, PNG, JPEG, TIFF, DOCX), size, page count and
@@ -64,7 +68,7 @@ make test      # Go + Python tests; integration tests use the compose Postgres
 make test-worker-image   # full worker suite in the image (qpdf, Tesseract, LibreOffice, Docling)
 make bakeoff   # re-run the M2 parser bake-off (50 synthetic docs, ~30 min on CPU)
 make eval-parse SUBSET=small   # parse eval documents once (worker image; needs the datasets in data/)
-make eval SUBSET=small         # score the baseline on them, seconds
+make eval SUBSET=small         # score extraction on them, seconds
 make eval-diff A=<run> B=<run> # compare two runs
 make eval-gate                 # the CI check; works from a fresh clone
 make lint

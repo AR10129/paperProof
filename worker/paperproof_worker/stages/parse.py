@@ -1,8 +1,7 @@
 """Parse stage (PIPELINE_CONTRACTS §3): normalized PDF -> Document IR v1.
 
 Parent: fetch the normalized PDF, run the parser in the isolated child, store
-the IR, apply the language gate (EDGE_CASES #20). Classify is not built yet
-(M5), so parse is currently the last stage and enqueues nothing.
+the IR, apply the language gate (EDGE_CASES #20), enqueue classify.
 """
 
 from __future__ import annotations
@@ -14,14 +13,15 @@ from pathlib import Path
 from typing import Any
 
 from paperproof_worker.blob import sha256_hex
+from paperproof_worker.classify.model import CLASSIFIER_VERSION
 from paperproof_worker.docproc.tools import ToolError
 from paperproof_worker.errors import StageError
 from paperproof_worker.isolate import IsolationCrash, IsolationTimeout
 from paperproof_worker.parse.runner import run_parse
 from paperproof_worker.parse.types import ParseFail
 from paperproof_worker.parse.versions import parser_fingerprint
-from paperproof_worker.queue import Job
-from paperproof_worker.stages.base import StageContext, StageResult, doc_prefix
+from paperproof_worker.queue import Job, NextJob
+from paperproof_worker.stages.base import StageContext, StageResult, doc_prefix, idempotency_key
 
 MIN_LANG_CONFIDENCE = 0.5
 
@@ -117,10 +117,18 @@ class ParseStage:
         fields: dict[str, Any] = {"ir_key": ir_key, "ir_version": ir["ir_version"], "language": lang["code"]}
         if reason:
             fields["status_reason"] = reason
+        ir_sha = sha256_hex(body)
+        classify = NextJob(
+            "classify",
+            idempotency_key("classify", "1", job.document_id, ir_sha, CLASSIFIER_VERSION),
+            {"ir_key": ir_key, "ir_sha256": ir_sha},
+            {"classifier": CLASSIFIER_VERSION},
+        )
         return StageResult(
+            next_jobs=[classify] if status == "parsed" else [],
             output={
                 "ir_key": ir_key,
-                "ir_sha256": sha256_hex(body),
+                "ir_sha256": ir_sha,
                 "parser": ir["parser"],
                 "parser_fingerprint": fp,
                 "enqueued_parser_fingerprint": enqueued_fp or None,

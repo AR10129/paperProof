@@ -120,7 +120,7 @@ def run_eval(
             **extractor.versions(),
             "parser": ", ".join(sorted(parsers)),
             "metrics": METRICS_VERSION,
-            "doc_type": "from the label (classify is built in M5)",
+            "doc_type": "from the label; the classifier is scored by `ppeval classifier`",
         },
         "started_at": started.isoformat(timespec="seconds"),
         "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),

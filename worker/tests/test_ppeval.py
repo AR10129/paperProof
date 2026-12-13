@@ -351,3 +351,29 @@ def test_parse_goes_on_after_a_bad_document(tmp_path: Path, monkeypatch: pytest.
     healthy = True  # the machine recovered: only the document's own fault is final
     assert parse.parse_all(todo, "docling") == {"cached": 1, "parsed": 1, "failed": 1}
     assert parse.parse_all(todo, "docling") == {"cached": 2, "parsed": 0, "failed": 1}
+
+
+def test_pipeline_extractor_scores_what_validation_kept(monkeypatch: pytest.MonkeyPatch) -> None:
+    from paperproof_worker.extract.types import Evidence
+    from ppeval.pipeline import ValidatedRules
+
+    texts = {"b1": "Total 12,50", "b2": "$"}
+    ir = {
+        "blocks": [{"block_id": k, "page_no": 1, "text": t, "bbox": [0, 0, 9, 9]} for k, t in texts.items()],
+        "pages": [],
+    }
+    quoted = (Evidence("b1", "Total 12,50"),)
+    raw = Extraction(
+        "invoice",
+        {
+            "total_amount": Candidate("12,50", "found", quoted),
+            "subtotal": Candidate("99.00", "found", (Evidence("b1", "99.00"),)),  # not on the page
+            "currency": Candidate("$", "ambiguous", (Evidence("b2", "$"),)),
+        },
+    )
+    extractor = ValidatedRules()
+    monkeypatch.setattr(extractor.inner, "extract", lambda ir, doc_type: raw)
+    got = extractor.extract(ir, "invoice")
+    assert got.fields["total_amount"].value == "12.50"
+    assert got.fields["currency"].status == "not_found"
+    assert "UNGROUNDED" in {f["code"] for f in got.info["flags"]}

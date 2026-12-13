@@ -6,18 +6,98 @@ import {
   getDocument,
   getIR,
   getKey,
+  getResult,
   listDocuments,
   setKey,
+  SubDocument,
   uploadDocument,
 } from "./api";
 
-// Parse is the last stage until classify lands (M5).
-const TERMINAL = new Set(["parsed", "finalized"]);
+// Validate is the last stage until scoring and review exist (M7).
+const TERMINAL = new Set(["validated", "finalized"]);
 const isFailed = (s: string) => s.startsWith("failed");
 
 function StatusBadge({ status }: { status: string }) {
   const cls = isFailed(status) ? "bad" : TERMINAL.has(status) ? "good" : "busy";
   return <span className={`badge ${cls}`}>{status}</span>;
+}
+
+/** Amounts are {amount, currency}; lists are contract parties. */
+function show(v: unknown): string {
+  if (v == null) return "—";
+  if (Array.isArray(v)) return v.map(show).join("; ");
+  if (typeof v === "object" && "amount" in v) {
+    const m = v as { amount: string; currency: string | null };
+    return m.currency ? `${m.amount} ${m.currency}` : m.amount;
+  }
+  return String(v);
+}
+
+function Result({ id }: { id: string }) {
+  const [docs, setDocs] = useState<SubDocument[]>([]);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let current = true;
+    getResult(id)
+      .then((d) => current && setDocs(d))
+      .catch((e) => current && setError(e instanceof ApiError ? `${e.code}: ${e.message}` : String(e)));
+    return () => {
+      current = false;
+    };
+  }, [id]);
+  if (error) return <div className="reason">{error}</div>;
+  return (
+    <>
+      {docs.map((d) => (
+        <section key={d.id} className="result">
+          <h3>
+            {d.doc_type} · page {d.page_start}
+            {d.page_end !== d.page_start && `–${d.page_end}`}
+          </h3>
+          {d.flags.map((f, i) => (
+            <div key={i} className={`flag ${f.severity}`}>
+              <b>{f.code}</b> {f.message}
+            </div>
+          ))}
+          <table>
+            <tbody>
+              {Object.entries(d.fields).map(([name, f]) => (
+                <tr key={name} title={f.evidence.map((e) => `p${e.page}: ${e.quote}`).join("\n")}>
+                  <td>{name.replace(/_/g, " ")}</td>
+                  <td>
+                    {show(f.value)}
+                    {f.status === "ambiguous" && <span className="badge busy">check</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {d.line_items.length > 0 && (
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.line_items.map((l, i) => (
+                  <tr key={i}>
+                    <td>{show(l.description)}</td>
+                    <td>{show(l.quantity)}</td>
+                    <td>{show(l.unit_price)}</td>
+                    <td>{show(l.amount)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      ))}
+    </>
+  );
 }
 
 async function openIR(id: string) {
@@ -175,6 +255,9 @@ export default function App() {
             </dl>
             {selected.document.ir_version && (
               <button onClick={() => openIR(selected.document.id)}>Open IR v{selected.document.ir_version}</button>
+            )}
+            {TERMINAL.has(selected.document.status) && (
+              <Result key={selected.document.id} id={selected.document.id} />
             )}
             {selected.pages.length > 0 && (
               <>

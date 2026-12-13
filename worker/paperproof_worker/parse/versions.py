@@ -8,7 +8,7 @@ from importlib.metadata import PackageNotFoundError, version
 # The single source of adapter versions: the adapters import these, and the
 # fingerprint (parse idempotency key + IR path) uses them. Bump one whenever
 # that parser's output can change for the same input.
-DOCLING_ADAPTER_VERSION = "2"
+DOCLING_ADAPTER_VERSION = "3"  # 3: RapidOCR; no word lost; one block per place
 HEURISTIC_ADAPTER_VERSION = "2"
 ADAPTERS = {
     "docling": ("docling", DOCLING_ADAPTER_VERSION),

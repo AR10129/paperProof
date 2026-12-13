@@ -290,6 +290,106 @@ func (q *Queries) ListDocuments(ctx context.Context, arg ListDocumentsParams) ([
 	return items, nil
 }
 
+const listExtractionsForDocument = `-- name: ListExtractionsForDocument :many
+SELECT e.sub_document_id, e.field, e.value, e.raw_value, e.status, e.confidence, e.problems, e.evidence
+FROM extractions e JOIN sub_documents s ON s.id = e.sub_document_id
+WHERE e.tenant_id = $1 AND s.document_id = $2
+ORDER BY e.sub_document_id, e.field
+`
+
+type ListExtractionsForDocumentParams struct {
+	TenantID   string `json:"tenant_id"`
+	DocumentID string `json:"document_id"`
+}
+
+type ListExtractionsForDocumentRow struct {
+	SubDocumentID string        `json:"sub_document_id"`
+	Field         string        `json:"field"`
+	Value         []byte        `json:"value"`
+	RawValue      []byte        `json:"raw_value"`
+	Status        string        `json:"status"`
+	Confidence    pgtype.Float4 `json:"confidence"`
+	Problems      []string      `json:"problems"`
+	Evidence      []byte        `json:"evidence"`
+}
+
+func (q *Queries) ListExtractionsForDocument(ctx context.Context, arg ListExtractionsForDocumentParams) ([]ListExtractionsForDocumentRow, error) {
+	rows, err := q.db.Query(ctx, listExtractionsForDocument, arg.TenantID, arg.DocumentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListExtractionsForDocumentRow{}
+	for rows.Next() {
+		var i ListExtractionsForDocumentRow
+		if err := rows.Scan(
+			&i.SubDocumentID,
+			&i.Field,
+			&i.Value,
+			&i.RawValue,
+			&i.Status,
+			&i.Confidence,
+			&i.Problems,
+			&i.Evidence,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listFlagsForDocument = `-- name: ListFlagsForDocument :many
+SELECT f.sub_document_id, f.code, f.severity, f.message, f.fields, f.evidence
+FROM flags f JOIN sub_documents s ON s.id = f.sub_document_id
+WHERE f.tenant_id = $1 AND s.document_id = $2
+ORDER BY f.sub_document_id, f.code, f.id
+`
+
+type ListFlagsForDocumentParams struct {
+	TenantID   string `json:"tenant_id"`
+	DocumentID string `json:"document_id"`
+}
+
+type ListFlagsForDocumentRow struct {
+	SubDocumentID string   `json:"sub_document_id"`
+	Code          string   `json:"code"`
+	Severity      string   `json:"severity"`
+	Message       string   `json:"message"`
+	Fields        []string `json:"fields"`
+	Evidence      []byte   `json:"evidence"`
+}
+
+func (q *Queries) ListFlagsForDocument(ctx context.Context, arg ListFlagsForDocumentParams) ([]ListFlagsForDocumentRow, error) {
+	rows, err := q.db.Query(ctx, listFlagsForDocument, arg.TenantID, arg.DocumentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListFlagsForDocumentRow{}
+	for rows.Next() {
+		var i ListFlagsForDocumentRow
+		if err := rows.Scan(
+			&i.SubDocumentID,
+			&i.Code,
+			&i.Severity,
+			&i.Message,
+			&i.Fields,
+			&i.Evidence,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listJobsForDocument = `-- name: ListJobsForDocument :many
 SELECT id, type, status, attempts, max_attempts, error, created_at, started_at, finished_at, duration_ms
 FROM jobs WHERE tenant_id = $1 AND document_id = $2
@@ -345,6 +445,44 @@ func (q *Queries) ListJobsForDocument(ctx context.Context, arg ListJobsForDocume
 	return items, nil
 }
 
+const listLineItemsForDocument = `-- name: ListLineItemsForDocument :many
+SELECT l.sub_document_id, l.row_no, l.fields
+FROM line_items l JOIN sub_documents s ON s.id = l.sub_document_id
+WHERE l.tenant_id = $1 AND s.document_id = $2
+ORDER BY l.sub_document_id, l.row_no
+`
+
+type ListLineItemsForDocumentParams struct {
+	TenantID   string `json:"tenant_id"`
+	DocumentID string `json:"document_id"`
+}
+
+type ListLineItemsForDocumentRow struct {
+	SubDocumentID string `json:"sub_document_id"`
+	RowNo         int32  `json:"row_no"`
+	Fields        []byte `json:"fields"`
+}
+
+func (q *Queries) ListLineItemsForDocument(ctx context.Context, arg ListLineItemsForDocumentParams) ([]ListLineItemsForDocumentRow, error) {
+	rows, err := q.db.Query(ctx, listLineItemsForDocument, arg.TenantID, arg.DocumentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListLineItemsForDocumentRow{}
+	for rows.Next() {
+		var i ListLineItemsForDocumentRow
+		if err := rows.Scan(&i.SubDocumentID, &i.RowNo, &i.Fields); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listPagesForDocument = `-- name: ListPagesForDocument :many
 SELECT page_no, width, height, rotation, deskew_angle, page_kind, blank, page_label
 FROM pages WHERE tenant_id = $1 AND document_id = $2
@@ -385,6 +523,55 @@ func (q *Queries) ListPagesForDocument(ctx context.Context, arg ListPagesForDocu
 			&i.PageKind,
 			&i.Blank,
 			&i.PageLabel,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listSubDocuments = `-- name: ListSubDocuments :many
+SELECT id, page_start, page_end, doc_type, doc_type_confidence, doc_type_source, versions
+FROM sub_documents WHERE tenant_id = $1 AND document_id = $2
+ORDER BY page_start, id
+`
+
+type ListSubDocumentsParams struct {
+	TenantID   string `json:"tenant_id"`
+	DocumentID string `json:"document_id"`
+}
+
+type ListSubDocumentsRow struct {
+	ID                string  `json:"id"`
+	PageStart         int32   `json:"page_start"`
+	PageEnd           int32   `json:"page_end"`
+	DocType           string  `json:"doc_type"`
+	DocTypeConfidence float32 `json:"doc_type_confidence"`
+	DocTypeSource     string  `json:"doc_type_source"`
+	Versions          []byte  `json:"versions"`
+}
+
+func (q *Queries) ListSubDocuments(ctx context.Context, arg ListSubDocumentsParams) ([]ListSubDocumentsRow, error) {
+	rows, err := q.db.Query(ctx, listSubDocuments, arg.TenantID, arg.DocumentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListSubDocumentsRow{}
+	for rows.Next() {
+		var i ListSubDocumentsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.PageStart,
+			&i.PageEnd,
+			&i.DocType,
+			&i.DocTypeConfidence,
+			&i.DocTypeSource,
+			&i.Versions,
 		); err != nil {
 			return nil, err
 		}

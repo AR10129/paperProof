@@ -359,3 +359,71 @@ func TestDocumentPagesAndIR(t *testing.T) {
 		t.Fatalf("cross-tenant IR %d", resp.StatusCode)
 	}
 }
+
+func TestDocumentResult(t *testing.T) {
+	e := newEnv(t)
+	tenantID, key := e.tenant(t, 1000)
+	resp, body := e.upload(t, key, "a.pdf", pdf("result"))
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("upload %d %v", resp.StatusCode, body)
+	}
+	id := body["document"].(map[string]any)["id"].(string)
+	path := "/v1/documents/" + id + "/result"
+	if resp, _ = e.get(t, key, path); resp.StatusCode != http.StatusConflict {
+		t.Fatalf("result before validate: %d", resp.StatusCode)
+	}
+
+	// Simulate the worker's classify + validate outputs: an invoice and an unreadable page.
+	ctx := context.Background()
+	sub := "sub_" + id
+	exec := func(q string, args ...any) {
+		t.Helper()
+		if _, err := e.admin.Exec(ctx, q, args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exec(`INSERT INTO sub_documents (id, tenant_id, document_id, page_start, page_end, doc_type, doc_type_confidence, versions)
+		VALUES ($1, $3, $4, 1, 2, 'invoice', 0.98, '{"extractor":"x"}'), ($2, $3, $4, 3, 3, 'other', 0, '{}')`,
+		sub, sub+"b", tenantID, id)
+	exec(`INSERT INTO extractions (id, tenant_id, sub_document_id, field, value, raw_value, status, problems, evidence)
+		VALUES ('e1' || $1, $2, $1, 'total_amount', '{"amount":"72.00","currency":"GBP"}', '"72.00"', 'found', '{}', '[{"page":1}]'),
+		       ('e2' || $1, $2, $1, 'po_number', NULL, NULL, 'not_found', '{}', '[]')`, sub, tenantID)
+	exec(`INSERT INTO line_items (sub_document_id, row_no, tenant_id, fields)
+		VALUES ($1, 2, $2, '{"description":"b"}'), ($1, 1, $2, '{"description":"a"}')`, sub, tenantID)
+	exec(`INSERT INTO flags (id, tenant_id, sub_document_id, code, severity, message, rule_version)
+		VALUES ('f' || $1, $2, $1, 'TOTAL_MISMATCH', 'high', 'm', 'v')`, sub, tenantID)
+	exec(`UPDATE documents SET status = 'validated' WHERE id = $1`, id)
+
+	resp, body = e.get(t, key, path)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("result %d %v", resp.StatusCode, body)
+	}
+	docs := body["documents"].([]any)
+	if len(docs) != 2 {
+		t.Fatalf("documents %v", docs)
+	}
+	inv, other := docs[0].(map[string]any), docs[1].(map[string]any)
+	fields := inv["fields"].(map[string]any)
+	total, po := fields["total_amount"].(map[string]any), fields["po_number"].(map[string]any)
+	if total["value"].(map[string]any)["amount"] != "72.00" || total["status"] != "found" || total["confidence"] != nil {
+		t.Fatalf("total %v", total)
+	}
+	if v, present := po["value"]; !present || v != nil || po["status"] != "not_found" {
+		t.Fatalf("po %v", po)
+	}
+	items := inv["line_items"].([]any)
+	if len(items) != 2 || items[0].(map[string]any)["description"] != "a" {
+		t.Fatalf("items %v", items)
+	}
+	if f := inv["flags"].([]any); len(f) != 1 || f[0].(map[string]any)["code"] != "TOTAL_MISMATCH" {
+		t.Fatalf("flags %v", f)
+	}
+	if len(other["fields"].(map[string]any)) != 0 || len(other["flags"].([]any)) != 0 {
+		t.Fatalf("other %v", other)
+	}
+
+	_, stranger := e.tenant(t, 1000)
+	if resp, _ = e.get(t, stranger, path); resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("cross-tenant result %d", resp.StatusCode)
+	}
+}

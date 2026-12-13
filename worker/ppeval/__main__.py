@@ -16,6 +16,10 @@ from ppeval import cases, paths
 
 
 def _extractor(a: argparse.Namespace) -> Extractor:
+    if a.extractor == "pipeline":
+        from ppeval.pipeline import ValidatedRules
+
+        return ValidatedRules()
     if a.extractor == "rules":
         from paperproof_worker.extract.rules import RulesExtractor
 
@@ -125,16 +129,16 @@ def cmd_fixtures(a: argparse.Namespace) -> int:
 
 def cmd_gate(a: argparse.Namespace) -> int:
     """Score the committed fixtures. Needs no dataset, no model and no network."""
-    from paperproof_worker.extract.rules import RulesExtractor
     from ppeval.compare import gate, gate_metrics
     from ppeval.parse import read_record
+    from ppeval.pipeline import ValidatedRules
     from ppeval.report import markdown
     from ppeval.run import run_eval
 
     ci = paths.ci_dir()
     fixtures = list(cases.read_jsonl(ci / "cases.jsonl"))
     run = run_eval(
-        fixtures, lambda c: read_record(ci / "ir" / f"{c.sha256}.json.gz"), RulesExtractor(), "dev", "ci"
+        fixtures, lambda c: read_record(ci / "ir" / f"{c.sha256}.json.gz"), ValidatedRules(), "dev", "ci"
     )
     print(markdown(run))
     baseline = ci / "baseline.json"
@@ -145,6 +149,19 @@ def cmd_gate(a: argparse.Namespace) -> int:
     problems = gate(json.loads(baseline.read_text(encoding="utf-8")), run)
     print("\n".join(f"GATE: {p}" for p in problems) or "gate passed")
     return 1 if problems else 0
+
+
+def cmd_classifier(a: argparse.Namespace) -> int:
+    from ppeval import classifier
+
+    if a.train:
+        print(json.dumps(classifier.train(), indent=1))
+    load = _cached_ir(a.parser)
+    for name in a.subsets:
+        split, subset = name.split("/", 1)
+        res = classifier.score_document_types(cases.load_subset(split, subset), load)
+        print(json.dumps({name: res}, indent=1, ensure_ascii=False))
+    return 0
 
 
 def cmd_llm_export(a: argparse.Namespace) -> int:
@@ -196,7 +213,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     common.add_argument("--parser", default="docling")
 
     p = sub.add_parser("run", parents=[common], help="score an extractor and write a report")
-    p.add_argument("--extractor", choices=["rules", "llm"], default="rules")
+    p.add_argument("--extractor", choices=["pipeline", "rules", "llm"], default="pipeline")
     p.add_argument("--model", help="model name for --extractor llm")
     p.add_argument("--live", action="store_true", help="call PP_LLM_BASE_URL for answers not recorded yet")
     p.set_defaults(fn=cmd_run)
@@ -213,6 +230,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     p = sub.add_parser("gate", help="score the committed CI fixtures against the committed baseline")
     p.add_argument("--update", action="store_true", help="accept the current numbers as the new baseline")
     p.set_defaults(fn=cmd_gate)
+
+    p = sub.add_parser("classifier", help="score the page classifier on parsed subsets; --train refits it")
+    p.add_argument("subsets", nargs="*", default=["dev/small", "dev/ci"], metavar="SPLIT/SUBSET")
+    p.add_argument("--train", action="store_true", help="needs the raw datasets and pyarrow")
+    p.add_argument("--parser", default="docling")
+    p.set_defaults(fn=cmd_classifier)
 
     p = sub.add_parser("llm-export", parents=[common], help="write unanswered LLM requests to a JSONL file")
     p.add_argument("--model", required=True)

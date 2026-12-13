@@ -54,9 +54,9 @@
  "metrics_version": "2",
  "slices": {
   "overall": {
-   "f1": 0.6488,
-   "hallucination_rate": 0.0588,
-   "row_f1": 0.7371
+   "f1": 0.9372,
+   "hallucination_rate": 0.0084,
+   "row_f1": 0.8693
   },
   "contract": {
    "f1": 0.7568,
@@ -64,9 +64,9 @@
    "row_f1": null
   },
   "invoice": {
-   "f1": 0.644,
-   "hallucination_rate": 0.0593,
-   "row_f1": 0.7371
+   "f1": 0.9443,
+   "hallucination_rate": 0.0085,
+   "row_f1": 0.8693
   }
  }
 }

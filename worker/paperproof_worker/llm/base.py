@@ -77,7 +77,8 @@ class LLMResponse:
 
 
 class LLMClient(Protocol):
-    provider: str
+    @property
+    def provider(self) -> str: ...
 
     def complete(self, req: LLMRequest, retry: bool = False) -> LLMResponse:
         """`retry`: the previous answer was unusable, so do not serve it again from a store."""

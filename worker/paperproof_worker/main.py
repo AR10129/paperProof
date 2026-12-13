@@ -8,6 +8,7 @@ import signal
 import sys
 import threading
 import time
+from dataclasses import replace
 from types import FrameType
 from typing import Any
 
@@ -72,7 +73,13 @@ class Heartbeat:
 class Worker:
     def __init__(self, cfg: Config, blob: BlobStore):
         self.cfg = cfg
-        self.ctx = StageContext(blob=blob, proc=cfg.proc, isolated=Isolated(rlimit_as_mb=cfg.rlimit_as_mb))
+        self.ctx = StageContext(
+            blob=blob,
+            proc=cfg.proc,
+            isolated=Isolated(rlimit_as_mb=cfg.rlimit_as_mb),
+            llm=cfg.llm_client(),
+            llm_price=cfg.llm_price,
+        )
         self.stopping = threading.Event()
         unknown = set(cfg.job_types) - set(REGISTRY)
         if unknown:
@@ -101,8 +108,11 @@ class Worker:
             start = time.monotonic()
             try:
                 queue.set_document_status(conn, job, self.cfg.worker_id, stage.running_status)
+                ctx = self.ctx
+                if job.type == "extract" and ctx.llm:
+                    ctx = replace(ctx, llm_budget_usd=queue.llm_budget(conn, job))
                 with Heartbeat(self.cfg, job) as hb:
-                    result = stage.run(job, self.ctx)
+                    result = stage.run(job, ctx)
                 if hb.lost:
                     raise LostLease(job.id)
                 ms = int((time.monotonic() - start) * 1000)

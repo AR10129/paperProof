@@ -27,7 +27,19 @@ MONTHS = {
     )
     for m in names.split()
 }
-SYMBOLS = {"€": "EUR", "£": "GBP", "¥": "JPY", "₹": "INR", "RM": "MYR", "Rp": "IDR", "A$": "AUD", "C$": "CAD"}
+SYMBOLS = {
+    "€": "EUR",
+    "£": "GBP",
+    "¥": "JPY",
+    "₹": "INR",
+    "RM": "MYR",
+    "Rp": "IDR",
+    "A$": "AUD",
+    "C$": "CAD",
+    "CA$": "CAD",
+    "US$": "USD",
+    "NZ$": "NZD",
+}
 CODES = frozenset(
     [
         "USD",
@@ -60,7 +72,7 @@ _DAY_MONTH = re.compile(
     r"\b(\d{1,2})(?:st|nd|rd|th|er|\.)?[\s\-/]*(?:day of |de )?"
     r"([a-z]{3,10})\.?[\s,\-/]*(?:de )?(\d{4}|\d{2})\b"
 )
-_MONTH_DAY = re.compile(r"\b([a-z]{3,10})\.?[\s\-]*(\d{1,2})(?:st|nd|rd|th)?[\s,\-]+(\d{4}|\d{2})\b")
+_MONTH_DAY = re.compile(r"\b([a-z]{3,10})\.?[\s\-]*(\d{1,2})(?:st|nd|rd|th)?[\s,.\-]+(\d{4}|\d{2})\b")
 
 
 def fold(s: str) -> str:
@@ -94,6 +106,8 @@ def parse_amount(raw: str | None) -> Decimal | None:
         # One separator followed by exactly three digits is a thousands group ("60.000").
         if num.count(c) == 1 and len(num.rsplit(c, 1)[1]) != 3:
             sep = c
+        elif num.count(c) > 1 and len(num.rsplit(c, 1)[1]) in (1, 2):
+            sep = c  # "4.917.45": OCR read the comma as a full stop; a group never has two digits
     if sep:
         whole, frac = num.rsplit(sep, 1)
         num = f"{re.sub(r'[.,]', '', whole) or '0'}.{frac}"
@@ -114,11 +128,12 @@ def parse_currency(raw: str | None) -> str | None:
     """ISO code from a code or an unambiguous symbol. A bare '$' stays None (ADR-0011)."""
     if not raw:
         return None
-    for tok in re.findall(r"[A-Z]{3}", raw):
+    for tok in re.findall(r"(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])", raw):
         if tok in CODES:
             return str(tok)
     for sym in sorted(SYMBOLS, key=len, reverse=True):
-        if sym in raw:
+        # "CA$" is not "A$", and "FORM" is not "RM".
+        if re.search(rf"(?<![A-Za-z]){re.escape(sym)}", raw):
             return SYMBOLS[sym]
     return None
 
@@ -172,7 +187,9 @@ def infer_dayfirst(text: str) -> bool | None:
             votes[False] += 1
     if votes[True] != votes[False]:
         return votes[True] > votes[False]
-    if re.search(r"[€£]|\b(?:EUR|GBP|MYR|AUD|IDR|INR|SDN\.? BHD|BHD)\b|\bRM\s?\d|\bRp\.?\s?\d", text):
+    if re.search(
+        r"[€£]|\b(?:A|NZ)\$|\b(?:EUR|GBP|MYR|AUD|IDR|INR|SDN\.? BHD|BHD)\b|\bRM\s?\d|\bRp\.?\s?\d", text
+    ):
         return True
     if re.search(r"\bUSD\b|\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b", text):
         return False

@@ -61,6 +61,35 @@ type Document struct {
 	DeletedAt        pgtype.Timestamptz `json:"deleted_at"`
 }
 
+type Extraction struct {
+	ID            string             `json:"id"`
+	TenantID      string             `json:"tenant_id"`
+	SubDocumentID string             `json:"sub_document_id"`
+	Field         string             `json:"field"`
+	Value         []byte             `json:"value"`
+	RawValue      []byte             `json:"raw_value"`
+	Status        string             `json:"status"`
+	Confidence    pgtype.Float4      `json:"confidence"`
+	Problems      []string           `json:"problems"`
+	Evidence      []byte             `json:"evidence"`
+	Version       int32              `json:"version"`
+	CreatedAt     pgtype.Timestamptz `json:"created_at"`
+}
+
+type Flag struct {
+	ID            string             `json:"id"`
+	TenantID      string             `json:"tenant_id"`
+	SubDocumentID string             `json:"sub_document_id"`
+	Code          string             `json:"code"`
+	Severity      string             `json:"severity"`
+	Message       string             `json:"message"`
+	Fields        []string           `json:"fields"`
+	Evidence      []byte             `json:"evidence"`
+	Source        string             `json:"source"`
+	RuleVersion   string             `json:"rule_version"`
+	CreatedAt     pgtype.Timestamptz `json:"created_at"`
+}
+
 type Job struct {
 	ID             string             `json:"id"`
 	TenantID       string             `json:"tenant_id"`
@@ -88,6 +117,34 @@ type Job struct {
 	CostUsd        pgtype.Numeric     `json:"cost_usd"`
 }
 
+type LineItem struct {
+	SubDocumentID string `json:"sub_document_id"`
+	RowNo         int32  `json:"row_no"`
+	TenantID      string `json:"tenant_id"`
+	Fields        []byte `json:"fields"`
+}
+
+type LlmCall struct {
+	ID            string             `json:"id"`
+	TenantID      string             `json:"tenant_id"`
+	DocumentID    pgtype.Text        `json:"document_id"`
+	JobID         pgtype.Text        `json:"job_id"`
+	Purpose       string             `json:"purpose"`
+	Provider      string             `json:"provider"`
+	Model         string             `json:"model"`
+	ModelVersion  pgtype.Text        `json:"model_version"`
+	PromptVersion string             `json:"prompt_version"`
+	SchemaVersion string             `json:"schema_version"`
+	Params        []byte             `json:"params"`
+	InputTokens   pgtype.Int4        `json:"input_tokens"`
+	OutputTokens  pgtype.Int4        `json:"output_tokens"`
+	LatencyMs     int32              `json:"latency_ms"`
+	CostUsd       pgtype.Numeric     `json:"cost_usd"`
+	StopReason    string             `json:"stop_reason"`
+	RequestHash   string             `json:"request_hash"`
+	CreatedAt     pgtype.Timestamptz `json:"created_at"`
+}
+
 type Page struct {
 	DocumentID    string             `json:"document_id"`
 	PageNo        int32              `json:"page_no"`
@@ -105,6 +162,22 @@ type Page struct {
 	PageLabelConf pgtype.Float4      `json:"page_label_conf"`
 	CreatedAt     pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt     pgtype.Timestamptz `json:"updated_at"`
+}
+
+type SubDocument struct {
+	ID                string             `json:"id"`
+	TenantID          string             `json:"tenant_id"`
+	DocumentID        string             `json:"document_id"`
+	PageStart         int32              `json:"page_start"`
+	PageEnd           int32              `json:"page_end"`
+	DocType           string             `json:"doc_type"`
+	DocTypeConfidence float32            `json:"doc_type_confidence"`
+	DocTypeSource     string             `json:"doc_type_source"`
+	Status            string             `json:"status"`
+	Versions          []byte             `json:"versions"`
+	Version           int32              `json:"version"`
+	CreatedAt         pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt         pgtype.Timestamptz `json:"updated_at"`
 }
 
 type Tenant struct {

@@ -1,4 +1,4 @@
-"""Baseline without a model: labels, positions and patterns (ADR-0021).
+"""Extraction without a model: labels, positions and patterns (ADR-0021, ADR-0022).
 
 Deliberately simple and general: no per-vendor templates. It runs in milliseconds, costs
 nothing and gives every later extractor a number to beat.
@@ -7,14 +7,15 @@ nothing and gives every later extractor a number to beat.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Collection
+from decimal import Decimal
 from typing import Any
 
 from paperproof_worker.extract.layout import Line, Segment, below, build_lines
 from paperproof_worker.extract.types import SCHEMA_VERSION, Candidate, Evidence, Extraction, field_names
 from paperproof_worker.normalize import parse_amount, parse_currency, parse_date
 
-VERSION = "rules.v2"
+VERSION = "rules.v3"  # v2 is the M4 baseline
 
 _NO = r"(?:no|nr|num|number|#|id|ref)\b\.?|#"
 LABELS: dict[str, dict[str, tuple[str, ...]]] = {
@@ -22,14 +23,19 @@ LABELS: dict[str, dict[str, tuple[str, ...]]] = {
         "invoice_number": (
             rf"(?:tax )?(?:invoice|credit note|credit memo|bill|order|document)\s*(?:{_NO})",
             r"rechnungs-?\s?(?:nr|nummer)\.?",
-            r"(?:facture|factura|factuur)\s?(?:n[°ºo]\.?|nummer|nr\.?)",
+            r"(?:facture|factura|factuur)\s?(?:n[°ºo]\.?|nummer|nr\.?)|n[\Wºo]{0,3}de\s?(?:facture|factura)",
             r"inv\.?\s*(?:no|#)\.?",
         ),
-        "po_number": (rf"(?:p\.?\s?o\.?|purchase order)\s*(?:{_NO})", r"your (?:order|ref(?:erence)?)\b"),
+        "po_number": (
+            rf"(?:p\.?\s?o\.?|purchase order)\s*(?:{_NO})",
+            r"purchase order(?=\W{1,4}[A-Z]{0,4}-?\d)",
+            r"your (?:order|ref(?:erence)?)\b|bestell-?\s?(?:nr|nummer)\.?",
+            r"(?:n[\Wºo]{0,3}de\s?)?(?:pedido|commande)|orden de compra|bon de commande|bestellung(?=\W{1,4}[A-Z]{0,4}-?\d)",
+        ),
         "invoice_date": (
             r"(?:invoice|issue|order|document|bill|credit note) date",
             r"date of issue|date issued|issued(?: on)?",
-            r"rechnungsdatum|date de facture|fecha(?: de factura)?|factuurdatum|datum",
+            r"rechnungsdatum|date de facture|fecha(?: de factura)?(?! de)|factuurdatum|datum",
             r"date",
         ),
         "due_date": (
@@ -37,16 +43,19 @@ LABELS: dict[str, dict[str, tuple[str, ...]]] = {
             r"f[aä]llig(?:keit)?(?:sdatum| am)?|[eé]ch[eé]ance|vencimiento|vervaldatum",
         ),
         "vendor_tax_id": (
-            r"(?:vat|gst|tax|abn|ein|ust|tva|btw|nif|cif)[\s-]*(?:reg(?:istration)?\.?)?\s*(?:no|nr|number|id|idnr)?\.?(?: no\.?)?",
+            r"(?:n[°ºo]\.?\s*)?(?:vat|gst|tax|abn|ein|ust|tva|btw|nif|cif)[\s-]*(?:reg(?:istration)?\.?)?\s*(?:no|nr|number|id|idnr)?\.?(?: no\.?)?",
         ),
         "customer_name": (
-            r"bill(?:ed)? to|sold to|invoice to|customer(?: name)?|client",
+            r"bill(?:ed)?\s?to|sold\s?to|invoice\s?to|customer(?: name)?|client",
             r"advertiser(?: name)?",
-            r"rechnung an|rechnungsempf\w*|factur[eé] [aà]|destinataire|cliente|klant",
+            r"buyer(?=\W*$)",  # after "advertiser": broadcast invoices name an agency's buyer too
+            r"rechnung an|rechnungsempf\w*|factur[eé]r? [aà]|facturar a|destinataire|cliente|klant|besteller|comprador|acheteur",
         ),
-        "subtotal": (r"sub\s?-?total|net (?:total|amount)|total (?:net|excl\w*|ht)|zwischensumme|netto",),
+        "subtotal": (
+            r"sub\s?-?total|net (?:total|amount)|total (?:net|excl\w*|ht)|zwischensumme|netto|base imponible",
+        ),
         "tax_total": (
-            r"(?:total )?(?:sales tax|vat|gst|hst|tax(?:es)?|mwst|ust|tva|iva|btw)(?!\W*(?:no|nr|id|idnr|reg\w*|number|invoice)\b)(?: (?:total|amount))?(?:\s*\(?@?\s*[\d.,]+\s?%\)?)?",
+            r"(?:total )?(?:sales tax|vat|gst|hst|tax(?:es)?|mwst|ust|tva|iva|btw)(?!\W*(?:no|nr|id|idnr|reg\w*|number|invoice)(?![a-z]))(?: (?:total|amount))?(?:\s*\(?@?\s*[\d.,]+\s?%\)?)?",
         ),
         "total_amount": (
             r"gross (?:amount|total|billing|order)(?: amount)?|(?:order|contract|invoice) gross",
@@ -56,19 +65,24 @@ LABELS: dict[str, dict[str, tuple[str, ...]]] = {
         "amount_due": (
             r"(?:amount|balance|total) (?:due|payable)|balance|zahlbetrag|zu zahlen|[àa] payer|te betalen|net due",
         ),
-        "payment_terms": (r"(?:payment )?terms(?: of payment)?|zahlungsbedingungen",),
+        "payment_terms": (
+            r"(?:payment\W{1,2})?terms(?: of payment)?|zahlungsbedingungen|conditions de paiement|(?:forma|condiciones) de pago",
+        ),
         "currency": (r"currency|w[aä]hrung|devise",),
     },
     "receipt": {
         "date": (r"(?:invoice |receipt |bill )?date(?:\s*/?\s*time)?|tgl|tanggal",),
-        "subtotal": (r"sub\s?-?\s?total(?: \(?(?:excl|before)[^\d]*)?",),
+        "subtotal": (r"sub\s?-?\s?t(?:ota|t)l(?: \(?(?:excl|before)[^\d]*)?",),
         "tax_total": (
             r"(?:total )?(?:tax|gst|pb1|ppn|vat|pajak|p\.?b\.?1)(?: (?:amount|payable|total))?(?:\s*\(?@?\s*[\d.,]+\s?%\)?)?",
         ),
         "total_amount": (
-            r"(?:grand|nett?) total|total (?:amount )?(?:payable|due)|total (?:sales )?\(?(?:incl|inclusive)[^\d]*|amount due",
-            r"rounded total(?: \(rm\))?|total (?:amount|rm|\(rm\)|sales|bill|idr|rp)|ttl",
-            r"total",
+            r"(?:grand|final|rounded|nett?) total(?: \(rm\))?|total (?:am(?:oun)?t )?(?:payable|due|rounded)|am(?:oun)?t due",
+            r"nett?o?(?: am(?:oun)?t)?",
+            r"(?:take\s?(?:out|away)|eat[\s-]?in|dine[\s-]?in) total|total (?:sales |am(?:oun)?t )?\(?incl(?!udes)[^\d]*",
+            r"total (?:am(?:oun)?t|rm|\(rm\)|sales|bill|idr|rp)|ttl",
+            r"(?:\d{1,2}\s)?total(?! (?:includes|qty|item|disc|saving))",
+            r"tl|due|jumlah|tagihan",
         ),
     },
 }
@@ -84,8 +98,9 @@ _COMPANY = re.compile(
     re.I,
 )
 _NOT_NAME = re.compile(
-    r"^(tax )?(invoice|receipt|bill|credit note|purchase order|order|page|date|contract|statement|"
-    r"original|copy|cash|facture|rechnung|factura|factuur|www|tel|phone|fax)\b",
+    r"^\W*(tax )?(invoice|receipt|bill|credit note|purchase order|order|page|date|contract|statement|"
+    r"original|copy|cash|facture|rechnung|factura|factuur|www|tel|phone|fax)\b"
+    r"|^\W*(received|paid)\W*$",  # a stamp, unless more follows
     re.I,
 )
 
@@ -93,8 +108,12 @@ _NOT_NAME = re.compile(
 _LABEL_WORDS = re.compile(r"\b(date|number|code|ref|revision|no|id|ship to|\w+datum|\w+nr)\b", re.I)
 
 
+def _evidence(seg: Segment) -> tuple[Evidence, ...]:
+    return tuple(Evidence(b, t) for b, t in seg.parts or ((seg.block_id, seg.text),))
+
+
 def _candidate(value: str, seg: Segment) -> Candidate:
-    return Candidate(value, "found", (Evidence(seg.block_id, seg.text),))
+    return Candidate(value, "found", _evidence(seg))
 
 
 # Punctuation between a label and its value. "Total: -12.00": a minus that follows a space or colon
@@ -104,7 +123,11 @@ _SEPARATOR = re.compile(r"(?:[ :.#–\t]|-(?!(?<=[ :\t]-)(?:(?:[$€£]|RM|Rp\.?
 
 def _label_rest(seg: Segment, pattern: str, money: bool = False) -> str | None:
     """What follows the label if the segment starts with it, else None."""
-    m = re.match(rf"\W{{0,3}}(?:{pattern})(?![a-z])", seg.text, re.I)
+    start = rf"\W{{0,3}}(?:{pattern})"
+    # "Payment TermsNet 14": the gap was lost, but the capital shows where the value starts.
+    m = re.match(rf"{start}(?![a-z])", seg.text, re.I) or re.match(
+        rf"{start}(?-i:(?<=[a-z])(?=[A-Z0-9]))", seg.text, re.I
+    )
     if not m:
         return None
     if money:
@@ -130,7 +153,7 @@ def _date_in(text: str) -> str | None:
 
 
 def _tax_id(text: str) -> str | None:
-    m = re.match(r"[A-Z]{0,4}[\s\-]?\d[\dA-Z .\-]{5,}", text)
+    m = re.match(r"[A-Z]{0,4}[\s\-]?\d[\dA-Z .\-]{5,}?(?=\s+[A-Za-z]+\b(?!\s*\d)|[^\dA-Z .\-]|$)", text)
     return m.group(0).strip() if m else None
 
 
@@ -154,9 +177,7 @@ def _reader(name: str) -> Callable[[str], str | None]:
     return _plain
 
 
-_BLOCK_LABEL = (
-    r"\W*(?:bill(?:ed)? to|sold to|invoice to|rechnung an|rechnungsempf\w*|factur[eé] [aà]|destinataire)\b"
-)
+_BLOCK_LABEL = r"\W*(?:bill(?:ed)?\s?to|sold\s?to|invoice\s?to|buyer|rechnung an|rechnungsempf\w*|factur[eé]r? [aà]|facturar a|destinataire|besteller|comprador|acheteur)\b"
 
 
 def _places(lines: list[Line], i: int, j: int, name: str, pattern: str) -> list[tuple[str, Segment]]:
@@ -180,9 +201,23 @@ def _places(lines: list[Line], i: int, j: int, name: str, pattern: str) -> list[
         )
     else:
         out += [(s.text, s) for s in reversed(right)]
+    if name in MONEY and not rest and not right:
+        out += _level_with(lines, i, seg)
     if name not in MONEY or len(ln.segments) < 3:  # below a table header is a row, not the total
         out += [(s.text, s) for s in below(lines, i, seg)]
     return out
+
+
+def _level_with(lines: list[Line], i: int, seg: Segment) -> list[tuple[str, Segment]]:
+    """On a creased or tilted receipt the amount can sit half a line above or below its label."""
+    out = []
+    for ln in lines[max(0, i - 1) : i] + lines[i + 1 : i + 2]:
+        s = ln.segments[0]
+        shift = abs((s.y0 + s.y1) - (seg.y0 + seg.y1)) / 2
+        alone = len(ln.segments) == 1 and not re.search(r"[A-Za-z]{3}", s.text)
+        if ln.page == seg.page and alone and s.x0 > seg.x1 and shift <= 1.2 * seg.height:
+            out.append((shift, s))
+    return [(s.text, s) for _, s in sorted(out, key=lambda t: t[0])]
 
 
 def find_labelled(lines: list[Line], name: str, patterns: tuple[str, ...]) -> Candidate | None:
@@ -233,14 +268,46 @@ def _find(
     return None
 
 
-def _top_name(lines: list[Line]) -> tuple[int, Segment] | None:
-    """The issuer is usually the first company-like or largest text at the top of page one."""
-    top = [(i, s) for i, ln in enumerate(lines[:12]) if ln.page == 1 for s in ln.segments[:1]]
+_SUPPLIER = r"\W*(?:supplier|vendor|seller|sold by|lieferant|fournisseur|proveedor|leverancier)(?: name)?\W*"
+_PARTY_LINES = 10
+
+
+def _party_column(lines: list[Line], heading: str) -> list[Segment]:
+    """Everything printed under a heading such as BILL TO, which stands alone in its segment."""
+    for i, ln in enumerate(lines):
+        for s in ln.segments:
+            if re.fullmatch(heading, s.text, re.I):
+                return below(lines, i, s, max_lines=_PARTY_LINES, max_gap=2.5)
+    return []
+
+
+def _first_page(lines: list[Line]) -> int:
+    return lines[0].page if lines else 1
+
+
+def _top_name(lines: list[Line], skip: Collection[Segment] = ()) -> tuple[int, Segment] | None:
+    """The issuer is usually the first company-like or largest text at the top of page one.
+
+    `skip` holds the customer's block: without it a customer called "... Ltd" beats a vendor
+    whose name does not look like a company.
+    """
+    first = _first_page(lines)
+    top = [(i, s) for i, ln in enumerate(lines[:12]) if ln.page == first for s in ln.segments[:1]]
+    # Some letterheads are set at the right: look there too, but only at what reads like a company.
+    top += [
+        (i, s)
+        for i, ln in enumerate(lines[:4])
+        if ln.page == first
+        for s in ln.segments[1:]
+        if _COMPANY.search(s.text)
+    ]
+    top = [(i, s) for i, s in top if s not in skip]
     ok = [
         (i, s)
         for i, s in top
         if len(re.findall(r"[^\W\d]", s.text)) >= 4
         and not s.text.endswith(":")
+        and "@" not in s.text
         and not _NOT_NAME.match(s.text)
     ][:6]
     if company := [t for t in ok if _COMPANY.search(t[1].text)]:
@@ -249,26 +316,106 @@ def _top_name(lines: list[Line]) -> tuple[int, Segment] | None:
     return max(ok, key=lambda t: (not re.search(r"\d", t[1].text), t[1].height)) if ok else None
 
 
+_LEGAL_END = re.compile(r"\b(?:sdn\W{0,2}b[hn]d|ltd|limited|llc|inc|plc|gmbh|s/b)\b\W*$", re.I)
+_REG_NO = re.compile(
+    r"\s*\(?(?:co\.? (?:reg\.? )?no\.?\s*)?\b[A-Z]{0,3}\d[\w\-]{4,}(?:\s?[A-Z])?\)?\W*$", re.I
+)
+
+
+_FULL_NAME = re.compile(
+    r"\W*(?!(?:co|company|enterprise|trading|hardware|stores?|holdings?|services?|restaurants?)\b)[^\W\d]{2,}",
+    re.I,
+)
+
+
+def _receipt_header(lines: list[Line]) -> tuple[Candidate | None, Candidate | None]:
+    """Shop name and address: the first lines of a receipt, in that order."""
+    first = _first_page(lines)
+    head: list[Segment] = []
+    for ln in lines[:12]:
+        s = ln.segments[0]
+        if ln.page != first or (head and (_AFTER_ADDRESS.search(s.text) or _NOT_NAME.match(s.text))):
+            break
+        if head or (len(re.findall(r"[^\W\d]", s.text)) >= 4 and not _NOT_NAME.match(s.text)):
+            head.append(s)
+    if not head or _AFTER_ADDRESS.search(head[0].text):
+        return None, None
+    start, n = 0, 1
+    for k in (2, 3):
+        part = [_REG_NO.sub("", s.text) for s in head[:k]]
+        if _LEGAL_END.search(part[0]):
+            break
+        if len(part) == k and _LEGAL_END.search(part[-1]) and not re.search(r"\d", " ".join(part[1:])):
+            # "MYDIN / TRI SHAAS SDN BHD": a brand, then the company. "POPULAR BOOK / CO. (M) SDN BHD"
+            # is one name on two lines: what precedes the suffix there is no name by itself.
+            alone = re.sub(r"\([^)]*\)", " ", _LEGAL_END.sub("", part[-1]))
+            wrapped = k == 3 or ")" in alone or not _FULL_NAME.match(alone)
+            start, n = (0, k) if wrapped else (k - 1, k)
+            break
+    name = " ".join(_REG_NO.sub("", s.text) or s.text for s in head[start:n])
+    name = re.sub(r"^.{0,12}\b(?:by|dimiliki(?: oleh)?)\s*:\s*", "", name, flags=re.I)
+    rest = [
+        s
+        for s in head[n:]
+        if not re.fullmatch(r"\W*(?:co\W+(?:reg\W+)?no\W+)?[\w\-]*\d[\w\-]*\W*", s.text, re.I)
+    ]
+    evidence = tuple(e for s in head[start:n] for e in _evidence(s))
+    return Candidate(name, "found", evidence), _address(rest[:5])
+
+
+def _before_tax_summary(lines: list[Line]) -> list[Line]:
+    """The table of tax per rate at the end of a receipt has a "Total" row of its own."""
+    for i, ln in enumerate(lines):
+        if i and re.search(r"\b(?:gst|sst|tax|vat)\s?(?:summary|analysis)", ln.text, re.I):
+            return lines[:i]
+    return lines
+
+
+def _total_after_rounding(lines: list[Line]) -> Candidate | None:
+    """Cash totals are rounded to 5 cents: the total printed under "Rounding" is the one to pay."""
+    for i in range(len(lines) - 1, 0, -1):
+        if re.match(r"\W*(?:rounding|round adj)", lines[i].text, re.I):
+            for ln in lines[i + 1 : i + 3]:
+                if re.match(r"\W*(?:grand |final |nett? )?total\b(?!\W*(?:qty|item))", ln.text, re.I):
+                    for s in reversed(ln.segments):
+                        if v := _money_in(s.text):
+                            return _candidate(v, s)
+    return None
+
+
 _AFTER_ADDRESS = re.compile(
-    r"\b(tel|phone|fax|e-?mail|vat|gst|tax|ust|tva|iva|btw|www|invoice|date|reg|receipt|cash|sales|mobile)\b|@|\+\d",
+    r"\b(tel|phone|fax|e-?mail|vat|gst|tax|ust|tva|iva|btw|ein|abn|iban|aba|www|invoice|rechnung|facture|date|reg|receipt|cash|sales|mobile)\b|@|\+\d|^\W*(?:nif|cif|n[°ºo]\W{0,2}tva|ust\b|ust-id)|^\W*\(?\d{3,5}\)?[\d\-. x()]{6,}$",
     re.I,
 )
 
 
 def _address_below(lines: list[Line], i: int, seg: Segment, max_lines: int = 4) -> Candidate | None:
     parts: list[Segment] = []
-    for s in below(lines, i, seg, max_lines=max_lines + 1, max_gap=1.5):
+    row = lines[i + 1].segments if i + 1 < len(lines) else ()
+    aligned = any(abs(s.x0 - seg.x0) <= 0.5 * seg.height + 3 for s in row)
+    if len(row) > 1 and row[0].x0 < seg.x0 and row[-1].x1 > seg.x1 and not aligned:
+        # A centred letterhead: the address runs along the line under the name.
+        for s in row:
+            if _AFTER_ADDRESS.search(s.text):
+                break
+            parts.append(s)
+        return _address(parts)
+    for s in below(lines, i, seg, max_lines=max_lines + 1, max_gap=2.5):
         if not parts and re.fullmatch(r"\W*[\w\-]*\d[\w\-]*\W*", s.text):  # a registration number
             continue
         if len(parts) == max_lines or _AFTER_ADDRESS.search(s.text):
             break
         parts.append(s)
+    return _address(parts)
+
+
+def _address(parts: list[Segment]) -> Candidate | None:
     if not parts or not re.search(r"\d", " ".join(p.text for p in parts)):
         return None
     return Candidate(
         ", ".join(p.text.strip(" ,") for p in parts),
         "found",
-        tuple(Evidence(p.block_id, p.text) for p in parts),
+        tuple(e for p in parts for e in _evidence(p)),
     )
 
 
@@ -315,9 +462,13 @@ _TOTAL_WORD = re.compile(
 
 def _is_total(text: str) -> bool:
     """A totals line, not a row or heading that starts alike ("Tax consulting", "TAX INVOICE")."""
-    if re.match(r"\W*(sub\s?-?total|total|grand|balance|amount due)\b", text, re.I):
+    if re.match(
+        r"\W*(sub\s?-?\s?t(?:ota|t)l|total|grand|balance|amount due|t?tl|netto|tunai|jumlah|\d{1,2} total(?=\W*[\d.,]*$))\b",
+        text,
+        re.I,
+    ):
         return True
-    if not re.match(r"\W*(tax|vat|gst|cash|change|service|pb1)\b", text, re.I):
+    if not re.match(r"\W*(tax|vat|gst|cash|change|service|svc|pb1)\b", text, re.I):
         return False
     return all(_TOTAL_WORD.fullmatch(w) for w in re.findall(r"pb1|[^\W\d_]+", text.lower()))
 
@@ -328,21 +479,54 @@ _RECEIPT_HEADING = re.compile(r"\b(tel|fax|no|date|table|reg|invoice|receipt|gst
 def receipt_items(lines: list[Line]) -> list[dict[str, str | None]]:
     """Receipt rows: text then an amount at the right edge, above the first total line."""
     items: list[dict[str, str | None]] = []
+    above: str | None = None  # a name on its own line, with "2 x 4.00  8.00" under it
     for ln in lines:
         text = " ".join(s.text for s in ln.segments)
         if _is_total(text):
             break
-        m = re.match(
-            r"(?P<q>\d{1,3}\s?[xX]?\s)?\s*(?P<d>.*?[^\W\d]{2}.*?)\s+(?P<a>[^\sA-Za-z]{0,3}\d[\d.,]{2,})$",
-            text,
-        )
-        if not m or parse_date(text)[0] or _RECEIPT_HEADING.search(m["d"]):
-            continue
-        qty = re.sub(r"\D", "", m["q"]) if m["q"] else None
-        items.append(
-            {"description": m["d"], "quantity": qty, "unit_price": None, "amount": m["a"].strip("@€$")}
-        )
+        m = _ITEM.match(text)
+        if m and (parse_date(text)[0] or _RECEIPT_HEADING.search(m["d"])):
+            m, above = None, None
+        if m and not re.match(r"\W*items?\b\W*\d*$", m["d"], re.I):
+            items.append(_split_item(m["d"], m["q"], m["a"]))
+            above = None
+        elif above and (m := _NUMBERS_ONLY.match(text)):
+            items.append(_item(above, m["q"], m["p"], m["a"]))
+            above = None
+        else:
+            plain = len(ln.segments) == 1 and re.search(r"[^\W\d]{3}", text)
+            above = text if plain and not _RECEIPT_HEADING.search(text) else None
     return items
+
+
+_PRINTED = r"[^\sA-Za-z\d]{0,3}\d[\d.,]{2,}"
+_ITEM = re.compile(rf"(?P<q>\d{{1,3}}\s?[xX]?\s)?\s*(?P<d>.*?[^\W\d]{{2}}.*?)\s+(?P<a>{_PRINTED})$")
+_NUMBERS_ONLY = re.compile(
+    rf"(?P<q>\d{{1,3}})(?:\s?(?:[xX*@]|pcs?)\s?[@xX]?\s*|\s+)(?P<p>{_PRINTED})\s+(?P<a>{_PRINTED})$"
+)
+_AFTER_NAME = re.compile(
+    rf"\s+(?:(?P<q>\d{{1,3}})\s?[xX]?\s*@?\s*(?P<p>{_PRINTED})|@\s*(?P<p2>{_PRINTED})|(?P<q2>\d)\s?[xX]?)$"
+)
+
+
+def _split_item(desc: str, qty: str | None, amount: str) -> dict[str, str | None]:
+    """ "Latte @25,000", "Tea 1x 12,500" and "Tea 1": quantity and price can follow the name."""
+    desc = re.sub(r"\s+(?:Rp|RM|IDR)\.?$", "", desc.strip())
+    price = None
+    if (m := _AFTER_NAME.search(desc)) and re.search(r"[^\W\d]{2}", desc[: m.start()]):
+        own = m["q"] or m["q2"]
+        if not (qty and own):  # "2 PAKET CHICKEN 4": the quantity is in front, so 4 is part of the name
+            desc, qty, price = desc[: m.start()], qty or own, m["p"] or m["p2"]
+    return _item(desc, qty, price, amount)
+
+
+def _item(desc: str, qty: str | None, price: str | None, amount: str) -> dict[str, str | None]:
+    return {
+        "description": desc.strip(),
+        "quantity": re.sub(r"\D", "", qty) if qty else None,
+        "unit_price": price.strip("@€$·*") if price else None,
+        "amount": amount.strip("@€$·*"),
+    }
 
 
 _US = (
@@ -437,6 +621,36 @@ def contract_fields(ir: dict[str, Any]) -> dict[str, Candidate]:
     return out
 
 
+def _sender_line(lines: list[Line], name: str) -> tuple[int, Segment] | None:
+    """A window envelope (DIN 5008) has "Name · street · town" in small print above the addressee."""
+    for i, ln in enumerate(lines[:12]):
+        for s in ln.segments[:1]:
+            if re.match(rf"{re.escape(name)}\s*[·•|]\s*\S", s.text) and re.search(r"\d", s.text):
+                return i, s
+    return None
+
+
+def _split_tax(lines: list[Line], found: Candidate, pattern: str) -> Candidate:
+    """ "VAT 7%  20.00 / VAT 19%  30.00": the tax is the sum of the rates printed one under another."""
+    rate = re.compile(rf"\W{{0,3}}(?:{pattern})", re.I)
+    run: list[tuple[str, Segment]] = []
+    for ln in lines:
+        text = ln.text
+        pct = re.search(r"(\d[\d.,]*)\s?%", text)
+        money = _money_in(ln.segments[-1].text) if len(ln.segments) > 1 else None
+        if rate.match(text) and pct and money:
+            run.append((money, ln.segments[-1]))
+        elif len(run) > 1:
+            break
+        else:
+            run = []
+    amounts = [parse_amount(t) for t, _ in run]
+    if len(run) < 2 or found.value not in [t for t, _ in run] or None in amounts:
+        return found
+    total = sum((a for a in amounts if a is not None), Decimal(0))
+    return Candidate(f"{total:f}", "found", tuple(e for _, s in run for e in _evidence(s)))
+
+
 class RulesExtractor:
     name = "rules-baseline"
 
@@ -453,19 +667,30 @@ class RulesExtractor:
                 {n: found.get(n, Candidate([], "not_found") if n == "parties" else missing) for n in names},
             )
         lines = build_lines(ir)
-        fields = {n: find_labelled(lines, n, p) for n, p in LABELS[doc_type].items()}
+        money = _before_tax_summary(lines) if doc_type == "receipt" else lines
+        fields = {n: find_labelled(money if n in MONEY else lines, n, p) for n, p in LABELS[doc_type].items()}
         issuer, addr = (
             ("vendor_name", "vendor_address")
             if doc_type == "invoice"
             else ("merchant_name", "merchant_address")
         )
-        if top := _top_name(lines):
+        if doc_type == "receipt":
+            fields["total_amount"] = _total_after_rounding(money) or fields["total_amount"]
+            fields[issuer], fields[addr] = _receipt_header(lines)
+        customer = _party_column(lines, _BLOCK_LABEL) if doc_type == "invoice" else []
+        supplier = _party_column(lines, _SUPPLIER) if doc_type == "invoice" else []
+        if supplier:
+            first = supplier[0]
+            top = next(((i, first) for i, ln in enumerate(lines) if first in ln.segments), None)
+        else:
+            top = _top_name(lines, customer)
+        if top and not fields.get(issuer):
             # "ACME SDN BHD (1248717-W)": the registration number is not part of the name.
             name = re.sub(r"\s*\(\W*\d[\w\-]*\W*$", "", top[1].text)
             fields[issuer] = _candidate(name, top[1])
             fields[addr] = _address_below(lines, *top)
         if doc_type == "invoice":
-            self._invoice_extras(lines, fields)
+            self._invoice_extras(lines, fields, customer, supplier)
             items = table_items(ir)
         else:
             if fields.get("date") is None:
@@ -477,18 +702,43 @@ class RulesExtractor:
         return Extraction(doc_type, {n: fields.get(n) or missing for n in names}, items)
 
     @staticmethod
-    def _invoice_extras(lines: list[Line], fields: dict[str, Candidate | None]) -> None:
-        customer = fields.get("customer_name")
-        if customer and customer.evidence:
-            quote = customer.evidence[0].quote
-            for i, ln in enumerate(lines):
-                if seg := next((s for s in ln.segments if s.text == quote), None):
-                    fields["customer_address"] = _address_below(lines, i, seg)
-                    break
+    def _invoice_extras(
+        lines: list[Line],
+        fields: dict[str, Candidate | None],
+        customer: list[Segment],
+        supplier: list[Segment],
+    ) -> None:
+        vendor = fields.get("vendor_name")
+        sender = _sender_line(lines, str(vendor.value)) if vendor else None
+        if vendor and sender:
+            i, s = sender
+            rest = re.sub(rf"^{re.escape(str(vendor.value))}\s*[·•|]\s*", "", s.text)
+            fields["vendor_address"] = _candidate(re.sub(r"\s*[·•|]\s*", ", ", rest), s)
+            if fields.get("customer_name") is None and (to := below(lines, i, s)):
+                fields["customer_name"] = _candidate(to[0].text, to[0])
+        name = fields.get("customer_name")
+        if name and name.evidence:
+            quoted = name.evidence
+            places = [(i, s) for i, ln in enumerate(lines) for s in ln.segments if _evidence(s) == quoted]
+            if places:
+                fields["customer_address"] = _address_below(lines, *places[0])
+        # The customer's own tax number is printed too, with the same label.
+        own = [Line(s.page, (s,)) for s in supplier] if supplier else _without(lines, customer)
+        fields["vendor_tax_id"] = find_labelled(own, "vendor_tax_id", LABELS["invoice"]["vendor_tax_id"])
+        if tax := fields.get("tax_total"):
+            fields["tax_total"] = _split_tax(lines, tax, LABELS["invoice"]["tax_total"][0])
         if fields.get("currency") is None:
             for k in ("total_amount", "amount_due", "subtotal"):
                 c = fields.get(k)
-                code = next((parse_currency(e.quote) for e in c.evidence), None) if c else None
-                if c and code:
-                    fields["currency"] = Candidate(code, "found", c.evidence)
+                if c is None:
+                    continue
+                code = next((parse_currency(e.quote) for e in c.evidence), None)
+                # A bare "$" is passed on as printed: validation decides which dollar, or asks.
+                if code or any("$" in e.quote for e in c.evidence):
+                    fields["currency"] = Candidate(code or "$", "found", c.evidence)
                     break
+
+
+def _without(lines: list[Line], skip: Collection[Segment]) -> list[Line]:
+    kept = [Line(ln.page, tuple(s for s in ln.segments if s not in skip)) for ln in lines]
+    return [ln for ln in kept if ln.segments]

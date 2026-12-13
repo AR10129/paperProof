@@ -75,6 +75,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /v1/documents", s.requireAPIKey(http.HandlerFunc(s.handleListDocuments)))
 	mux.Handle("GET /v1/documents/{id}", s.requireAPIKey(http.HandlerFunc(s.handleGetDocument)))
 	mux.Handle("GET /v1/documents/{id}/ir", s.requireAPIKey(http.HandlerFunc(s.handleGetIR)))
+	mux.Handle("GET /v1/documents/{id}/result", s.requireAPIKey(http.HandlerFunc(s.handleGetResult)))
 
 	var h http.Handler = mux
 	h = s.instrument(h)

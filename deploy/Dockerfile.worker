@@ -31,6 +31,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --extra docling --no-install-project
 COPY paperproof_worker ./paperproof_worker
 COPY --from=schemas . ./schemas
+COPY --from=prompts . ./prompts
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --extra docling
 # Bake Docling's layout + table models in: the worker has no internet (sandbox net).
@@ -44,7 +45,7 @@ RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin worker \
  && install -d -o 10001 -g 10001 -m 0700 /scratch
 COPY --from=build /app /app
 COPY --from=build /opt/docling-models /opt/docling-models
-ENV PATH=/app/.venv/bin:$PATH PP_SCHEMAS_DIR=/app/schemas
+ENV PATH=/app/.venv/bin:$PATH PP_SCHEMAS_DIR=/app/schemas PP_PROMPTS_DIR=/app/prompts
 WORKDIR /app
 USER 10001:10001
 ENTRYPOINT ["paperproof-worker"]

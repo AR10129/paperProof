@@ -361,3 +361,59 @@ def test_docling_partial_success_is_refused() -> None:
     # An allocation failure must replace the child (Isolated does that on MemoryError).
     with pytest.raises(MemoryError):
         check_complete(result("partial_success", "DefaultCPUAllocator: can't allocate memory: 12"))
+    # Seen on 8 GB machines: these did not count as memory failures, so the document was not retried.
+    for message in (
+        "Unable to allocate 41.6 MiB for an array",
+        "Could not allocate bytes object!",
+        "x" * 900 + "bad_alloc",
+    ):
+        with pytest.raises(MemoryError):
+            check_complete(result("partial_success", message))
+
+
+def test_words_that_fit_no_table_cell_are_kept():
+    from paperproof_worker.parse.docling_parser import rows_text, unplaced
+    from paperproof_worker.parse.types import RawSpan
+
+    spans = [
+        RawSpan("Total", (0, 0, 20, 10)),
+        RawSpan("9.00", (50, 1, 70, 11)),
+        RawSpan("Cash 10.00", (0, 20, 60, 30)),
+    ]
+    assert unplaced("Total | 9.00\nCash | 10.00", spans) == []
+    assert unplaced("Total | 9.00", spans) == [spans[2]]
+    assert rows_text(unplaced("", [spans[1], spans[2], spans[0]])) == "Total 9.00\nCash 10.00"
+
+
+def test_words_docling_left_out_become_blocks_where_they_stand():
+    from paperproof_worker.parse.docling_parser import clusters, insert_below
+    from paperproof_worker.parse.types import RawBlock, RawSpan
+
+    spans = [
+        RawSpan("Gross", (300, 100, 330, 110)),
+        RawSpan("Remit", (10, 100, 40, 110)),
+        RawSpan("Total", (335, 100, 360, 110)),
+        RawSpan("$22,930.00", (300, 114, 360, 124)),
+        RawSpan("|", (200, 100, 201, 110)),
+    ]
+    groups = clusters(spans)
+    assert sorted(len(g) for g in groups) == [1, 3]
+    blocks = [
+        RawBlock(type="paragraph", text="above", bbox=(10, 10, 400, 20)),
+        RawBlock(type="paragraph", text="left", bbox=(10, 150, 100, 160)),
+        RawBlock(type="paragraph", text="right", bbox=(250, 150, 400, 160)),
+    ]
+    for g in groups:
+        insert_below(blocks, g)
+    assert [b.text for b in blocks] == ["above", "Remit", "left", "Gross Total\n$22,930.00", "right"]
+
+
+def test_text_joined_from_several_places_is_cut_apart():
+    from paperproof_worker.parse.docling_parser import split_at
+
+    assert split_at("Total CA$ 23,588.01", [0, 6]) == ["Total", "CA$ 23,588.01"]
+    assert split_at("one two three", [0, 4, 8]) == ["one", "two", "three"]
+    # "exam-" + "ple text": Docling drops the hyphen, so the recorded start is two too far
+    assert split_at("an example text", [0, 9]) == ["an", "example text"]
+    assert split_at("whole", [0]) == ["whole"]
+    assert split_at("short", [0, 40]) == ["short", ""]
