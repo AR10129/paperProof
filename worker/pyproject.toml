@@ -75,7 +75,7 @@ strict = true
 packages = ["paperproof_worker", "ppeval"]
 
 [[tool.mypy.overrides]]
-module = ["boto3.*", "botocore.*", "pytesseract.*", "cv2.*", "docling.*", "docling_core.*", "lingua.*", "rapidocr.*", "rapidocr", "pyarrow.*"]
+module = ["boto3.*", "botocore.*", "pytesseract.*", "cv2.*", "docling.*", "docling_core.*", "lingua.*", "rapidocr.*", "rapidocr", "pyarrow.*", "sklearn.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

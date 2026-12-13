@@ -26,6 +26,8 @@ EXTRACTION_TYPE = {
 # Long documents are left out of the subsets: parsing is CPU-only on the development machine.
 # Every report states this cap, because it makes contracts look easier than they are.
 MAX_PAGES = 10
+# Real contracts are long: the contract subsets allow more, and nothing else (EDGE_CASES #17).
+SUBSET_MAX_PAGES = {"contracts": 60}
 QUOTAS: dict[str, dict[str, dict[str, int]]] = {
     "dev": {
         # Committed as fixtures for the CI gate, so only sources we may redistribute:
@@ -33,8 +35,12 @@ QUOTAS: dict[str, dict[str, dict[str, int]]] = {
         "ci": {"synthetic": 40, "cuad": 10},
         "small": {"cord": 8, "sroie": 8, "deepform": 8, "synthetic": 14, "cuad": 6, "kleister_nda": 6},
         "medium": {"cord": 35, "sroie": 35, "deepform": 35, "synthetic": 45, "cuad": 25, "kleister_nda": 25},
+        "contracts": {"cuad": 24, "kleister_nda": 8},
     },
-    "test": {"small": {"cord": 8, "sroie": 8, "deepform": 8, "synthetic": 14, "cuad": 6, "kleister_nda": 6}},
+    "test": {
+        "small": {"cord": 8, "sroie": 8, "deepform": 8, "synthetic": 14, "cuad": 6, "kleister_nda": 6},
+        "contracts": {"cuad": 40, "kleister_nda": 15},
+    },
     "test_unseen_layout": {"small": {"synthetic": 20}},
 }
 
@@ -99,6 +105,7 @@ def build_subsets(cases: Iterable[Case]) -> dict[str, Any]:
     for split, by_name in QUOTAS.items():
         for name, quota in by_name.items():
             picked: list[str] = []
+            cap = SUBSET_MAX_PAGES.get(name, MAX_PAGES)
             for source, n in quota.items():
                 got = 0
                 for c in ranked.get((split, source), []):
@@ -106,13 +113,13 @@ def build_subsets(cases: Iterable[Case]) -> dict[str, Any]:
                         break
                     if c.doc_id not in pages:
                         pages[c.doc_id] = page_count(c)
-                    if pages[c.doc_id] <= MAX_PAGES:
+                    if pages[c.doc_id] <= cap:
                         picked.append(c.doc_id)
                         got += 1
                 if got < n:
                     raise ValueError(f"{split}/{name}: only {got} of {n} {source} documents available")
             out[f"{split}/{name}"] = sorted(picked)
-    return {"version": 1, "max_pages": MAX_PAGES, "subsets": out}
+    return {"version": 1, "max_pages": MAX_PAGES, "subset_max_pages": SUBSET_MAX_PAGES, "subsets": out}
 
 
 def load_subset(split: str, subset: str) -> list[Case]:

@@ -15,7 +15,7 @@ from functools import cache
 from pathlib import Path
 
 LABELS = ("invoice", "receipt", "contract", "other")
-CLASSIFIER_VERSION = "pages.v1"
+CLASSIFIER_VERSION = "pages.v2"  # v2: same weights, contracts are not cut at pages that look different
 WEIGHTS = Path(__file__).with_name("pages.v1.json")
 
 KEYWORDS: dict[str, str] = {

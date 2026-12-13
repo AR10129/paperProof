@@ -7,7 +7,14 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
-from paperproof_worker.extract.types import SCHEMA_VERSION, Candidate, Evidence, Extraction, extraction_schema
+from paperproof_worker.extract.types import (
+    SCHEMA_VERSIONS,
+    SCHEMAS,
+    Candidate,
+    Evidence,
+    Extraction,
+    extraction_schema,
+)
 from paperproof_worker.llm import LLMClient, LLMRequest, complete_validated, usage
 
 PROMPT_VERSION = "extract_baseline.v1"
@@ -44,7 +51,7 @@ class LLMBaseline:
             "extractor": self.name,
             "model": self.model,
             "prompt": PROMPT_VERSION,
-            "schema": SCHEMA_VERSION,
+            "schema": SCHEMAS,
         }
 
     def request(self, ir: dict[str, Any], doc_type: str) -> LLMRequest:
@@ -55,7 +62,7 @@ class LLMBaseline:
             system=self._prompt.replace("{doc_type}", doc_type),
             user=render_document(ir),
             schema=schema,
-            schema_version=f"{doc_type}.{SCHEMA_VERSION}",
+            schema_version=f"{doc_type}.{SCHEMA_VERSIONS[doc_type]}",
             prompt_version=PROMPT_VERSION,
             params=self.params,
         )

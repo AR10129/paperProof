@@ -3,6 +3,7 @@ import {
   ApiError,
   DocumentDetail,
   DocumentSummary,
+  Field,
   getDocument,
   getIR,
   getKey,
@@ -33,6 +34,42 @@ function show(v: unknown): string {
   return String(v);
 }
 
+/** "page 12, section 8.2, Amendment No. 1" */
+function where(f: Field): string {
+  const o = f.origin;
+  if (!o) return "";
+  return [o.page && `page ${o.page}`, o.section && `section ${o.section}`, o.kind !== "agreement" && (o.part ?? o.kind)]
+    .filter(Boolean)
+    .join(", ");
+}
+
+function Fields({ doc }: { doc: SubDocument }) {
+  // A contract has two dozen clause fields; the absent ones are one line, not two dozen rows.
+  const all = Object.entries(doc.fields);
+  const rows = doc.doc_type === "contract" ? all.filter(([, f]) => f.status !== "not_found") : all;
+  const absent = all.filter((x) => !rows.includes(x)).map(([name]) => name.replace(/_/g, " "));
+  return (
+    <>
+      <table>
+        <tbody>
+          {rows.map(([name, f]) => (
+            <tr key={name} title={f.evidence.map((e) => `p${e.page}: ${e.quote}`).join("\n")}>
+              <td>{name.replace(/_/g, " ")}</td>
+              <td>
+                {show(f.value)}
+                {f.status === "ambiguous" && <span className="badge busy">check</span>}
+                {f.origin && <div className="origin">{where(f)}</div>}
+                {f.origin?.replaces && <div className="origin">replaces: {show(f.origin.replaces.value)}</div>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {absent.length > 0 && <div className="origin">Not found: {absent.join(", ")}</div>}
+    </>
+  );
+}
+
 function Result({ id }: { id: string }) {
   const [docs, setDocs] = useState<SubDocument[]>([]);
   const [error, setError] = useState("");
@@ -59,19 +96,16 @@ function Result({ id }: { id: string }) {
               <b>{f.code}</b> {f.message}
             </div>
           ))}
-          <table>
-            <tbody>
-              {Object.entries(d.fields).map(([name, f]) => (
-                <tr key={name} title={f.evidence.map((e) => `p${e.page}: ${e.quote}`).join("\n")}>
-                  <td>{name.replace(/_/g, " ")}</td>
-                  <td>
-                    {show(f.value)}
-                    {f.status === "ambiguous" && <span className="badge busy">check</span>}
-                  </td>
-                </tr>
+          {d.structure.length > 1 && (
+            <ul className="origin">
+              {d.structure.map((p, i) => (
+                <li key={i}>
+                  {p.title || p.kind} ({p.kind}, page {p.page_start})
+                </li>
               ))}
-            </tbody>
-          </table>
+            </ul>
+          )}
+          <Fields doc={d} />
           {d.line_items.length > 0 && (
             <table>
               <thead>

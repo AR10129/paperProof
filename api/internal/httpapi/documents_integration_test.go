@@ -392,6 +392,8 @@ func TestDocumentResult(t *testing.T) {
 		VALUES ($1, 2, $2, '{"description":"b"}'), ($1, 1, $2, '{"description":"a"}')`, sub, tenantID)
 	exec(`INSERT INTO flags (id, tenant_id, sub_document_id, code, severity, message, rule_version)
 		VALUES ('f' || $1, $2, $1, 'TOTAL_MISMATCH', 'high', 'm', 'v')`, sub, tenantID)
+	exec(`UPDATE sub_documents SET structure = '[{"kind":"agreement","precedence":1}]' WHERE id = $1`, sub)
+	exec(`UPDATE extractions SET origin = '{"kind":"amendment","page":2}' WHERE id = 'e1' || $1`, sub)
 	exec(`UPDATE documents SET status = 'validated' WHERE id = $1`, id)
 
 	resp, body = e.get(t, key, path)
@@ -410,6 +412,12 @@ func TestDocumentResult(t *testing.T) {
 	}
 	if v, present := po["value"]; !present || v != nil || po["status"] != "not_found" {
 		t.Fatalf("po %v", po)
+	}
+	if total["origin"].(map[string]any)["kind"] != "amendment" || po["origin"] != nil {
+		t.Fatalf("origin %v %v", total["origin"], po["origin"])
+	}
+	if p := inv["structure"].([]any); len(p) != 1 || len(other["structure"].([]any)) != 0 {
+		t.Fatalf("structure %v %v", p, other["structure"])
 	}
 	items := inv["line_items"].([]any)
 	if len(items) != 2 || items[0].(map[string]any)["description"] != "a" {

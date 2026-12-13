@@ -7,7 +7,7 @@ from typing import Any
 
 from rapidfuzz import fuzz
 
-from paperproof_worker.normalize import fold, parse_amount, parse_date
+from paperproof_worker.normalize import NUMBER_WORDS, fold, parse_amount, parse_date, parse_duration
 
 MIN_SCORE = 90.0  # partial_ratio for quotes of at least SHORT characters
 SHORT = 12
@@ -16,7 +16,6 @@ AMOUNTS = frozenset(
 )
 DATES = frozenset({"invoice_date", "due_date", "date", "effective_date", "expiration_date"})
 _QUOTES = str.maketrans("\u2018\u2019\u201c\u201d\u201e", '\'\'"""')
-_WORDS = dict(one=1, two=2, three=3, four=4, five=5, six=6, seven=7, ten=10, twelve=12, eighteen=18)
 _NUMBER = re.compile(r"\d[\d.,'’ ]*\d|\d")
 
 
@@ -54,8 +53,9 @@ def value_in_quote(name: str, raw: str, quote: str) -> bool:
         return any((d := parse_date(raw, o)[0]) and d == parse_date(quote, o)[0] for o in (True, False))
     v, q = _key(raw), _key(quote)
     if name == "term" and (n := re.match(r"\d+", v)):  # "2 years" from "a term of two years"
-        said = {int(d) for d in re.findall(r"\d+", q)} | {k for w, k in _WORDS.items() if w in q.split()}
-        return int(n[0]) in said
+        words = re.findall(r"[a-z]+", q)
+        said = {int(d) for d in re.findall(r"\d+", q)} | {k for w, k in NUMBER_WORDS.items() if w in words}
+        return int(n[0]) in said or parse_duration(q) == parse_duration(v)
     return bool(v) and (v in q or (len(v) >= SHORT and fuzz.partial_ratio(v, q) >= MIN_SCORE))
 
 

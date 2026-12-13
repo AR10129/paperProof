@@ -51,22 +51,25 @@
   "synthetic:po_b_grid-0019",
   "synthetic:po_b_grid-0023"
  ],
- "metrics_version": "2",
+ "metrics_version": "3",
  "slices": {
   "overall": {
-   "f1": 0.9372,
-   "hallucination_rate": 0.0084,
-   "row_f1": 0.8693
+   "f1": 0.9256,
+   "hallucination_rate": 0.0294,
+   "row_f1": 0.8693,
+   "clause_f1": 0.7609
   },
   "contract": {
-   "f1": 0.7568,
-   "hallucination_rate": 0.0,
-   "row_f1": null
+   "f1": 0.7525,
+   "hallucination_rate": 0.1667,
+   "row_f1": null,
+   "clause_f1": 0.7609
   },
   "invoice": {
    "f1": 0.9443,
    "hallucination_rate": 0.0085,
-   "row_f1": 0.8693
+   "row_f1": 0.8693,
+   "clause_f1": null
   }
  }
 }

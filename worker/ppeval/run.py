@@ -16,10 +16,12 @@ from paperproof_worker.llm import LLMError, usage
 from paperproof_worker.normalize import infer_dayfirst
 from ppeval import paths
 from ppeval.cases import Case
-from ppeval.score import score_document
+from ppeval.score import score_clauses, score_document
 from ppeval.summary import summarize
 
-METRICS_VERSION = "2"  # 2: a value that does not parse is wrong or hallucinated, not "not found"
+# 2: a value that does not parse is wrong or hallucinated, not "not found"
+# 3: CUAD clauses, parties and dates; legal forms ("Inc." / "Incorporated") are equal
+METRICS_VERSION = "3"
 IrLoader = Callable[[Case], dict[str, Any]]
 
 
@@ -85,6 +87,7 @@ def evaluate_case(case: Case, rec: dict[str, Any], extractor: Extractor) -> dict
         "error": error,
         "error_stage": stage,
         "fields": [asdict(f) for f in fields],
+        "clauses": [asdict(f) for f in score_clauses(case.source, case.ground_truth, ext)],
         "items": items,
     }
 

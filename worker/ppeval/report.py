@@ -10,7 +10,7 @@ from html import escape
 from typing import Any
 
 from ppeval import paths
-from ppeval.cases import MAX_PAGES
+from ppeval.cases import MAX_PAGES, SUBSET_MAX_PAGES
 from ppeval.score import CORRECT
 
 WORST = 12
@@ -37,10 +37,11 @@ def _metric_row(name: str, m: dict[str, Any]) -> list[str]:
         pct(m["anls"]),
         pct(li.get("row_f1")),
         pct(li.get("cell_f1")),
+        pct((m.get("clauses") or {}).get("f1")),
     ]
 
 
-HEAD = ["", "docs", "P", "R", "F1", "halluc.", "ANLS", "row F1", "cell F1"]
+HEAD = ["", "docs", "P", "R", "F1", "halluc.", "ANLS", "row F1", "cell F1", "clause F1"]
 
 
 def markdown(run: dict[str, Any]) -> str:
@@ -50,10 +51,11 @@ def markdown(run: dict[str, Any]) -> str:
         f"# Eval {run['run_id']}",
         "",
         f"- Split `{run['split']}/{run['subset']}`, {s['overall']['docs']} documents of at most "
-        f"{MAX_PAGES} pages, commit `{run['git_sha'][:10]}`{' plus uncommitted changes' if run['git_dirty'] else ''}",
+        f"{SUBSET_MAX_PAGES.get(run['subset'], MAX_PAGES)} pages, commit `{run['git_sha'][:10]}`{' plus uncommitted changes' if run['git_dirty'] else ''}",
         "- " + ", ".join(f"{k}: `{v}`" for k, v in run["versions"].items()),
         "- All values in percent. F1 counts a field as right after normalization. Hallucination rate: "
-        "share of fields absent from the document that got a value.",
+        "share of fields absent from the document that got a value. Clause F1 (contracts) counts a clause as "
+        "right if the sentence given overlaps one the annotators marked; it is not part of F1.",
         "",
         "## Overall and by slice",
         "",
@@ -145,7 +147,7 @@ def html(run: dict[str, Any]) -> str:
         parts.append(
             "<table><tr><th>field</th><th>expected</th><th>predicted</th><th>result</th><th>evidence</th></tr>"
         )
-        for f in d["fields"]:
+        for f in [*d["fields"], *d.get("clauses", [])]:
             if f["match"] == "correct_not_found":
                 continue
             cells = [f["field"], f["expected"], f["predicted"], f["match"], f["quote"]]

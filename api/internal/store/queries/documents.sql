@@ -42,12 +42,12 @@ INSERT INTO audit_log (tenant_id, actor_type, actor_id, action, target_type, tar
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
 
 -- name: ListSubDocuments :many
-SELECT id, page_start, page_end, doc_type, doc_type_confidence, doc_type_source, versions
+SELECT id, page_start, page_end, doc_type, doc_type_confidence, doc_type_source, versions, structure
 FROM sub_documents WHERE tenant_id = $1 AND document_id = $2
 ORDER BY page_start, id;
 
 -- name: ListExtractionsForDocument :many
-SELECT e.sub_document_id, e.field, e.value, e.raw_value, e.status, e.confidence, e.problems, e.evidence
+SELECT e.sub_document_id, e.field, e.value, e.raw_value, e.status, e.confidence, e.problems, e.evidence, e.origin
 FROM extractions e JOIN sub_documents s ON s.id = e.sub_document_id
 WHERE e.tenant_id = $1 AND s.document_id = $2
 ORDER BY e.sub_document_id, e.field;

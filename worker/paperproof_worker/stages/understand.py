@@ -20,7 +20,7 @@ from paperproof_worker.blob import sha256_hex
 from paperproof_worker.classify.model import CLASSIFIER_VERSION
 from paperproof_worker.classify.segment import CERTAIN, classify_document
 from paperproof_worker.errors import StageError
-from paperproof_worker.extract.llm_baseline import LLMBaseline
+from paperproof_worker.extract.llm_sections import LLMSections
 from paperproof_worker.extract.rules import RulesExtractor
 from paperproof_worker.extract.types import DOC_TYPES, Candidate, Evidence, Extraction
 from paperproof_worker.isolate import IsolationCrash, IsolationTimeout
@@ -161,15 +161,16 @@ def _dump(ext: Extraction) -> dict[str, Any]:
         "fields": {k: asdict(c) for k, c in ext.fields.items()},
         "line_items": ext.line_items,
         "info": ext.info,
+        "structure": ext.structure,
     }
 
 
 def _load(d: dict[str, Any]) -> Extraction:
     fields = {
-        k: Candidate(c["value"], c["status"], tuple(Evidence(**e) for e in c["evidence"]))
+        k: Candidate(c["value"], c["status"], tuple(Evidence(**e) for e in c["evidence"]), c.get("origin"))
         for k, c in d["fields"].items()
     }
-    return Extraction(d["doc_type"], fields, d["line_items"], d["info"])
+    return Extraction(d["doc_type"], fields, d["line_items"], d["info"], d.get("structure", []))
 
 
 def _extract_rules(ir: dict[str, Any], parts: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -221,7 +222,7 @@ class ExtractStage:
 def _with_llm(
     job: Job, ctx: StageContext, meter: MeteredClient, ir: dict[str, Any], todo: list[dict[str, Any]]
 ) -> tuple[dict[str, Any], list[str]]:
-    ex = LLMBaseline(meter, ctx.proc.llm_model, {"temperature": 0})
+    ex = LLMSections(meter, ctx.proc.llm_model, {"temperature": 0})
     results: dict[str, Any] = {}
     over: list[str] = []
     for p in todo:
@@ -277,12 +278,19 @@ def _validate(ir: dict[str, Any], raw: dict[str, Any], parts: list[dict[str, Any
             msg = "extraction stopped: the cost limit for this file would be exceeded"
             flags.append(Flag("BUDGET_EXCEEDED", "high", msg))
         fields: dict[str, Any] = {}
+        structure: list[dict[str, Any]] = []
         items: list[dict[str, Any]] = []
         if r := raw["results"].get(p["id"]):
             v = validate(_load(r), ir_part(ir, p["page_start"], p["page_end"]))
             fields, items = {k: asdict(f) for k, f in v.fields.items()}, v.line_items
             flags += v.flags
-        out[p["id"]] = {"fields": fields, "line_items": items, "flags": [asdict(f) for f in flags]}
+            structure = r.get("structure", [])
+        out[p["id"]] = {
+            "fields": fields,
+            "line_items": items,
+            "flags": [asdict(f) for f in flags],
+            "structure": structure,
+        }
     return out
 
 
@@ -326,8 +334,8 @@ def _write_result(cur: Cursor, tenant: str, sub: str, r: dict[str, Any], version
     for name, f in r["fields"].items():
         cur.execute(
             """INSERT INTO extractions (id, tenant_id, sub_document_id, field, value, raw_value, status,
-                                        problems, evidence)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                                        problems, evidence, origin)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
             (
                 f"ext_{ULID()}",
                 tenant,
@@ -338,6 +346,7 @@ def _write_result(cur: Cursor, tenant: str, sub: str, r: dict[str, Any], version
                 f["status"],
                 f["problems"],
                 Jsonb(f["evidence"]),
+                _json(f["origin"]),
             ),
         )
     for item in r["line_items"]:
@@ -363,6 +372,7 @@ def _write_result(cur: Cursor, tenant: str, sub: str, r: dict[str, Any], version
             ),
         )
     cur.execute(
-        "UPDATE sub_documents SET status = 'validated', versions = %s, updated_at = now() WHERE id = %s",
-        (Jsonb(versions), sub),
+        """UPDATE sub_documents SET status = 'validated', versions = %s, structure = %s, updated_at = now()
+           WHERE id = %s""",
+        (Jsonb(versions), Jsonb(r["structure"]), sub),
     )

@@ -11,11 +11,12 @@ from collections.abc import Callable, Collection
 from decimal import Decimal
 from typing import Any
 
+from paperproof_worker.extract.contracts import extract_contract
 from paperproof_worker.extract.layout import Line, Segment, below, build_lines
-from paperproof_worker.extract.types import SCHEMA_VERSION, Candidate, Evidence, Extraction, field_names
+from paperproof_worker.extract.types import SCHEMAS, Candidate, Evidence, Extraction, field_names
 from paperproof_worker.normalize import parse_amount, parse_currency, parse_date
 
-VERSION = "rules.v3"  # v2 is the M4 baseline
+VERSION = "rules.v5"  # v2: M4 baseline, v3: M5, v4: M6 as scored on test, v5: amendment title fix
 
 _NO = r"(?:no|nr|num|number|#|id|ref)\b\.?|#"
 LABELS: dict[str, dict[str, tuple[str, ...]]] = {
@@ -529,98 +530,6 @@ def _item(desc: str, qty: str | None, price: str | None, amount: str) -> dict[st
     }
 
 
-_US = (
-    "Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|"
-    "Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|"
-    "Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|"
-    "North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|"
-    "South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming"
-)
-_DATE_TEXT = (
-    r"(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:day\s+of\s+)?[A-Z][a-z]+,?\s+\d{4}|[A-Z][a-z]+\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}"
-    r"|\d{1,2}/\d{1,2}/\d{2,4})"
-)
-
-
-def _contract_text(ir: dict[str, Any]) -> tuple[str, list[tuple[int, dict[str, Any]]]]:
-    parts: list[str] = []
-    starts: list[tuple[int, dict[str, Any]]] = []
-    pos = 0
-    for b in sorted(ir["blocks"], key=lambda b: b["reading_order"]):
-        t = re.sub(r"\s+", " ", b["text"]).strip()
-        if b["boilerplate"] or not t:
-            continue
-        starts.append((pos, b))
-        parts.append(t)
-        pos += len(t) + 1
-    return " ".join(parts), starts
-
-
-_NUMBERS = dict(one=1, two=2, three=3, four=4, five=5, six=6, seven=7, ten=10, twelve=12, eighteen=18)
-_PARTY_END = r",? (?:a|an|with|having|whose|located|and its|on behalf|organized|individually)\b|\(|;"
-
-
-def _clean_party(s: str) -> str | None:
-    quotes = ' ,"\u201c\u201d'
-    s = re.split(_PARTY_END, s)[0].strip(quotes)
-    s = re.sub(r"^(?:by and )?(?:between|among)\s+|^(?:and|the)\s+", "", s, flags=re.I).strip(quotes)
-    if not re.search(r"\b(?:inc|ltd|co|corp|l\.p|n\.a|s\.a)\.$", s, re.I):  # the sentence's full stop
-        s = s.rstrip(".")
-    if re.fullmatch(r"(?:company|employee|party|parties|undersigned|recipient|discloser|us|you)", s, re.I):
-        return None  # a defined term, not a name
-    return s if 3 <= len(s) <= 80 and re.search(r"[A-Z]", s) else None
-
-
-def contract_fields(ir: dict[str, Any]) -> dict[str, Candidate]:
-    text, starts = _contract_text(ir)
-    out: dict[str, Candidate] = {}
-
-    def add(name: str, value: str | list[str], start: int, end: int) -> None:
-        block = next((b for p, b in reversed(starts) if p <= start), None)
-        ev = (Evidence(block["block_id"], text[start:end]),) if block else ()
-        out[name] = Candidate(value, "found", ev)
-
-    for b in (b for _, b in starts[:8]):
-        t = re.sub(r"\s+", " ", b["text"]).strip()
-        if re.search(r"agreement|contract|amendment|lease|license|addendum", t, re.I) and len(t) <= 120:
-            out["title"] = Candidate(t, "found", (Evidence(b["block_id"], t),))
-            break
-    place = rf"(?:the )?(?:(?:State|Commonwealth|Province|Republic) of )?(?P<p>{_US}|[A-Z][a-z]+(?: [A-Z][a-z]+)?)"
-    laws = [m for m in re.finditer(rf"laws? of {place}", text) if m["p"] != "United States"]
-    # The governing-law clause says so; other mentions ("patent laws of ...") do not.
-    laws.sort(
-        key=lambda m: not re.search(r"govern|constru|interpret", text[max(0, m.start() - 160) : m.start()])
-    )
-    if m := laws[0] if laws else re.search(rf"\b(?P<p>{_US}) law\b", text):
-        add("governing_law", m["p"], m.start(), m.end())
-    if m := re.search(
-        rf"(?:effective(?: date)?(?: is| as of|:)?|dated(?: as of)?|as of|made (?:this|on)|entered into (?:on|this))"
-        rf"(?: the)?\W{{0,3}}(?P<d>{_DATE_TEXT})",
-        text,
-        re.I,
-    ):
-        add("effective_date", m["d"], m.start(), m.end())
-    if m := re.search(
-        rf"(?:expires?|terminates?|expiration date|until|through)\s(?:on |is |as of )?(?P<d>{_DATE_TEXT})",
-        text,
-        re.I,
-    ):
-        add("expiration_date", m["d"], m.start(), m.end())
-    if m := re.search(
-        rf"(?:(?:period|term) of|(?:terminate|expire|continue|remain)\w*[^.;]{{0,40}}?)\s+"
-        rf"(?P<n>\d+|{'|'.join(_NUMBERS)})\b\s*(?:\(\d+\))?[\s-]*(?P<u>year|month)",
-        text,
-        re.I,
-    ):
-        n = int(m["n"]) if m["n"].isdigit() else _NUMBERS[m["n"].lower()]
-        add("term", f"{n} {m['u'].lower()}{'' if n == 1 else 's'}", m.start(), m.end())
-    if m := re.search(r"\b(?:between|among)\b:? (?P<a>.{3,300}?)\band\b (?P<b>.{3,160})", text[:6000]):
-        parties = [p for p in (_clean_party(m["a"]), _clean_party(m["b"])) if p]
-        if parties:
-            add("parties", parties, m.start(), m.end())
-    return out
-
-
 def _sender_line(lines: list[Line], name: str) -> tuple[int, Segment] | None:
     """A window envelope (DIN 5008) has "Name · street · town" in small print above the addressee."""
     for i, ln in enumerate(lines[:12]):
@@ -655,17 +564,13 @@ class RulesExtractor:
     name = "rules-baseline"
 
     def versions(self) -> dict[str, str]:
-        return {"extractor": self.name, "rules": VERSION, "schema": SCHEMA_VERSION}
+        return {"extractor": self.name, "rules": VERSION, "schema": SCHEMAS}
 
     def extract(self, ir: dict[str, Any], doc_type: str) -> Extraction:
         missing = Candidate(None, "not_found")
         names = field_names(doc_type)
         if doc_type == "contract":
-            found = contract_fields(ir)
-            return Extraction(
-                doc_type,
-                {n: found.get(n, Candidate([], "not_found") if n == "parties" else missing) for n in names},
-            )
+            return extract_contract(ir)
         lines = build_lines(ir)
         money = _before_tax_summary(lines) if doc_type == "receipt" else lines
         fields = {n: find_labelled(money if n in MONEY else lines, n, p) for n, p in LABELS[doc_type].items()}

@@ -1,0 +1,1243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paperproof.dev/schemas/extraction/contract.v2.json",
+  "title": "ContractExtraction v2",
+  "description": "Commercial contracts and NDAs, with clause fields aligned to CUAD categories (ADR-0023). A clause field holds the contract's own sentence. Raw candidates: normalized later by deterministic code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fields"
+  ],
+  "properties": {
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "parties",
+        "effective_date",
+        "expiration_date",
+        "governing_law",
+        "term",
+        "auto_renewal",
+        "renewal_term",
+        "renewal_notice_days",
+        "termination_for_convenience",
+        "liability_cap",
+        "uncapped_liability",
+        "assignment",
+        "change_of_control",
+        "non_compete",
+        "exclusivity",
+        "no_solicit_employees",
+        "right_of_first_refusal",
+        "license_grant",
+        "ip_assignment",
+        "covenant_not_to_sue",
+        "minimum_commitment",
+        "revenue_share",
+        "audit_rights",
+        "insurance",
+        "warranty_duration"
+      ],
+      "properties": {
+        "title": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Title of the agreement.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parties": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Full legal name of each contracting party.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "effective_date": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Date the agreement takes effect; the date it was made if no other is stated.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "expiration_date": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Date the agreement ends, if a date is stated.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "governing_law": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "State or country whose law governs the agreement: the place name only.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "term": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Length of the agreement or confidentiality obligation, for example '2 years'.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "auto_renewal": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that says the agreement renews by itself unless a party objects. Not found if renewal needs a new agreement.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "renewal_term": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that says what follows the initial term: renewals and extensions, automatic or not.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "renewal_notice_days": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Notice needed to stop a renewal, as printed, for example '60 days'.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "termination_for_convenience": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that lets a party end the agreement without cause.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "liability_cap": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that limits or excludes a party's liability.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "uncapped_liability": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that says for what liability is not limited.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "assignment": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that restricts assigning the agreement.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "change_of_control": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that gives a right or duty when a party changes owners.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "non_compete": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that forbids a party to compete.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "exclusivity": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that grants or requires exclusive dealing.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "no_solicit_employees": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that forbids hiring or soliciting the other party's staff.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "right_of_first_refusal": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence with a right of first refusal, offer or negotiation.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "license_grant": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that grants a licence.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ip_assignment": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that transfers ownership of intellectual property.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "covenant_not_to_sue": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence in which a party promises not to contest rights or bring a claim.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "minimum_commitment": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence with a minimum purchase, payment or quantity.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "revenue_share": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that shares revenue, profit or royalties.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "audit_rights": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that lets a party inspect the other's books or premises.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "insurance": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that requires a party to hold insurance.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "warranty_duration": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Sentence that says how long a warranty lasts.",
+          "required": [
+            "value",
+            "status",
+            "evidence"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "found",
+                "not_found",
+                "ambiguous"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "block_id",
+                  "quote"
+                ],
+                "properties": {
+                  "block_id": {
+                    "type": "string",
+                    "description": "id of the block that shows the value"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "description": "exact text copied from that block"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

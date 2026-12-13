@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -61,6 +61,13 @@ def load_manifest(path: Path | None = None) -> dict[str, Any]:
         return {"version": VERSION, "docs": {}}
     data: dict[str, Any] = json.loads(p.read_text(encoding="utf-8"))
     return data
+
+
+def with_known_splits(cases: Iterable[EvalCase]) -> Iterator[EvalCase]:
+    known = load_manifest()["docs"]
+    for c in cases:
+        split = known[c.doc_id]["split"] if c.doc_id in known else assign(c)
+        yield c.model_copy(update={"split": split})
 
 
 def build(cases: Iterable[EvalCase], existing: dict[str, Any]) -> tuple[dict[str, Any], list[EvalCase]]:

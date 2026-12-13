@@ -153,7 +153,7 @@ def parse_date(raw: str | None, dayfirst: bool | None = None) -> tuple[str | Non
     `dayfirst` says which; it is then returned month-first, and the caller decides."""
     if not raw:
         return None, False
-    s = fold(raw)
+    s = re.sub(r"(\d) (?=(?:st|nd|rd|th)\b)", r"\1", fold(raw))  # "1 st day of May"
     if m := re.search(r"\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b", s):
         return _iso(int(m[1]), int(m[2]), int(m[3])), False
     if (m := _DAY_MONTH.search(s)) and m[2] in MONTHS:
@@ -170,6 +170,57 @@ def parse_date(raw: str | None, dayfirst: bool | None = None) -> tuple[str | Non
             return _iso(y, a, b), True
         return (_iso(y, b, a) if dayfirst else _iso(y, a, b)), False
     return None, False
+
+
+NUMBER_WORDS = {
+    w: n
+    for n, w in enumerate(
+        [
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "six",
+            "seven",
+            "eight",
+            "nine",
+            "ten",
+            "eleven",
+            "twelve",
+            "thirteen",
+            "fourteen",
+            "fifteen",
+            "sixteen",
+            "seventeen",
+            "eighteen",
+            "nineteen",
+        ],
+        1,
+    )
+} | {
+    w: 10 * n
+    for n, w in enumerate(["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"], 2)
+}
+DAYS_PER = {"day": 1, "month": 30, "year": 365}
+
+
+def parse_number(raw: str) -> int | None:
+    """'60', 'sixty', 'twenty-four'. With both, 'sixty (60)', the digits decide."""
+    s = fold(raw)
+    if m := re.search(r"\d+", s):
+        return int(m[0])
+    words = [NUMBER_WORDS[w] for w in re.findall(r"[a-z]+", s) if w in NUMBER_WORDS]
+    if len(words) == 2 and words[0] >= 20 > 10 > words[1]:
+        return sum(words)
+    return words[0] if words else None
+
+
+def parse_duration(raw: str) -> tuple[int, str] | None:
+    """'sixty (60) days' -> (60, 'day')."""
+    m = re.search(r"(.*?)\b(day|month|year)s?\b", fold(raw))
+    n = parse_number(m[1]) if m else None
+    return (n, m[2]) if m and n is not None else None
 
 
 def infer_dayfirst(text: str) -> bool | None:

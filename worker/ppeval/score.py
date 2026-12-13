@@ -14,18 +14,28 @@ from decimal import Decimal
 from typing import Any
 
 import numpy as np
+from rapidfuzz import fuzz
 from rapidfuzz.distance import Levenshtein
 
+from paperproof_worker.extract.clauses import CLAUSES
 from paperproof_worker.extract.types import Extraction
-from paperproof_worker.normalize import fold, parse_amount, parse_currency, parse_date
+from paperproof_worker.normalize import (
+    DAYS_PER,
+    fold,
+    parse_amount,
+    parse_currency,
+    parse_date,
+    parse_duration,
+)
 
 SCORED: dict[str, frozenset[str]] = {
     "cord": frozenset({"subtotal", "tax_total", "total_amount", "line_items"}),
     "sroie": frozenset({"merchant_name", "merchant_address", "date", "total_amount"}),
     # Currency is assumed by the converter (all USD), not annotated.
     "deepform": frozenset({"customer_name", "total_amount"}),
-    # CUAD's parties mix names with defined terms ("Supplier"); scored with the clauses in M6.
-    "cuad": frozenset({"title", "governing_law"}),
+    "cuad": frozenset(
+        {"title", "parties", "governing_law", "effective_date", "expiration_date", "renewal_notice_days"}
+    ),
     "kleister_nda": frozenset({"parties", "effective_date", "governing_law", "term"}),
     "synthetic": frozenset(
         {
@@ -54,6 +64,7 @@ IDS = frozenset({"invoice_number", "po_number", "vendor_tax_id"})
 AMOUNT_TOLERANCE = Decimal("0.01")
 TEXT_TOLERANT = 0.9  # OCR-level differences in names and addresses
 TEXT_PARTIAL = 0.5
+CLAUSE_OVERLAP = 80.0  # partial_ratio: the shorter text is, but for OCR and line breaks, in the longer
 CORRECT = frozenset({"exact", "tolerant"})
 
 
@@ -73,6 +84,15 @@ class FieldScore:
 
 def text_key(s: str) -> str:
     return re.sub(r"[^\w]+", " ", fold(s).replace("&", " and ")).strip()
+
+
+_LEGAL_FORM = {"incorporated": "inc", "corporation": "corp", "limited": "ltd", "company": "co"}
+
+
+def party_key(s: str) -> str:
+    """Kleister writes "Escalade Inc." where the contract prints "Escalade, Incorporated"."""
+    words = [_LEGAL_FORM.get(w, w) for w in text_key(s).split()]
+    return " ".join(words[1:] if words[:1] == ["the"] else words)
 
 
 def similarity(a: str, b: str) -> float:
@@ -96,6 +116,9 @@ def canonical(name: str, raw: str | None, dayfirst: bool | None) -> str | None:
         return parse_date(raw, dayfirst)[0]
     if name == "currency":
         return parse_currency(raw)
+    if name == "renewal_notice_days":
+        n = parse_duration(raw)
+        return str(n[0] * DAYS_PER[n[1]]) if n else None
     return re.sub(r"\s+", " ", raw).strip()
 
 
@@ -169,7 +192,9 @@ def assign(gain: np.ndarray) -> list[tuple[int, int]]:
 
 
 def _score_list(name: str, want: list[str], got: list[str]) -> FieldScore:
-    gain = np.array([[similarity(w, g) for g in got] for w in want]).reshape(len(want), len(got))
+    gain = np.array([[similarity(party_key(w), party_key(g)) for g in got] for w in want]).reshape(
+        len(want), len(got)
+    )
     good = [(i, j) for i, j in assign(gain) if gain[i, j] >= TEXT_TOLERANT]
     tp = len(good)
     if not want:
@@ -256,13 +281,46 @@ def score_items(
     }
 
 
+def score_clauses(source: str, gt: dict[str, Any], ext: Extraction | None) -> list[FieldScore]:
+    """Is there such a clause, and did we quote a sentence the lawyers marked? Both must be right.
+
+    Reported on its own: 18 clause types would drown the other fields in one average.
+    """
+    out: list[FieldScore] = []
+    if source != "cuad":
+        return out
+    for name, category in CLAUSES.items():
+        if name == "renewal_notice_days":  # a value, scored with the fields
+            continue
+        cand = ext.fields.get(name) if ext else None
+        got = str(cand.value) if cand and cand.status != "not_found" and cand.value else None
+        want = list(gt["clauses"].get(category) or [])
+        shown = " | ".join(want) or None
+        if want and got:
+            s = max(fuzz.partial_ratio(text_key(w), text_key(got)) for w in want)
+            ok = int(s >= CLAUSE_OVERLAP)
+            out.append(FieldScore(name, shown, got, "exact" if ok else "wrong", s / 100, ok, 1 - ok, 1 - ok))
+        else:
+            out.append(score_field(name, shown, got))
+    return out
+
+
+def _unlabelled(gt: dict[str, Any]) -> set[str]:
+    """Fields whose label does not parse: a blank to fill in ("[]/[]/2020") is neither present nor absent."""
+    raw = {k.removesuffix("_raw"): str(v) for k, v in (gt.get("extra") or {}).items() if k.endswith("_raw")}
+    # An agreement without end has no end date, and that is a label.
+    return {
+        "renewal_notice_days" if k == "renewal_notice" else k
+        for k, v in raw.items()
+        if "perpetual" not in v.lower()
+    }
+
+
 def score_document(
     source: str, gt: dict[str, Any], ext: Extraction | None, dayfirst: bool | None
 ) -> tuple[list[FieldScore], dict[str, int] | None]:
     """Score one document. `ext` is None when the pipeline failed: every labelled value is a miss."""
-    scored = SCORED[source]
-    if (gt.get("extra") or {}).get("date_raw"):  # labelled, but the label itself does not parse
-        scored = scored - {"date"}
+    scored = SCORED[source] - _unlabelled(gt)
     out: list[FieldScore] = []
     for name in sorted(scored - {"line_items"}):
         cand = ext.fields.get(name) if ext else None
@@ -271,7 +329,8 @@ def score_document(
             got = [r for r in raw if r.strip()] if isinstance(raw, list) else []
             fs = _score_list(name, list(gt.get(name) or []), got)
         else:
-            w = gt.get(name)
+            w = (gt.get("extra") or {}).get(name) if name == "renewal_notice_days" else gt.get(name)
+            w = str(w) if isinstance(w, int) else w
             want = w["amount"] if isinstance(w, dict) else w
             text = raw.strip() if isinstance(raw, str) else ""
             # A bare "$" is a correct reading that names no currency (ADR-0011): an abstention.

@@ -49,6 +49,22 @@ export interface Field {
   status: "found" | "not_found" | "ambiguous";
   problems: string[];
   evidence: { page: number | null; quote: string }[];
+  /** Contracts: where the value is from, and the earlier text an amendment replaced. */
+  origin: (Origin & { replaces?: Origin & { value: unknown } }) | null;
+}
+
+export interface Origin {
+  kind?: "agreement" | "exhibit" | "amendment";
+  part?: string;
+  section?: string;
+  page?: number;
+}
+
+export interface Part {
+  kind: "agreement" | "exhibit" | "amendment";
+  title: string;
+  page_start: number;
+  page_end: number;
 }
 
 export interface LineItem {
@@ -66,6 +82,7 @@ export interface SubDocument {
   doc_type_confidence: number;
   fields: Record<string, Field>;
   line_items: LineItem[];
+  structure: Part[];
   flags: { code: string; severity: "low" | "medium" | "high"; message: string }[];
 }
 

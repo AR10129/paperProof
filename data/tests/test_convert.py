@@ -96,6 +96,21 @@ def test_sroie_cuad_kleister_deepform() -> None:
     )
     assert c["parties"] == ["Acme Inc.", "Beta LLC"] and c["governing_law"] == "laws of Delaware"
     assert "Cap On Liability" not in c["clauses"]
+    a = cuad.answers(
+        {
+            "Parties-Answer": 'Acme Inc. ("Acme"); Beta LLC ("Supplier")',
+            "Effective Date-Answer": "",
+            "Agreement Date-Answer": "5/22/00",
+            "Expiration Date-Answer": "5/22/02",
+            "Expiration Date": "['for two years from the Effective Date']",
+            "Notice Period To Terminate Renewal- Answer": "6 months",
+        }
+    )
+    assert a == {
+        "parties": ["Acme Inc.", "Beta LLC"],
+        "effective_date": "2000-05-22",
+        "extra": {"expiration_date_computed": "2002-05-22", "renewal_notice_days": 180},
+    }
     k = kleister_nda.parse_expected(
         "effective_date=2005-07-21 jurisdiction=New_York party=Foo_Inc party=Bar term=2_years"
     )

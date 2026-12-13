@@ -89,3 +89,11 @@ def test_existing_assignment_is_kept_and_changes_are_caught() -> None:
     assert any("removed" in p for p in splits.check(new, {"docs": {}}))
     with pytest.raises(splits.SplitError):
         splits.build([mk("cuad:1").model_copy(update={"sha256": "b" * 64})], old)
+
+
+def test_converted_cases_keep_their_committed_split(monkeypatch: pytest.MonkeyPatch) -> None:
+    old, _ = splits.build([mk("cuad:1")], {"docs": {}})
+    old["docs"]["cuad:1"]["split"] = "test"
+    monkeypatch.setattr(splits, "load_manifest", lambda: old)
+    known, new = splits.with_known_splits([mk("cuad:1"), mk("cuad:2")])
+    assert known.split == "test" and new.split == splits.assign(mk("cuad:2"))

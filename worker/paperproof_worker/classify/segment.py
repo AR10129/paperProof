@@ -10,6 +10,7 @@ from paperproof_worker.classify.model import LABELS, PageLabel, classify_text
 from paperproof_worker.extract.layout import build_lines
 from paperproof_worker.extract.rules import LABELS as FIELD_LABELS
 from paperproof_worker.extract.rules import find_labelled
+from paperproof_worker.extract.structure import is_exhibit_heading
 
 CERTAIN = 0.7  # below this a page takes the label of its document, not the other way round
 MIN_WORDS = 5
@@ -35,6 +36,10 @@ def page_text(ir: dict[str, Any], page_no: int) -> str:
 def _page_of(text: str) -> tuple[int, int] | None:
     found = {(int(a), int(b)) for a, b in _PAGE_OF.findall(text) if 1 <= int(a) <= int(b)}
     return found.pop() if len(found) == 1 else None
+
+
+def _starts_an_exhibit(text: str) -> bool:
+    return any(is_exhibit_heading(line) for line in text.splitlines()[:3])
 
 
 def _field(ir: dict[str, Any], page_no: int, doc_type: str, name: str) -> str | None:
@@ -73,6 +78,8 @@ def classify_document(ir: dict[str, Any]) -> tuple[dict[int, PageLabel], list[Se
                 new = False
             elif counter and counter[0] > 1:
                 new = False  # "Page 2 of 3" continues, whatever it looks like
+            elif kind == "contract" and (lab.label == "other" or _starts_an_exhibit(text)):
+                new = False  # signature pages, forms and price lists bound into a contract are part of it
             elif lab.label != kind:
                 new = lab.confidence >= CERTAIN
             elif kind == "invoice":

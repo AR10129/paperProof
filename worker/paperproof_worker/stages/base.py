@@ -17,9 +17,11 @@ import psycopg
 
 from paperproof_worker.blob import BlobStore
 from paperproof_worker.errors import StageError
-from paperproof_worker.extract.llm_baseline import PROMPT_VERSION, LLMBaseline
+from paperproof_worker.extract.llm_baseline import PROMPT_VERSION
+from paperproof_worker.extract.llm_sections import PROMPT_VERSION as SECTION_PROMPT_VERSION
+from paperproof_worker.extract.llm_sections import LLMSections
 from paperproof_worker.extract.rules import RulesExtractor
-from paperproof_worker.extract.types import SCHEMA_VERSION
+from paperproof_worker.extract.types import SCHEMAS
 from paperproof_worker.isolate import Isolated
 from paperproof_worker.llm import LLMClient
 from paperproof_worker.llm.metered import MeteredClient, Price
@@ -43,10 +45,10 @@ class ProcessingConfig:
         if self.extractor == "rules":
             return RulesExtractor().versions()
         return {
-            "extractor": LLMBaseline.name,
+            "extractor": LLMSections.name,
             "model": self.llm_model,
-            "prompt": PROMPT_VERSION,
-            "schema": SCHEMA_VERSION,
+            "prompt": f"{PROMPT_VERSION}, {SECTION_PROMPT_VERSION}",
+            "schema": SCHEMAS,
         }
 
 

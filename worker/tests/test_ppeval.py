@@ -53,6 +53,48 @@ def test_match_kinds() -> None:
     assert got["po_number"].match == "correct_not_found"
 
 
+def contract(**fields: Any) -> Extraction:
+    return Extraction("contract", {k: Candidate(v) for k, v in fields.items()})
+
+
+CUAD = {
+    "title": "SUPPLY AGREEMENT",
+    "parties": ["Acme Incorporated", "Contoso LLC"],
+    "governing_law": "New York",
+    "effective_date": "2019-03-04",
+    "clauses": {
+        "Cap On Liability": ["In no event shall liability exceed the fees paid."],
+        "Insurance": ["Supplier shall maintain insurance."],
+        "Exclusivity": [],
+    },
+    "extra": {"renewal_notice_days": 60, "expiration_date_raw": "perpetual"},
+}
+
+
+def test_contract_values() -> None:
+    e = contract(parties=["ACME, INC.", "Contoso LLC"], renewal_notice_days="sixty (60) days", term="3 years")
+    got = by_name("cuad", CUAD, e)
+    assert "term" not in got  # CUAD does not label it
+    assert (got["parties"].tp, got["parties"].fp, got["parties"].fn) == (2, 0, 0)
+    assert got["renewal_notice_days"].match == "exact"
+    assert got["expiration_date"].match == "correct_not_found"  # it never ends, and we did not invent a date
+    blank = {**CUAD, "extra": {"effective_date_raw": "[ ], 2019", "renewal_notice_raw": "a while"}}
+    assert not {"effective_date", "renewal_notice_days"} & set(by_name("cuad", blank, e))
+
+
+def test_clauses_need_the_right_sentence() -> None:
+    e = contract(
+        liability_cap="3.1  In no event shall liability exceed the fees  paid. This also applies to Contoso.",
+        insurance="The deposits are insured by the FDIC.",
+        exclusivity="Acme is the exclusive supplier.",
+    )
+    got = {f.field: f.match for f in score.score_clauses("cuad", CUAD, e)}
+    assert (got["liability_cap"], got["insurance"], got["exclusivity"]) == ("exact", "wrong", "hallucinated")
+    assert got["non_compete"] == "correct_not_found" and "renewal_notice_days" not in got
+    assert {f.match for f in score.score_clauses("cuad", CUAD, None)} == {"miss", "correct_not_found"}
+    assert score.score_clauses("kleister_nda", CUAD, e) == []
+
+
 def test_failed_document_counts_as_misses() -> None:
     got = by_name("sroie", {"merchant_name": "A B", "total_amount": {"amount": "1.00"}}, None)
     assert {k: v.match for k, v in got.items()} == {

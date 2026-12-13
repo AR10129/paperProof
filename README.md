@@ -4,20 +4,23 @@ A self-hostable document-to-decision engine: messy business documents (PDFs, sca
 phone photos, DOCX) in; typed fields with evidence and calibrated confidence, risk
 flags, cited answers and a human review loop out.
 
-**Status: M5 (invoices and receipts).** Upload → preflight (encryption/repair checks, DOCX
+**Status: M6 (contracts).** Upload → preflight (encryption/repair checks, DOCX
 and image conversion, per-page kind, orientation, deskew, phone-photo perspective) →
 parse into a layout-aware Document IR v1 (blocks with boxes, OCR confidence, tables
 merged across pages, running headers/footers, section numbers, language) → classify and split
-→ extract fields and line items, each with the text it came from → validate (arithmetic, dates,
-evidence) and flag what does not add up.
+→ extract fields, line items and contract clauses, each with the text it came from → validate
+(arithmetic, dates, evidence) and flag what does not add up or is a risk. In a contract, later
+amendments override the agreement, and every value says which part and section it is from.
 
-Extraction is done by rules, without an LLM. On `test` it scores 83.6 F1 (M4 baseline: 64.3), and
-74.1 on the real invoices and receipts in it; contracts are still weak. **No flag does not mean no
-error**: about 45% of the documents without one have an error, so nothing is accepted
-automatically yet. See the [report](evals/reports/m5-invoices-receipts/README.md), the
-[error analysis](docs/ERROR_ANALYSIS_M5.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Extraction is done by rules and small linear models, without an LLM. On `test`, F1 is 88.0 for
+invoices, 74.4 for receipts and 79.5 for contract fields; for contract clauses, the right sentence is
+found with 70.0 F1. **No flag does not mean no error, and "not found" does not mean "not there"**, so
+nothing is accepted automatically yet. See the reports for
+[contracts](evals/reports/m6-contracts/README.md) and
+[invoices and receipts](evals/reports/m5-invoices-receipts/README.md), the
+[error analysis](docs/ERROR_ANALYSIS_M6.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-No document data is used for training any model.
+No document you upload is used for training any model.
 
 ## Run it
 

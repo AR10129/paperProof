@@ -9,7 +9,7 @@ import numpy as np
 from ppeval.score import CORRECT
 
 # Largest allowed drop, in points of 100 (EVAL_PLAN.md §4). ECE and injection join in M7 and M9.
-TOLERANCE = {"f1": 1.5, "row_f1": 1.5, "hallucination_rate": 0.5}
+TOLERANCE = {"f1": 1.5, "row_f1": 1.5, "clause_f1": 1.5, "hallucination_rate": 0.5}
 BOOTSTRAP = 2000
 
 
@@ -103,6 +103,7 @@ def gate_metrics(run: dict[str, Any]) -> dict[str, Any]:
                 "f1": m["f1"],
                 "hallucination_rate": m["hallucination_rate"],
                 "row_f1": (m["line_items"] or {}).get("row_f1"),
+                "clause_f1": (m["clauses"] or {}).get("f1"),
             }
             for k, m in slices.items()
         },

@@ -34,7 +34,10 @@ def cmd_convert(a: argparse.Namespace) -> int:
 
     names = list(DATASETS) if a.names == ["all"] else a.names
     for n in names:
-        n_written = cases.write_jsonl(paths.cases_dir() / f"{n}.jsonl", DATASETS[n].convert())
+        # Converters do not know the splits: a test document must never be written as `dev`.
+        n_written = cases.write_jsonl(
+            paths.cases_dir() / f"{n}.jsonl", splits.with_known_splits(DATASETS[n].convert())
+        )
         print(f"{n}: {n_written} cases")
     return 0
 

@@ -8,11 +8,19 @@ from decimal import Decimal
 from typing import Any
 
 from paperproof_worker.extract.types import Candidate, Extraction
-from paperproof_worker.normalize import infer_dayfirst, parse_amount, parse_currency, parse_date
+from paperproof_worker.normalize import (
+    DAYS_PER,
+    infer_dayfirst,
+    parse_amount,
+    parse_currency,
+    parse_date,
+    parse_duration,
+)
+from paperproof_worker.validate.contract import contract_flags
 from paperproof_worker.validate.ground import DATES, MIN_SCORE, score_evidence, value_in_quote
 from paperproof_worker.validate.rules import lines_match_subtotal, tolerance, total_adds_up
 
-RULE_VERSION = "validate.v1"
+RULE_VERSION = "validate.v2"  # v2: contract rules
 MONEY = ("subtotal", "tax_total", "total_amount", "amount_due")
 REQUIRED = {"invoice": ("invoice_number", "vendor_name", "total_amount"), "receipt": ("total_amount",)}
 
@@ -24,6 +32,7 @@ class ValidatedField:
     status: str  # found | not_found | ambiguous
     evidence: list[dict[str, Any]] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)  # why a person should look at it
+    origin: dict[str, Any] | None = None  # contracts: the part it is from and what it replaced
 
 
 @dataclass
@@ -97,7 +106,7 @@ def validate(ext: Extraction, ir: dict[str, Any]) -> Validated:
         if c.status == "not_found" or raw is None or not str(raw).strip():
             fields[name] = ValidatedField(None, None, "not_found")
             continue
-        f = ValidatedField(raw, raw, c.status, _evidence(c, blocks))
+        f = ValidatedField(raw, raw, c.status, _evidence(c, blocks), origin=c.origin)
         fields[name] = f
         text = str(raw)
         if name in MONEY:
@@ -115,6 +124,9 @@ def validate(ext: Extraction, ir: dict[str, Any]) -> Validated:
             f.value = currency
             if currency is None:
                 f.status = "ambiguous"
+        elif name == "renewal_notice_days":
+            d_u = parse_duration(text)
+            f.value = d_u[0] * DAYS_PER[d_u[1]] if d_u else None
         elif isinstance(raw, str):
             f.value = re.sub(r"\s+", " ", raw).strip()
         if f.value is None and name != "currency":
@@ -136,6 +148,7 @@ def validate(ext: Extraction, ir: dict[str, Any]) -> Validated:
         flags += _rules(ext.doc_type, fields, amounts, items, ir)
     else:
         items = []
+        flags += contract_flags(fields, ext.structure, Flag)
     for name, f in fields.items():
         for p in f.problems:
             flags.append(

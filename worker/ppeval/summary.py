@@ -61,7 +61,13 @@ def item_metrics(docs: list[dict[str, Any]]) -> dict[str, Any] | None:
 
 def metrics(docs: list[dict[str, Any]]) -> dict[str, Any]:
     rows = [f for d in docs for f in d["fields"]]
-    return {"docs": len(docs), **field_metrics(rows), "line_items": item_metrics(docs)}
+    clauses = [f for d in docs for f in d.get("clauses", [])]  # runs before metrics 3 have none
+    return {
+        "docs": len(docs),
+        **field_metrics(rows),
+        "line_items": item_metrics(docs),
+        "clauses": field_metrics(clauses) if clauses else None,
+    }
 
 
 def percentiles(values: Iterable[float]) -> dict[str, float | int | None]:
@@ -87,7 +93,7 @@ def summarize(docs: list[dict[str, Any]]) -> dict[str, Any]:
         slices[key] = {g: metrics(ds) for g, ds in sorted(groups.items())}
     by_field: dict[str, list[dict[str, Any]]] = {}
     for d in docs:
-        for f in d["fields"]:
+        for f in [*d["fields"], *d.get("clauses", [])]:
             by_field.setdefault(f["field"], []).append(f)
     costs = [d["cost_usd"] for d in docs]
     per_page = {

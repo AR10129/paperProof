@@ -55,9 +55,12 @@ def _cached_ir(parser: str) -> Any:
 
 
 def cmd_subsets(a: argparse.Namespace) -> int:
-    text = json.dumps(cases.build_subsets(cases.all_cases()), indent=1) + "\n"
+    new = cases.build_subsets(cases.all_cases())
+    text = json.dumps(new, indent=1) + "\n"
     p = paths.subsets_path()
-    if p.exists() and p.read_text(encoding="utf-8") != text and not a.force:
+    old = json.loads(p.read_text(encoding="utf-8"))["subsets"] if p.exists() else {}
+    # A new subset is harmless; a changed one is not.
+    if any(new["subsets"].get(k) != v for k, v in old.items()) and not a.force:
         print("subsets would change, which makes old runs incomparable; use --force", file=sys.stderr)
         return 1
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -164,6 +167,13 @@ def cmd_classifier(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_clauses(a: argparse.Namespace) -> int:
+    from ppeval import clauses
+
+    print(json.dumps(clauses.train(), indent=1))
+    return 0
+
+
 def cmd_llm_export(a: argparse.Namespace) -> int:
     """Write the requests that have no recorded answer, to run on another machine."""
     from paperproof_worker.extract.llm_baseline import LLMBaseline
@@ -236,6 +246,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--train", action="store_true", help="needs the raw datasets and pyarrow")
     p.add_argument("--parser", default="docling")
     p.set_defaults(fn=cmd_classifier)
+
+    p = sub.add_parser("clauses", help="refit the clause finder (needs raw CUAD and scikit-learn)")
+    p.set_defaults(fn=cmd_clauses)
 
     p = sub.add_parser("llm-export", parents=[common], help="write unanswered LLM requests to a JSONL file")
     p.add_argument("--model", required=True)

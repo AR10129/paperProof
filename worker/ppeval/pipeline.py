@@ -28,6 +28,8 @@ class ValidatedRules:
             if name == "currency" and value is None and c.value is not None:
                 fields[name] = Candidate(None, "not_found")  # "$" is not an answer, and not shown as one
                 continue
+            if name == "renewal_notice_days" and isinstance(value, int):
+                value = f"{value} days"
             # A value that cannot be normalized stays as printed: it is wrong, not missing.
             fields[name] = Candidate(value if value is not None else c.value, f.status, c.evidence)
         flags = [{"code": x.code, "fields": list(x.fields), "message": x.message} for x in v.flags]

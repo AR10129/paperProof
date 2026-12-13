@@ -136,6 +136,27 @@ def test_a_file_with_three_kinds_of_documents(db_url, admin_conn, isolated):
     assert {s["versions"]["extractor"] for s in e.subs()} == {"rules-baseline"}
 
 
+AMENDMENT = """AMENDMENT NO. 1 TO MASTER SERVICES AGREEMENT
+This Amendment amends the Master Services Agreement between the parties hereto, each of which shall keep
+confidential information confidential. Either party may terminate this Agreement in accordance with its terms.
+Section 9 of the Agreement is amended and restated as follows: This Agreement shall be governed by the laws of
+the State of New York. In witness whereof the parties have executed this Amendment."""
+
+
+def test_a_contract_with_an_amendment(db_url, admin_conn, isolated):
+    """EDGE_CASES #18, as stored: the later text counts, and the result says where each value is from."""
+    e = Env(db_url, admin_conn, isolated, ir(CONTRACT, AMENDMENT))
+    e.run()
+    assert e.document()["status"] == "validated", e.document()["status_reason"]
+    (sub,) = e.subs()
+    assert [(p["kind"], p["precedence"]) for p in sub["structure"]] == [("agreement", 2), ("amendment", 1)]
+    law = e.fields()["governing_law"]
+    assert law["value"] == "New York" and law["evidence"][0]["page"] == 2
+    assert law["origin"]["replaces"]["value"] == "Delaware"
+    assert e.fields()["insurance"]["status"] == "not_found" and e.fields()["insurance"]["origin"] is None
+    assert "AMENDED_TERM" in e.flags()
+
+
 def test_a_redelivered_classify_changes_nothing(db_url, admin_conn, isolated):
     e = Env(db_url, admin_conn, isolated, ir(INVOICE.format(no="INV-8")))
     e.run()

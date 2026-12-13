@@ -19,6 +19,8 @@ type fieldDTO struct {
 	Confidence *float32        `json:"confidence"` // null until scoring exists (M7)
 	Problems   []string        `json:"problems"`
 	Evidence   json.RawMessage `json:"evidence"`
+	// Contracts: the part of the file the value is from, and the earlier text it replaced.
+	Origin json.RawMessage `json:"origin"`
 }
 
 type flagDTO struct {
@@ -41,6 +43,7 @@ type subDocumentDTO struct {
 	Fields            map[string]fieldDTO `json:"fields"`
 	LineItems         []json.RawMessage   `json:"line_items"`
 	Flags             []flagDTO           `json:"flags"`
+	Structure         json.RawMessage     `json:"structure"` // contracts: agreement, exhibits, amendments
 }
 
 // rawOrNull keeps SQL NULL visible as JSON null (an empty RawMessage does not marshal).
@@ -77,14 +80,14 @@ func loadSubDocuments(ctx context.Context, q *store.Queries, tenant, doc string)
 		d := &subDocumentDTO{
 			ID: s.ID, PageStart: s.PageStart, PageEnd: s.PageEnd, DocType: s.DocType,
 			DocTypeConfidence: s.DocTypeConfidence, DocTypeSource: s.DocTypeSource, PipelineVersions: s.Versions,
-			Fields: map[string]fieldDTO{}, LineItems: []json.RawMessage{}, Flags: []flagDTO{},
+			Fields: map[string]fieldDTO{}, LineItems: []json.RawMessage{}, Flags: []flagDTO{}, Structure: s.Structure,
 		}
 		out, byID[s.ID] = append(out, d), d
 	}
 	// A re-run can replace sub-documents between these queries: skip rows of one not listed above.
 	for _, f := range fields {
 		dto := fieldDTO{Value: rawOrNull(f.Value), RawValue: rawOrNull(f.RawValue), Status: f.Status,
-			Problems: f.Problems, Evidence: f.Evidence}
+			Problems: f.Problems, Evidence: f.Evidence, Origin: rawOrNull(f.Origin)}
 		if f.Confidence.Valid {
 			dto.Confidence = &f.Confidence.Float32
 		}

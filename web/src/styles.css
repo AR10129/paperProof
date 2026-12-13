@@ -29,3 +29,4 @@ dd { margin: 0; word-break: break-all; }
 .flag { margin: 0.25rem 0; padding: 0.25rem 0.5rem; border-left: 3px solid #999; font-size: 0.85rem; }
 .flag.medium { border-color: #c80; }
 .flag.high { border-color: #c33; }
+.origin { color: #666; font-size: 0.8rem; }

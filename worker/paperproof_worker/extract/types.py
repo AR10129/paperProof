@@ -10,7 +10,8 @@ from pathlib import Path
 from typing import Any, Protocol
 
 DOC_TYPES = ("invoice", "receipt", "contract")
-SCHEMA_VERSION = "v1"
+SCHEMA_VERSIONS = {"invoice": "v1", "receipt": "v1", "contract": "v2"}
+SCHEMAS = ", ".join(f"{k}.{v}" for k, v in sorted(SCHEMA_VERSIONS.items()))
 LINE_KEYS = ("description", "quantity", "unit_price", "amount")
 
 
@@ -27,6 +28,8 @@ class Candidate:
     value: str | list[str] | None
     status: str = "found"  # found | not_found | ambiguous
     evidence: tuple[Evidence, ...] = ()
+    # Contracts: which part of the file the value is from and what it replaced (extract/contracts.py).
+    origin: dict[str, Any] | None = None
 
 
 @dataclass
@@ -35,6 +38,9 @@ class Extraction:
     fields: dict[str, Candidate]
     line_items: list[dict[str, str | None]] = field(default_factory=list)
     info: dict[str, Any] = field(default_factory=dict)  # tokens, cost, model version
+    structure: list[dict[str, Any]] = field(
+        default_factory=list
+    )  # contracts: agreement, exhibits, amendments
 
 
 class Extractor(Protocol):
@@ -54,7 +60,7 @@ def schemas_dir() -> Path:
 def extraction_schema(doc_type: str) -> dict[str, Any]:
     if doc_type not in DOC_TYPES:
         raise ValueError(f"no extraction schema for {doc_type!r}")
-    path = schemas_dir() / "extraction" / f"{doc_type}.{SCHEMA_VERSION}.json"
+    path = schemas_dir() / "extraction" / f"{doc_type}.{SCHEMA_VERSIONS[doc_type]}.json"
     data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     return data
 

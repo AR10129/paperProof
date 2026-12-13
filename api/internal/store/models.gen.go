@@ -74,6 +74,7 @@ type Extraction struct {
 	Evidence      []byte             `json:"evidence"`
 	Version       int32              `json:"version"`
 	CreatedAt     pgtype.Timestamptz `json:"created_at"`
+	Origin        []byte             `json:"origin"`
 }
 
 type Flag struct {
@@ -178,6 +179,7 @@ type SubDocument struct {
 	Version           int32              `json:"version"`
 	CreatedAt         pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt         pgtype.Timestamptz `json:"updated_at"`
+	Structure         []byte             `json:"structure"`
 }
 
 type Tenant struct {

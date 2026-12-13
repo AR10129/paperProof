@@ -291,7 +291,7 @@ func (q *Queries) ListDocuments(ctx context.Context, arg ListDocumentsParams) ([
 }
 
 const listExtractionsForDocument = `-- name: ListExtractionsForDocument :many
-SELECT e.sub_document_id, e.field, e.value, e.raw_value, e.status, e.confidence, e.problems, e.evidence
+SELECT e.sub_document_id, e.field, e.value, e.raw_value, e.status, e.confidence, e.problems, e.evidence, e.origin
 FROM extractions e JOIN sub_documents s ON s.id = e.sub_document_id
 WHERE e.tenant_id = $1 AND s.document_id = $2
 ORDER BY e.sub_document_id, e.field
@@ -311,6 +311,7 @@ type ListExtractionsForDocumentRow struct {
 	Confidence    pgtype.Float4 `json:"confidence"`
 	Problems      []string      `json:"problems"`
 	Evidence      []byte        `json:"evidence"`
+	Origin        []byte        `json:"origin"`
 }
 
 func (q *Queries) ListExtractionsForDocument(ctx context.Context, arg ListExtractionsForDocumentParams) ([]ListExtractionsForDocumentRow, error) {
@@ -331,6 +332,7 @@ func (q *Queries) ListExtractionsForDocument(ctx context.Context, arg ListExtrac
 			&i.Confidence,
 			&i.Problems,
 			&i.Evidence,
+			&i.Origin,
 		); err != nil {
 			return nil, err
 		}
@@ -535,7 +537,7 @@ func (q *Queries) ListPagesForDocument(ctx context.Context, arg ListPagesForDocu
 }
 
 const listSubDocuments = `-- name: ListSubDocuments :many
-SELECT id, page_start, page_end, doc_type, doc_type_confidence, doc_type_source, versions
+SELECT id, page_start, page_end, doc_type, doc_type_confidence, doc_type_source, versions, structure
 FROM sub_documents WHERE tenant_id = $1 AND document_id = $2
 ORDER BY page_start, id
 `
@@ -553,6 +555,7 @@ type ListSubDocumentsRow struct {
 	DocTypeConfidence float32 `json:"doc_type_confidence"`
 	DocTypeSource     string  `json:"doc_type_source"`
 	Versions          []byte  `json:"versions"`
+	Structure         []byte  `json:"structure"`
 }
 
 func (q *Queries) ListSubDocuments(ctx context.Context, arg ListSubDocumentsParams) ([]ListSubDocumentsRow, error) {
@@ -572,6 +575,7 @@ func (q *Queries) ListSubDocuments(ctx context.Context, arg ListSubDocumentsPara
 			&i.DocTypeConfidence,
 			&i.DocTypeSource,
 			&i.Versions,
+			&i.Structure,
 		); err != nil {
 			return nil, err
 		}

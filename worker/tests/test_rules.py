@@ -28,6 +28,7 @@ def make_ir(rows: list[tuple[float, list[tuple[float, str]]]], tables: Any = ())
                     "bbox": [x, y, cx, y + 10],
                     "reading_order": len(blocks),
                     "boilerplate": False,
+                    "section_path": [],
                     "spans": spans,
                     "table_id": None,
                 }
