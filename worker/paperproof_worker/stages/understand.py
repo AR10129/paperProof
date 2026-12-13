@@ -1,4 +1,4 @@
-"""classify -> extract -> validate (PIPELINE_CONTRACTS §4, §6, §7; ADR-0022).
+"""classify -> extract -> validate -> score (PIPELINE_CONTRACTS §4, §6-9; ADR-0022, ADR-0024).
 
 Each stage has one job per uploaded file and covers every document found in it. Text work runs in
 the isolated child with a deadline: the input is hostile, and a regular expression can be made slow.
@@ -19,6 +19,7 @@ from ulid import ULID
 from paperproof_worker.blob import sha256_hex
 from paperproof_worker.classify.model import CLASSIFIER_VERSION
 from paperproof_worker.classify.segment import CERTAIN, classify_document
+from paperproof_worker.confidence import SCORER_VERSION, decide, load_scorer
 from paperproof_worker.errors import StageError
 from paperproof_worker.extract.llm_sections import LLMSections
 from paperproof_worker.extract.rules import RulesExtractor
@@ -295,8 +296,6 @@ def _validate(ir: dict[str, Any], raw: dict[str, Any], parts: list[dict[str, Any
 
 
 class ValidateStage:
-    """The last stage until scoring and review exist (M7): the document ends as `validated`."""
-
     name = "validate"
     version = "1"
     running_status = "validating"
@@ -307,7 +306,17 @@ class ValidateStage:
         )
         ir, raw = _read_json(ctx, ir_key, ir_sha), _read_json(ctx, raw_key, raw_sha)
         results = _isolated(ctx, len(ir["pages"]), _validate, ir, raw, parts)
-        versions = {"classifier": CLASSIFIER_VERSION, "rules": RULE_VERSION, **raw["versions"]}
+        versions = {"classifier": CLASSIFIER_VERSION, "validate": RULE_VERSION, **raw["versions"]}
+        doc = str(job.document_id)
+        body = json.dumps({"versions": versions, "results": results}, ensure_ascii=False).encode()
+        sha = sha256_hex(body)
+        key = f"{doc_prefix(job)}/validate/{sha[:12]}/validated.v1.json"
+        try:
+            ctx.blob.put(key, body, "application/json")
+        except Exception as e:
+            raise StageError("storage_unavailable", f"cannot write {key}: {e}", retryable=True) from e
+        next_key = idempotency_key("score", ScoreStage.version, doc, ir_sha, sha, SCORER_VERSION)
+        inp = {"ir_key": ir_key, "ir_sha256": ir_sha, "parts": parts, "result_key": key, "result_sha256": sha}
 
         def write(cur: Cursor) -> None:
             for sub, r in results.items():
@@ -318,8 +327,8 @@ class ValidateStage:
                 "fields": sum(len(r["fields"]) for r in results.values()),
                 "flags": sorted({f["code"] for r in results.values() for f in r["flags"]}),
             },
-            doc_status="validated",
             extra_writes=write,
+            next_jobs=[NextJob("score", next_key, inp, {"scorer": SCORER_VERSION})],
         )
 
 
@@ -375,4 +384,86 @@ def _write_result(cur: Cursor, tenant: str, sub: str, r: dict[str, Any], version
         """UPDATE sub_documents SET status = 'validated', versions = %s, structure = %s, updated_at = now()
            WHERE id = %s""",
         (Jsonb(versions), Jsonb(r["structure"]), sub),
+    )
+
+
+# ---------------------------------------------------------------- score and route
+
+
+def _score(
+    ir: dict[str, Any], validated: dict[str, Any], parts: list[dict[str, Any]], threshold: float | None
+) -> dict[str, Any]:
+    scorer = load_scorer()
+    out: dict[str, Any] = {}
+    for p in parts:
+        part_ir = ir_part(ir, p["page_start"], p["page_end"])
+        fields, sign_off = decide(
+            scorer, p["doc_type"], validated["results"][p["id"]], part_ir, validated["versions"], threshold
+        )
+        out[p["id"]] = {
+            "fields": [asdict(f) for f in fields],
+            "sign_off": sign_off,
+            "threshold": scorer.threshold(p["doc_type"], threshold),
+        }
+    return out
+
+
+class ScoreStage:
+    """Confidence per field, then accept or ask a person. One job: routing is a comparison."""
+
+    name = "score"
+    version = "1"
+    running_status = "scoring"
+
+    def run(self, job: Job, ctx: StageContext) -> StageResult:
+        ir_key, ir_sha, parts, key, sha = _need(
+            job, "ir_key", "ir_sha256", "parts", "result_key", "result_sha256"
+        )
+        ir, validated = _read_json(ctx, ir_key, ir_sha), _read_json(ctx, key, sha)
+        results = _isolated(ctx, len(ir["pages"]), _score, ir, validated, parts, ctx.review_threshold)
+        doc = str(job.document_id)
+
+        def write(cur: Cursor) -> None:
+            for sub, r in results.items():
+                _write_route(cur, sub, r)
+            # Decides between needs_review and finalized, and announces the second one.
+            cur.execute("SELECT finish_document(%s)", (doc,))
+
+        fields = [f for r in results.values() for f in r["fields"]]
+        return StageResult(
+            output={
+                "scorer": SCORER_VERSION,
+                "auto_accepted": sum(f["route"] == "auto_accepted" for f in fields),
+                "needs_review": sum(f["route"] == "needs_review" for f in fields),
+                "sign_off": sorted({c for r in results.values() for c in r["sign_off"]}),
+            },
+            extra_writes=write,
+        )
+
+
+def _write_route(cur: Cursor, sub: str, r: dict[str, Any]) -> None:
+    for f in r["fields"]:
+        accepted = f["route"] == "auto_accepted"
+        cur.execute(
+            """UPDATE extractions
+                  SET confidence = %s, confidence_features = %s, route = %s, review_reasons = %s,
+                      final_value = CASE WHEN %s THEN value END, final_source = %s
+                WHERE sub_document_id = %s AND field = %s""",
+            (
+                f["confidence"],
+                Jsonb(f["features"]),
+                f["route"],
+                f["reasons"],
+                accepted,
+                "pipeline" if accepted else None,
+                sub,
+                f["field"],
+            ),
+        )
+    cur.execute(
+        """UPDATE sub_documents
+              SET status = 'needs_review', sign_off_reasons = %s, versions = versions || %s,
+                  updated_at = now()
+            WHERE id = %s""",
+        (r["sign_off"], Jsonb({"scorer": SCORER_VERSION, "threshold": r["threshold"]}), sub),
     )

@@ -264,7 +264,7 @@ func (s *Server) handleUpload(w http.ResponseWriter, r *http.Request) {
 		}
 		after, _ := json.Marshal(map[string]any{"filename": filename, "sha256": sum, "mime": info.Mime, "size_bytes": n})
 		return q.InsertAudit(ctx, store.InsertAuditParams{
-			TenantID: p.TenantID, ActorType: "api_key", ActorID: p.KeyID, Action: "document.upload",
+			TenantID: p.TenantID, ActorType: p.ActorType, ActorID: p.ActorID, Action: "document.upload",
 			TargetType: "document", TargetID: docID, After: after, Ip: s.clientIP(r),
 		})
 	})

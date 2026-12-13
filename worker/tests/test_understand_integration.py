@@ -1,4 +1,4 @@
-"""classify -> extract -> validate on a real database, with the IR given (no parser needed)."""
+"""classify -> extract -> validate -> score on a real database, with the IR given (no parser needed)."""
 
 from __future__ import annotations
 
@@ -13,17 +13,20 @@ from ulid import ULID
 
 from paperproof_worker import queue
 from paperproof_worker.blob import sha256_hex
+from paperproof_worker.confidence.features import FEATURES_VERSION
+from paperproof_worker.confidence.model import Scorer
 from paperproof_worker.config import Config
 from paperproof_worker.isolate import Isolated
 from paperproof_worker.llm import LLMError, LLMRequest, LLMResponse
 from paperproof_worker.llm.fake import FakeClient, empty_answer
 from paperproof_worker.llm.metered import Price
 from paperproof_worker.main import Worker
+from paperproof_worker.stages import understand
 from paperproof_worker.stages.base import ProcessingConfig
 from tests.test_classify import CONTRACT, INVOICE, RECEIPT, ir
 
 pytestmark = pytest.mark.integration
-TYPES = ("classify", "extract", "validate")
+TYPES = ("classify", "extract", "validate", "score")
 
 
 class MemBlob:
@@ -66,7 +69,7 @@ class Env:
             )
         self.input = {"ir_key": key, "ir_sha256": sha}
         self.enqueue("classify-1")
-        self.isolated = isolated
+        self.isolated: Any = isolated
 
     def enqueue(self, key: str) -> None:
         self.admin.execute(
@@ -123,11 +126,11 @@ class Env:
 def test_a_file_with_three_kinds_of_documents(db_url, admin_conn, isolated):
     e = Env(db_url, admin_conn, isolated, ir(INVOICE.format(no="INV-7"), CONTRACT, RECEIPT))
     e.run()
-    assert e.document()["status"] == "validated", e.document()["status_reason"]
+    assert e.document()["status"] == "needs_review", e.document()["status_reason"]
     assert [(s["page_start"], s["doc_type"], s["status"]) for s in e.subs()] == [
-        (1, "invoice", "validated"),
-        (2, "contract", "validated"),
-        (3, "receipt", "validated"),
+        (1, "invoice", "needs_review"),
+        (2, "contract", "needs_review"),
+        (3, "receipt", "needs_review"),
     ]
     pages = e.rows("SELECT page_label FROM pages WHERE document_id = %s ORDER BY page_no")
     assert [p["page_label"] for p in pages] == ["invoice", "contract", "receipt"]
@@ -147,7 +150,7 @@ def test_a_contract_with_an_amendment(db_url, admin_conn, isolated):
     """EDGE_CASES #18, as stored: the later text counts, and the result says where each value is from."""
     e = Env(db_url, admin_conn, isolated, ir(CONTRACT, AMENDMENT))
     e.run()
-    assert e.document()["status"] == "validated", e.document()["status_reason"]
+    assert e.document()["status"] == "needs_review", e.document()["status_reason"]
     (sub,) = e.subs()
     assert [(p["kind"], p["precedence"]) for p in sub["structure"]] == [("agreement", 2), ("amendment", 1)]
     law = e.fields()["governing_law"]
@@ -169,7 +172,7 @@ def test_a_redelivered_classify_changes_nothing(db_url, admin_conn, isolated):
 def test_other_documents_are_not_extracted(db_url, admin_conn, isolated):
     e = Env(db_url, admin_conn, isolated, ir(""))
     e.run()
-    assert e.document()["status"] == "validated" and e.fields() == {}
+    assert e.document()["status"] == "needs_review" and e.fields() == {}
     assert [s["doc_type"] for s in e.subs()] == ["other"] and e.flags() == {"DOC_TYPE_UNCERTAIN"}
 
 
@@ -206,7 +209,7 @@ def test_cost_limit_stops_before_the_call(db_url, admin_conn, isolated):
     )
     e.run(client, PAID)
     assert client.requests == [] and e.flags() == {"BUDGET_EXCEEDED"}
-    assert e.document()["status"] == "validated" and e.document()["cost_usd"] == 0
+    assert e.document()["status"] == "needs_review" and e.document()["cost_usd"] == 0
 
 
 def test_refused_answers_fail_the_stage_and_are_still_paid_for(db_url, admin_conn, isolated):
@@ -238,7 +241,7 @@ def test_an_outage_keeps_the_job_queued(db_url, admin_conn, isolated):
     down = False
     admin_conn.execute("UPDATE jobs SET run_after = now() WHERE id = %s", (job["id"],))
     e.run(FakeClient(answer), FREE)
-    assert e.document()["status"] == "validated"
+    assert e.document()["status"] == "needs_review"
 
 
 def test_tenants_do_not_see_each_other(db_url, admin_conn, isolated):
@@ -254,3 +257,110 @@ def test_tenants_do_not_see_each_other(db_url, admin_conn, isolated):
                         f"SELECT count(*) FROM {table} WHERE tenant_id = %s", (e.tenant,)
                     ).fetchone()
                     assert n and (n[0] > 0) == (visible and (table != "line_items" or n[0] > 0))
+
+
+# ---------------------------------------------------------------- scoring and routing (M7)
+
+
+class InProcess:
+    """Runs the work here, so that a patched scorer is seen."""
+
+    def run(self, fn: Any, *args: Any, timeout_s: float) -> Any:
+        return fn(*args)
+
+
+def scorer(monkeypatch: pytest.MonkeyPatch, limit: float | None, bias: float = 3.0) -> None:
+    """A model that gives every field the same confidence, for the versions that run here."""
+    groups = {
+        f"{t}/{k}": {
+            "features": [],
+            "mean": [],
+            "scale": [],
+            "weights": [],
+            "prior_weight": 0.0,
+            "prior": {},
+            "default_prior": 0.0,
+            "bias": bias,
+            "calibration": {"kind": "platt", "a": 1.0, "b": 0.0},
+        }
+        for t in ("invoice", "receipt", "contract")
+        for k in ("value", "absent")
+    }
+    artifact = {
+        "features": FEATURES_VERSION,
+        "calibrated_for": {"extractor": "rules-baseline"},
+        "thresholds": dict.fromkeys(("invoice", "receipt", "contract"), limit),
+        "groups": groups,
+    }
+    monkeypatch.setattr(understand, "load_scorer", lambda: Scorer(artifact))
+
+
+def test_fields_above_the_threshold_are_accepted(db_url, admin_conn, isolated, monkeypatch):
+    e = Env(db_url, admin_conn, isolated, ir(INVOICE.format(no="INV-20")))
+    e.isolated = InProcess()
+    scorer(monkeypatch, limit=0.9)
+    e.run()
+    f = e.fields()
+    no = f["invoice_number"]
+    assert (no["route"], no["final_value"], no["final_source"]) == ("auto_accepted", "INV-20", "pipeline")
+    assert no["confidence"] == pytest.approx(0.9526, abs=1e-3) and no["confidence_features"]["ocr_min"] == 1.0
+    open_fields = {k for k, v in f.items() if v["route"] == "needs_review"}
+    assert all(f[k]["final_source"] is None and f[k]["review_reasons"] for k in open_fields)
+    (sub,) = e.subs()
+    done = not open_fields and not sub["sign_off_reasons"]
+    assert e.document()["status"] == ("finalized" if done else "needs_review")
+
+
+def test_the_tenant_threshold_counts(db_url, admin_conn, isolated, monkeypatch):
+    e = Env(db_url, admin_conn, isolated, ir(INVOICE.format(no="INV-21")))
+    e.isolated = InProcess()
+    admin_conn.execute("UPDATE tenant_settings SET review_threshold = 0.99 WHERE tenant_id = %s", (e.tenant,))
+    scorer(monkeypatch, limit=0.5)
+    e.run()
+    f = e.fields()["invoice_number"]
+    assert (f["route"], f["review_reasons"]) == ("needs_review", ["LOW_CONFIDENCE"])
+    assert e.document()["status"] == "needs_review"
+
+
+def test_another_extractor_is_not_trusted(db_url, admin_conn, isolated):
+    """The confidence was measured on the rules extractor and says nothing about a model."""
+    e = Env(db_url, admin_conn, isolated, ir(INVOICE.format(no="INV-22")))
+    e.run(FakeClient(), FREE)
+    f = e.fields()
+    assert f and all(v["confidence"] is None and v["route"] == "needs_review" for v in f.values())
+    assert all("NOT_CALIBRATED" in v["review_reasons"] for v in f.values())
+
+
+def test_a_document_without_fields_waits_for_a_sign_off(db_url, admin_conn, isolated):
+    e = Env(db_url, admin_conn, isolated, ir(""))
+    e.run()
+    (sub,) = e.subs()
+    assert (sub["status"], sub["sign_off_reasons"]) == ("needs_review", ["DOC_TYPE_UNCERTAIN"])
+
+
+def test_budget_exceeded_goes_to_a_person(db_url, admin_conn, isolated):
+    """EDGE_CASES #25."""
+    e = Env(db_url, admin_conn, isolated, ir(INVOICE.format(no="INV-23")))
+    admin_conn.execute(
+        "UPDATE tenant_settings SET max_cost_usd_per_doc = 0.01 WHERE tenant_id = %s", (e.tenant,)
+    )
+    e.run(FakeClient(), PAID)
+    asked = {r for s in e.subs() for r in s["sign_off_reasons"]}
+    asked |= {r for f in e.fields().values() for r in f["review_reasons"]}
+    assert e.document()["status"] == "needs_review" and asked
+
+
+def test_finishing_announces_the_document_once(db_url, admin_conn, isolated, monkeypatch):
+    e = Env(db_url, admin_conn, isolated, ir(INVOICE.format(no="INV-24")))
+    e.isolated = InProcess()
+    admin_conn.execute(
+        """INSERT INTO webhook_endpoints (id, tenant_id, url, secret_enc)
+           VALUES (%s, %s, 'https://x.invalid', '')""",
+        (f"whe_{ULID()}", e.tenant),
+    )
+    scorer(monkeypatch, limit=0.5)
+    e.run()
+    sql = "SELECT * FROM webhook_deliveries WHERE document_id = %s"
+    assert len(e.rows(sql)) == (1 if e.document()["status"] == "finalized" else 0)
+    for d in e.rows(sql):
+        assert "INV-24" not in json.dumps(d["payload"])  # ids only, no extracted values

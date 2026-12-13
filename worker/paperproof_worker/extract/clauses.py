@@ -16,8 +16,8 @@ from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
-CLAUSES_VERSION = "clauses.v1"
-WEIGHTS = Path(__file__).with_name("clauses.v1.json")
+CLAUSES_VERSION = "clauses.v2"
+WEIGHTS = Path(__file__).with_name("clauses.v2.json")
 
 # Our field -> CUAD category. The last three only locate the sentence a value is then read from.
 CLAUSES: dict[str, str] = {

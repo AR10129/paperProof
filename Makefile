@@ -5,7 +5,7 @@ COMPOSE := docker compose -f deploy/docker-compose.yml --env-file .env
 # 127.0.0.1, not localhost: libpq may try ::1 first and hang on Windows.
 ADMIN_DSN ?= postgresql://postgres:$$(grep ^POSTGRES_PASSWORD= .env | cut -d= -f2)@127.0.0.1:5432/paperproof
 
-.PHONY: eval eval-parse eval-diff eval-gate worker-test-image test-worker-image bakeoff env up down logs ps seed smoke test test-go test-py lint lint-go lint-py lint-web sqlc
+.PHONY: eval eval-parse eval-diff eval-gate worker-test-image test-worker-image bakeoff env up down logs ps seed user smoke test test-go test-py lint lint-go lint-py lint-web sqlc
 
 env:
 	@test -f .env || (cp .env.example .env && echo "created .env from .env.example")
@@ -25,6 +25,10 @@ ps:
 # Create a tenant and print its API key.
 seed:
 	$(COMPOSE) run --rm -T ppctl create-tenant -name "$${NAME:-dev}"
+
+# A login for the web app: make user TENANT=ten_... EMAIL=you@example.com ROLE=admin
+user:
+	$(COMPOSE) run --rm -T ppctl create-user -tenant "$(TENANT)" -email "$(EMAIL)" -role "$${ROLE:-reviewer}"
 
 smoke:
 	./scripts/smoke.sh

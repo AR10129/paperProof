@@ -15,6 +15,10 @@ const (
 	Job      = "job"
 	APIKey   = "key"
 	User     = "usr"
+
+	Extraction = "ext"
+	Review     = "rev"
+	Webhook    = "whe"
 )
 
 // New returns prefix + "_" + a new ULID. ULIDs sort by creation time.

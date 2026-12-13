@@ -6,14 +6,17 @@ import (
 	"log/slog"
 	"net/http"
 	"net/netip"
+	"sync"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
+	"paperproof/api/internal/auth"
 	"paperproof/api/internal/blob"
 	"paperproof/api/internal/store"
+	"paperproof/api/internal/webhook"
 )
 
 type Server struct {
@@ -26,6 +29,13 @@ type Server struct {
 	auth           authenticator
 	uploadSlots    chan struct{}
 	trustedProxies []netip.Prefix
+
+	sameOrigin      *http.CrossOriginProtection
+	insecureCookies bool
+	loginSlots      chan struct{}
+	dummyHash       func() string
+	sealer          *webhook.Sealer // nil: webhooks are off
+	webhookPrivate  bool
 }
 
 type Options struct {
@@ -39,6 +49,12 @@ type Options struct {
 	// TrustedProxies are peers whose X-Forwarded-For is believed (e.g. Caddy).
 	TrustedProxies []netip.Prefix
 	Registry       *prometheus.Registry // nil → new registry
+	// InsecureCookies lets the session cookie travel over plain HTTP. Development only.
+	InsecureCookies bool
+	// Sealer encrypts webhook secrets; nil turns webhooks off.
+	Sealer *webhook.Sealer
+	// WebhookPrivate allows http:// and private addresses as webhook targets. Development only.
+	WebhookPrivate bool
 }
 
 func New(o Options) *Server {
@@ -58,6 +74,16 @@ func New(o Options) *Server {
 		metrics:        newMetrics(reg),
 		uploadSlots:    make(chan struct{}, o.MaxConcurrentUploads),
 		trustedProxies: o.TrustedProxies,
+
+		sameOrigin:      http.NewCrossOriginProtection(),
+		insecureCookies: o.InsecureCookies,
+		loginSlots:      make(chan struct{}, 2),
+		dummyHash: sync.OnceValue(func() string {
+			h, _ := auth.HashPassword(auth.RandomToken(16))
+			return h
+		}),
+		sealer:         o.Sealer,
+		webhookPrivate: o.WebhookPrivate,
 	}
 	s.auth = &dbAuthenticator{db: o.DB}
 	s.metrics.registry = reg
@@ -71,11 +97,27 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /readyz", s.handleReadyz)
 	mux.Handle("GET /metrics", promhttp.HandlerFor(s.metrics.registry, promhttp.HandlerOpts{}))
 
-	mux.Handle("POST /v1/documents", s.requireAPIKey(http.HandlerFunc(s.handleUpload)))
-	mux.Handle("GET /v1/documents", s.requireAPIKey(http.HandlerFunc(s.handleListDocuments)))
-	mux.Handle("GET /v1/documents/{id}", s.requireAPIKey(http.HandlerFunc(s.handleGetDocument)))
-	mux.Handle("GET /v1/documents/{id}/ir", s.requireAPIKey(http.HandlerFunc(s.handleGetIR)))
-	mux.Handle("GET /v1/documents/{id}/result", s.requireAPIKey(http.HandlerFunc(s.handleGetResult)))
+	mux.Handle("POST /v1/documents", s.require(scopeWrite, s.handleUpload))
+	mux.Handle("GET /v1/documents", s.require(scopeRead, s.handleListDocuments))
+	mux.Handle("GET /v1/documents/{id}", s.require(scopeRead, s.handleGetDocument))
+	mux.Handle("GET /v1/documents/{id}/ir", s.require(scopeRead, s.handleGetIR))
+	mux.Handle("GET /v1/documents/{id}/result", s.require(scopeRead, s.handleGetResult))
+	mux.Handle("GET /v1/documents/{id}/pages/{file}", s.require(scopeRead, s.handlePageImage))
+
+	mux.HandleFunc("POST /v1/session", s.handleLogin)
+	mux.Handle("GET /v1/session", s.require("", s.handleMe))
+	mux.Handle("DELETE /v1/session", s.require("", s.handleLogout))
+
+	mux.Handle("GET /v1/review/queue", s.require(scopeRead, s.handleReviewQueue))
+	mux.Handle("POST /v1/extractions/{id}/review", s.require(scopeReview, s.handleReviewField))
+	mux.Handle("POST /v1/sub-documents/{id}/sign-off", s.require(scopeReview, s.handleSignOff))
+
+	mux.Handle("GET /v1/settings", s.require(scopeAdmin, s.handleGetSettings))
+	mux.Handle("PUT /v1/settings", s.require(scopeAdmin, s.handlePutSettings))
+	mux.Handle("GET /v1/webhooks", s.require(scopeAdmin, s.handleListWebhooks))
+	mux.Handle("POST /v1/webhooks", s.require(scopeAdmin, s.handleCreateWebhook))
+	mux.Handle("DELETE /v1/webhooks/{id}", s.require(scopeAdmin, s.handleDeleteWebhook))
+	mux.Handle("GET /v1/webhooks/{id}/deliveries", s.require(scopeAdmin, s.handleListDeliveries))
 
 	var h http.Handler = mux
 	h = s.instrument(h)

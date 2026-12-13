@@ -61,20 +61,40 @@ type Document struct {
 	DeletedAt        pgtype.Timestamptz `json:"deleted_at"`
 }
 
+type EvalCase struct {
+	ID          string             `json:"id"`
+	TenantID    string             `json:"tenant_id"`
+	DocumentID  pgtype.Text        `json:"document_id"`
+	DocRef      string             `json:"doc_ref"`
+	Source      string             `json:"source"`
+	DocType     string             `json:"doc_type"`
+	Split       string             `json:"split"`
+	GroundTruth []byte             `json:"ground_truth"`
+	Meta        []byte             `json:"meta"`
+	VerifiedBy  pgtype.Text        `json:"verified_by"`
+	VerifiedAt  pgtype.Timestamptz `json:"verified_at"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+}
+
 type Extraction struct {
-	ID            string             `json:"id"`
-	TenantID      string             `json:"tenant_id"`
-	SubDocumentID string             `json:"sub_document_id"`
-	Field         string             `json:"field"`
-	Value         []byte             `json:"value"`
-	RawValue      []byte             `json:"raw_value"`
-	Status        string             `json:"status"`
-	Confidence    pgtype.Float4      `json:"confidence"`
-	Problems      []string           `json:"problems"`
-	Evidence      []byte             `json:"evidence"`
-	Version       int32              `json:"version"`
-	CreatedAt     pgtype.Timestamptz `json:"created_at"`
-	Origin        []byte             `json:"origin"`
+	ID                 string             `json:"id"`
+	TenantID           string             `json:"tenant_id"`
+	SubDocumentID      string             `json:"sub_document_id"`
+	Field              string             `json:"field"`
+	Value              []byte             `json:"value"`
+	RawValue           []byte             `json:"raw_value"`
+	Status             string             `json:"status"`
+	Confidence         pgtype.Float4      `json:"confidence"`
+	Problems           []string           `json:"problems"`
+	Evidence           []byte             `json:"evidence"`
+	Version            int32              `json:"version"`
+	CreatedAt          pgtype.Timestamptz `json:"created_at"`
+	Origin             []byte             `json:"origin"`
+	ConfidenceFeatures []byte             `json:"confidence_features"`
+	Route              pgtype.Text        `json:"route"`
+	ReviewReasons      []string           `json:"review_reasons"`
+	FinalValue         []byte             `json:"final_value"`
+	FinalSource        pgtype.Text        `json:"final_source"`
 }
 
 type Flag struct {
@@ -165,6 +185,27 @@ type Page struct {
 	UpdatedAt     pgtype.Timestamptz `json:"updated_at"`
 }
 
+type Review struct {
+	ID                string             `json:"id"`
+	TenantID          string             `json:"tenant_id"`
+	ExtractionID      string             `json:"extraction_id"`
+	ReviewerType      string             `json:"reviewer_type"`
+	ReviewerID        string             `json:"reviewer_id"`
+	Action            string             `json:"action"`
+	Before            []byte             `json:"before"`
+	After             []byte             `json:"after"`
+	ExtractionVersion int32              `json:"extraction_version"`
+	CreatedAt         pgtype.Timestamptz `json:"created_at"`
+}
+
+type Session struct {
+	TokenHash []byte             `json:"token_hash"`
+	TenantID  string             `json:"tenant_id"`
+	UserID    string             `json:"user_id"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+	ExpiresAt pgtype.Timestamptz `json:"expires_at"`
+}
+
 type SubDocument struct {
 	ID                string             `json:"id"`
 	TenantID          string             `json:"tenant_id"`
@@ -180,6 +221,9 @@ type SubDocument struct {
 	CreatedAt         pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt         pgtype.Timestamptz `json:"updated_at"`
 	Structure         []byte             `json:"structure"`
+	SignOffReasons    []string           `json:"sign_off_reasons"`
+	SignedOffBy       pgtype.Text        `json:"signed_off_by"`
+	SignedOffAt       pgtype.Timestamptz `json:"signed_off_at"`
 }
 
 type Tenant struct {
@@ -209,4 +253,29 @@ type User struct {
 	Role         string             `json:"role"`
 	CreatedAt    pgtype.Timestamptz `json:"created_at"`
 	DisabledAt   pgtype.Timestamptz `json:"disabled_at"`
+}
+
+type WebhookDelivery struct {
+	ID            string             `json:"id"`
+	TenantID      string             `json:"tenant_id"`
+	EndpointID    string             `json:"endpoint_id"`
+	DocumentID    pgtype.Text        `json:"document_id"`
+	Event         string             `json:"event"`
+	Payload       []byte             `json:"payload"`
+	Status        string             `json:"status"`
+	Attempts      int32              `json:"attempts"`
+	NextAttemptAt pgtype.Timestamptz `json:"next_attempt_at"`
+	LastStatus    pgtype.Int4        `json:"last_status"`
+	LastError     pgtype.Text        `json:"last_error"`
+	CreatedAt     pgtype.Timestamptz `json:"created_at"`
+	DeliveredAt   pgtype.Timestamptz `json:"delivered_at"`
+}
+
+type WebhookEndpoint struct {
+	ID        string             `json:"id"`
+	TenantID  string             `json:"tenant_id"`
+	Url       string             `json:"url"`
+	SecretEnc []byte             `json:"secret_enc"`
+	Active    bool               `json:"active"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
 }

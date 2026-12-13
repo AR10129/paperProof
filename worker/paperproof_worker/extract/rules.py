@@ -16,7 +16,8 @@ from paperproof_worker.extract.layout import Line, Segment, below, build_lines
 from paperproof_worker.extract.types import SCHEMAS, Candidate, Evidence, Extraction, field_names
 from paperproof_worker.normalize import parse_amount, parse_currency, parse_date
 
-VERSION = "rules.v5"  # v2: M4 baseline, v3: M5, v4: M6 as scored on test, v5: amendment title fix
+# v2: M4 baseline, v3: M5, v4: M6 as scored on test, v5: amendment title fix, v6: clauses.v2
+VERSION = "rules.v6"
 
 _NO = r"(?:no|nr|num|number|#|id|ref)\b\.?|#"
 LABELS: dict[str, dict[str, tuple[str, ...]]] = {

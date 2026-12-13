@@ -96,6 +96,12 @@ services:
       # 4 concurrent uploads x 100 MB (+ multipart overhead) fits the 512 MB spool below.
       PP_MAX_CONCURRENT_UPLOADS: "4"
       PP_TRUSTED_PROXIES: 172.29.0.10/32
+      # Encrypts webhook secrets. Empty: webhooks are off.
+      PP_SECRET_KEY: ${PP_SECRET_KEY:-}
+      # Development only: http:// and private webhook targets; session cookie over plain HTTP
+      # (not needed on http://localhost, which browsers trust).
+      PP_WEBHOOK_ALLOW_PRIVATE: ${PP_WEBHOOK_ALLOW_PRIVATE:-false}
+      PP_INSECURE_COOKIES: ${PP_INSECURE_COOKIES:-false}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     depends_on:
       migrate: {condition: service_completed_successfully}
@@ -136,7 +142,7 @@ services:
       <<: *s3-env
       PP_DATABASE_URL: postgresql://pp_worker:${PP_WORKER_DB_PASSWORD}@postgres:5432/paperproof
       PP_S3_ENDPOINT_URL: http://s3:8333
-      PP_JOB_TYPES: preflight,parse,classify,extract,validate
+      PP_JOB_TYPES: preflight,parse,classify,extract,validate,score
       # rules: free and offline. llm: an OpenAI-compatible server the sandbox network can reach;
       # the prices enforce the per-document cost limit (0 for a self-hosted model).
       PP_EXTRACTOR: ${PP_EXTRACTOR:-rules}

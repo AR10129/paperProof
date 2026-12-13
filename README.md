@@ -4,21 +4,25 @@ A self-hostable document-to-decision engine: messy business documents (PDFs, sca
 phone photos, DOCX) in; typed fields with evidence and calibrated confidence, risk
 flags, cited answers and a human review loop out.
 
-**Status: M6 (contracts).** Upload → preflight (encryption/repair checks, DOCX
+**Status: M7 (confidence and review).** Upload → preflight (encryption/repair checks, DOCX
 and image conversion, per-page kind, orientation, deskew, phone-photo perspective) →
 parse into a layout-aware Document IR v1 (blocks with boxes, OCR confidence, tables
 merged across pages, running headers/footers, section numbers, language) → classify and split
 → extract fields, line items and contract clauses, each with the text it came from → validate
 (arithmetic, dates, evidence) and flag what does not add up or is a risk. In a contract, later
-amendments override the agreement, and every value says which part and section it is from.
+amendments override the agreement, and every value says which part and section it is from → score
+every field with a calibrated confidence → accept it or send it to a person, who sees the page with
+the source marked and accepts, edits or rejects the value with one key. A finished document is
+announced by a signed webhook.
 
 Extraction is done by rules and small linear models, without an LLM. On `test`, F1 is 88.0 for
-invoices, 74.4 for receipts and 79.5 for contract fields; for contract clauses, the right sentence is
-found with 70.0 F1. **No flag does not mean no error, and "not found" does not mean "not there"**, so
-nothing is accepted automatically yet. See the reports for
+invoices, 74.4 for receipts and 80.1 for contract fields; for contract clauses, the right sentence is
+found with 69.6 F1. **No field is accepted without a person yet**: the bar is that at least 98% of accepted
+fields are right with 95% confidence, and invoices (97.6%), contracts (95.3%) and receipts (91.2%) are below
+it. See the reports for [confidence](evals/reports/m7-confidence-review/README.md),
 [contracts](evals/reports/m6-contracts/README.md) and
 [invoices and receipts](evals/reports/m5-invoices-receipts/README.md), the
-[error analysis](docs/ERROR_ANALYSIS_M6.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+[error analysis](docs/ERROR_ANALYSIS_M7.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 No document you upload is used for training any model.
 
@@ -29,7 +33,8 @@ Requirements: Docker (with Compose v2). For tests: Go 1.26, Python 3.12 with
 
 ```bash
 make up        # copies .env.example → .env on first run, builds, starts everything
-make seed      # creates a tenant and prints an API key (shown once)
+make seed      # creates a tenant and prints its id and an API key (shown once)
+make user TENANT=ten_... EMAIL=you@example.com ROLE=admin   # a login for the web UI; prints the password once
 make smoke     # end-to-end check
 ```
 
@@ -39,11 +44,12 @@ Without `make` (e.g. Windows PowerShell):
 Copy-Item .env.example .env   # first time only
 docker compose -f deploy/docker-compose.yml --env-file .env up -d --build --wait
 docker compose -f deploy/docker-compose.yml --env-file .env run --rm ppctl create-tenant -name dev
+docker compose -f deploy/docker-compose.yml --env-file .env run --rm ppctl create-user -tenant ten_... -email you@example.com -role admin
 ```
 
 | URL | What |
 |---|---|
-| http://localhost:8000 | Web UI (paste the API key) and API (`/v1/...`) |
+| http://localhost:8000 | Web UI (sign in) and API (`/v1/...`) |
 | http://localhost:16686 | Jaeger: traces (one per document, spanning api and worker) |
 | http://localhost:9090 | Prometheus |
 | http://localhost:3000 | Grafana (admin / `GRAFANA_ADMIN_PASSWORD` from `.env`) |
@@ -59,6 +65,13 @@ curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../
 curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../result  # fields, evidence, line items, flags
 ```
 
+Review works over the API too (`GET /v1/review/queue`, `POST /v1/extractions/{id}/review`), with a key that
+has the scope `review:write`. See [docs/PIPELINE_CONTRACTS.md](docs/PIPELINE_CONTRACTS.md).
+
+To check a webhook: `X-PaperProof-Signature` is `t=<unix time>,v1=<hex>`, where the hex is the HMAC-SHA256 of
+`<t>.<raw body>` with the secret shown when the webhook was created. Refuse old times, and expect the same
+`X-PaperProof-Delivery` more than once.
+
 Uploads are checked by content type (PDF, PNG, JPEG, TIFF, DOCX), size, page count and
 image dimensions before anything is stored, and deduplicated per tenant by SHA-256.
 Terminal failure statuses explain themselves in `status_reason`: `failed_encrypted`,
@@ -73,6 +86,7 @@ make bakeoff   # re-run the M2 parser bake-off (50 synthetic docs, ~30 min on CP
 make eval-parse SUBSET=small   # parse eval documents once (worker image; needs the datasets in data/)
 make eval SUBSET=small         # score extraction on them, seconds
 make eval-diff A=<run> B=<run> # compare two runs
+cd worker && python -m ppeval confidence test/small   # calibration, accepted precision, review rate
 make eval-gate                 # the CI check; works from a fresh clone
 make lint
 make sqlc      # regenerate Go DB code after changing migrations/ or queries

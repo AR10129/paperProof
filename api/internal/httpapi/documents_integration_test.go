@@ -38,29 +38,24 @@ func newEnv(t *testing.T) *env {
 	return &env{srv: srv, server: s, blob: mem, admin: admin}
 }
 
-// tenant creates a tenant + key directly (as ppctl does) and returns the key.
+// tenant creates a tenant + key directly (as ppctl does) and returns the key, which may do everything.
 func (e *env) tenant(t *testing.T, rateLimit int) (tenantID, key string) {
 	t.Helper()
-	ctx := context.Background()
 	tenantID = ids.New(ids.Tenant)
+	e.exec(t, "INSERT INTO tenants (id, name) VALUES ($1, 't')", tenantID)
+	e.exec(t, "INSERT INTO tenant_settings (tenant_id) VALUES ($1)", tenantID)
+	return tenantID, e.key(t, tenantID, rateLimit, roleScopes["admin"]...)
+}
+
+func (e *env) key(t *testing.T, tenantID string, rateLimit int, scopes ...string) string {
+	t.Helper()
 	full, prefix, hash, err := auth.GenerateAPIKey()
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, q := range []struct {
-		sql  string
-		args []any
-	}{
-		{"INSERT INTO tenants (id, name) VALUES ($1, 't')", []any{tenantID}},
-		{"INSERT INTO tenant_settings (tenant_id) VALUES ($1)", []any{tenantID}},
-		{"INSERT INTO api_keys (id, tenant_id, prefix, key_hash, name, rate_limit_per_min) VALUES ($1,$2,$3,$4,'k',$5)",
-			[]any{ids.New(ids.APIKey), tenantID, prefix, hash, rateLimit}},
-	} {
-		if _, err := e.admin.Exec(ctx, q.sql, q.args...); err != nil {
-			t.Fatal(err)
-		}
-	}
-	return tenantID, full
+	e.exec(t, `INSERT INTO api_keys (id, tenant_id, prefix, key_hash, name, rate_limit_per_min, scopes)
+		VALUES ($1,$2,$3,$4,'k',$5,$6)`, ids.New(ids.APIKey), tenantID, prefix, hash, rateLimit, scopes)
+	return full
 }
 
 func (e *env) upload(t *testing.T, key, filename string, data []byte) (*http.Response, map[string]any) {

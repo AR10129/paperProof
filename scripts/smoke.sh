@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # End-to-end smoke test against a running stack (`make up` first).
-# Checks: seed tenant → upload → worker processes → status visible → dedupe →
-# rejections → one trace spanning api and worker in Jaeger.
+# Checks: seed tenant and user → upload → worker processes → scored and routed → dedupe → review in a
+# browser session until the document is final → webhook sender → rejections → one trace spanning api
+# and worker in Jaeger.
 # Scratch files go to a fresh OS temp dir (a few hundred bytes; left for the OS to clean).
 set -euo pipefail
 
@@ -12,11 +13,11 @@ PY=$(command -v python3 || command -v python)
 json() { "$PY" -c "import sys,json; d=json.load(sys.stdin); print(eval(sys.argv[1], {}, {'d': d}))" "$1"; }
 fail() { echo "FAIL: $*" >&2; exit 1; }
 TMP=$(mktemp -d)
-wait_validated() {
+wait_result() {
   STATUS=""
   for _ in $(seq 1 120); do
     STATUS=$(curl -fsS "${AUTH[@]}" "$BASE/v1/documents/$1" | json "d['document']['status']")
-    [ "$STATUS" = validated ] && return
+    case "$STATUS" in needs_review|finalized) return;; esac
     case "$STATUS" in failed*) fail "document failed: $STATUS: $(curl -fsS "${AUTH[@]}" "$BASE/v1/documents/$1")";; esac
     sleep 1
   done
@@ -35,13 +36,19 @@ echo "→ seed tenant"
 # `|| true` keeps set -e/pipefail from exiting silently before fail() reports why.
 KEY=""
 for _ in 1 2 3; do
-  KEY=$("${COMPOSE[@]}" run --rm -T ppctl create-tenant -name "smoke-$(date +%s%N)" 2>"$TMP/ppctl.err" \
-    | sed -n 's/^api_key=//p' | tr -d '\r' || true)
+  "${COMPOSE[@]}" run --rm -T ppctl create-tenant -name "smoke-$(date +%s%N)" 2>"$TMP/ppctl.err" \
+    | tr -d '\r' > "$TMP/tenant" || true
+  KEY=$(sed -n 's/^api_key=//p' "$TMP/tenant")
   [ -n "$KEY" ] && break
   sleep 3
 done
 [ -n "$KEY" ] || fail "no api key from ppctl: $(tail -5 "$TMP/ppctl.err")"
 AUTH=(-H "Authorization: Bearer $KEY")
+TENANT=$(sed -n 's/^tenant_id=//p' "$TMP/tenant")
+EMAIL="smoke-$(date +%s%N)@example.com"
+PASSWORD=$("${COMPOSE[@]}" run --rm -T ppctl create-user -tenant "$TENANT" -email "$EMAIL" -role admin 2>"$TMP/ppctl.err" \
+  | sed -n 's/^password=//p' | tr -d '\r')
+[ -n "$PASSWORD" ] || fail "no user from ppctl: $(tail -5 "$TMP/ppctl.err")"
 
 # Real PDFs with a text layer (unique per run so dedupe is tested from scratch): an invoice, and an
 # agreement followed by its amendment.
@@ -109,10 +116,10 @@ TRACE=$(json "d['document']['trace_id']" < "$TMP/up.json")
 echo "  document=$DOC trace=$TRACE"
 
 echo "→ wait for the pipeline"
-wait_validated "$DOC"
+wait_result "$DOC"
 curl -fsS "${AUTH[@]}" "$BASE/v1/documents/$DOC" > "$TMP/doc.json"
 JOBS=$(json "' '.join(j['type'] + ':' + j['status'] for j in d['jobs'])" < "$TMP/doc.json")
-[ "$JOBS" = "preflight:succeeded parse:succeeded classify:succeeded extract:succeeded validate:succeeded" ] || fail "jobs: $JOBS"
+[ "$JOBS" = "preflight:succeeded parse:succeeded classify:succeeded extract:succeeded validate:succeeded score:succeeded" ] || fail "jobs: $JOBS"
 [ "$(json "d['pages'][0]['page_kind']" < "$TMP/doc.json")" = native_text ] || fail "page kind: $(cat "$TMP/doc.json")"
 echo "  status=$STATUS jobs=[$JOBS]"
 
@@ -141,7 +148,7 @@ echo "→ contract with an amendment"
 CODE=$(curl -sS -o "$TMP/up2.json" -w '%{http_code}' "${AUTH[@]}" -F "file=@$TMP/contract.pdf" "$BASE/v1/documents")
 [ "$CODE" = 201 ] || fail "contract upload status $CODE: $(cat "$TMP/up2.json")"
 CONTRACT=$(json "d['document']['id']" < "$TMP/up2.json")
-wait_validated "$CONTRACT"
+wait_result "$CONTRACT"
 curl -fsS "${AUTH[@]}" "$BASE/v1/documents/$CONTRACT/result" > "$TMP/res2.json"
 [ "$(json "' '.join(p['kind'] for p in d['documents'][0]['structure'])" < "$TMP/res2.json")" = "agreement amendment" ] \
   || fail "parts: $(cat "$TMP/res2.json")"
@@ -149,6 +156,58 @@ LAW="d['documents'][0]['fields']['governing_law']"
 [ "$(json "$LAW['value'] + ' replaces ' + $LAW['origin']['replaces']['value']" < "$TMP/res2.json")" = "New York replaces Delaware" ] \
   || fail "governing law: $(cat "$TMP/res2.json")"
 echo "  governing law: New York (amendment) replaces Delaware, flags=$(json "','.join(f['code'] for f in d['documents'][0]['flags'])" < "$TMP/res2.json")"
+
+echo "→ sign in, review, finish"
+# The cookie is taken from the header: curl does not send a Secure cookie back over http.
+printf '{"email":"%s","password":"%s"}' "$EMAIL" "$PASSWORD" \
+  | curl -fsS -D "$TMP/login.headers" -o /dev/null -H 'Content-Type: application/json' --data-binary @- "$BASE/v1/session" \
+  || fail "login"
+COOKIE=$(sed -n 's/^[Ss]et-[Cc]ookie: \([^;]*\);.*/\1/p' "$TMP/login.headers" | tr -d '\r')
+SESSION=(-H "Cookie: $COOKIE" -H 'Content-Type: application/json')
+# .invalid never resolves (RFC 2606): enough to see that the sender runs and records the failure.
+HOOK=$(curl -fsS "${SESSION[@]}" -d '{"url":"https://smoke.invalid/hook"}' "$BASE/v1/webhooks" | json "d['id']")
+[ "$(curl -fsS "${SESSION[@]}" "$BASE/v1/review/queue" | json "d['total'] >= 1")" = True ] || fail "review queue is empty"
+CODE=$(curl -sS -o "$TMP/page.png" -w '%{http_code} %{content_type}' "${SESSION[@]}" "$BASE/v1/documents/$CONTRACT/pages/1.png")
+[ "$CODE" = "200 image/png" ] || fail "page image: $CODE"
+# Correct the governing law, accept the rest, sign off.
+curl -fsS "${SESSION[@]}" "$BASE/v1/documents/$CONTRACT/result" | "$PY" -c "
+import json, sys
+d = json.load(sys.stdin)['documents'][0]
+for name, f in d['fields'].items():
+    if f['route'] != 'needs_review':
+        continue
+    if name == 'governing_law':
+        body = {'action': 'edit', 'value': 'State of New York'}
+    elif f['value'] is None:
+        body = {'action': 'not_present'}
+    else:
+        body = {'action': 'accept'}
+    print(f['id'], json.dumps({**body, 'version': f['version']}, separators=(',', ':')))
+" | tr -d '\r' > "$TMP/decisions"
+while read -r ID BODY; do
+  curl -sS -o "$TMP/review.json" -w '%{http_code}' "${SESSION[@]}" -d "$BODY" "$BASE/v1/extractions/$ID/review" > "$TMP/code" < /dev/null
+  [ "$(cat "$TMP/code")" = 200 ] || fail "review $ID $BODY: $(cat "$TMP/review.json")"
+done < "$TMP/decisions"
+curl -fsS "${SESSION[@]}" "$BASE/v1/documents/$CONTRACT/result" > "$TMP/res3.json"
+if [ "$(json "d['status']" < "$TMP/res3.json")" = needs_review ]; then
+  SUB=$(json "d['documents'][0]['id']" < "$TMP/res3.json")
+  curl -fsS -o /dev/null "${SESSION[@]}" -d "{\"version\":$(json "d['documents'][0]['version']" < "$TMP/res3.json")}" \
+    "$BASE/v1/sub-documents/$SUB/sign-off" || fail "sign-off"
+  curl -fsS "${SESSION[@]}" "$BASE/v1/documents/$CONTRACT/result" > "$TMP/res3.json"
+fi
+[ "$(json "d['status']" < "$TMP/res3.json")" = finalized ] || fail "after the review: $(cat "$TMP/res3.json")"
+[ "$(json "$LAW['review']['state'] + ': ' + $LAW['review']['original'] + ' -> ' + $LAW['value']" < "$TMP/res3.json")" \
+  = "corrected: New York -> State of New York" ] || fail "correction: $(cat "$TMP/res3.json")"
+echo "  $(wc -l < "$TMP/decisions" | tr -d ' ') decisions, document finalized"
+
+echo "→ webhook sender"
+ATTEMPTS=0
+for _ in $(seq 1 30); do
+  ATTEMPTS=$(curl -fsS "${SESSION[@]}" "$BASE/v1/webhooks/$HOOK/deliveries" | json "max([x['attempts'] for x in d['deliveries'] if x['last_error']] or [0])")
+  [ "$ATTEMPTS" -ge 1 ] && break
+  sleep 1
+done
+[ "$ATTEMPTS" -ge 1 ] || fail "no webhook attempt was recorded"
 
 echo "→ rejections"
 printf 'MZ\x90\x00 not a pdf' > "$TMP/evil.pdf"
@@ -167,4 +226,4 @@ for _ in $(seq 1 30); do
 done
 [ "$SERVICES" = "api,worker" ] || fail "trace $TRACE services=[$SERVICES], want api,worker"
 
-echo "PASS: upload → preflight → parse → classify → extract → validate, IR, result, amendment, pages, dedupe, rejections, cross-service trace"
+echo "PASS: upload → preflight → parse → classify → extract → validate → score → review → final, IR, result, amendment, pages, dedupe, webhook, rejections, cross-service trace"

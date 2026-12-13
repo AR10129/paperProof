@@ -167,6 +167,35 @@ def cmd_classifier(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_confidence(a: argparse.Namespace) -> int:
+    """Measure the committed confidence model; --fit replaces it first."""
+    from paperproof_worker.confidence.model import Scorer, load_scorer
+    from ppeval import confidence as cf
+    from ppeval.pipeline import ValidatedRules
+
+    load = _cached_ir(a.parser)
+    if a.fit:
+        empty = Scorer({"calibrated_for": {}, "features": "", "groups": {}, "thresholds": {}})
+        todo = cf.fitting_cases()
+        # A crash of ours says nothing about the document, so it may not drop out of the sample.
+        if crashed := [c.doc_id for c in todo if load(c).get("try_again") and c.doc_id not in cf.UNPARSEABLE]:
+            raise SystemExit(f"{len(crashed)} documents must be parsed again, e.g. {crashed[0]}")
+        rows, _ = cf.collect(todo, load, empty)
+        artifact, held_out = cf.fit(rows, ValidatedRules().stage_versions())
+        cf.save(artifact)
+        load_scorer.cache_clear()
+        print(
+            json.dumps(
+                held_out if a.curve else {k: {**v, "curve": None} for k, v in held_out.items()}, indent=1
+            )
+        )
+    for name in a.subsets:
+        split, subset = name.split("/", 1)
+        rows, docs = cf.collect(cases.load_subset(split, subset), load, load_scorer())
+        print(cf.markdown(name, cf.measure(rows, docs), cf.reliability(rows)))
+    return 0
+
+
 def cmd_clauses(a: argparse.Namespace) -> int:
     from ppeval import clauses
 
@@ -246,6 +275,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--train", action="store_true", help="needs the raw datasets and pyarrow")
     p.add_argument("--parser", default="docling")
     p.set_defaults(fn=cmd_classifier)
+
+    p = sub.add_parser(
+        "confidence", help="calibration and review rate of parsed subsets; --fit refits the model"
+    )
+    p.add_argument("subsets", nargs="*", default=[], metavar="SPLIT/SUBSET")
+    p.add_argument("--fit", action="store_true", help="fit on dev/calibration and pick the thresholds")
+    p.add_argument("--curve", action="store_true", help="print every point of the review curve")
+    p.add_argument("--parser", default="docling")
+    p.set_defaults(fn=cmd_confidence)
 
     p = sub.add_parser("clauses", help="refit the clause finder (needs raw CUAD and scikit-learn)")
     p.set_defaults(fn=cmd_clauses)

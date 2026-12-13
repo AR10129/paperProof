@@ -27,7 +27,7 @@ EXTRACTION_TYPE = {
 # Every report states this cap, because it makes contracts look easier than they are.
 MAX_PAGES = 10
 # Real contracts are long: the contract subsets allow more, and nothing else (EDGE_CASES #17).
-SUBSET_MAX_PAGES = {"contracts": 60}
+SUBSET_MAX_PAGES = {"contracts": 60, "calibration": 20}
 QUOTAS: dict[str, dict[str, dict[str, int]]] = {
     "dev": {
         # Committed as fixtures for the CI gate, so only sources we may redistribute:
@@ -36,6 +36,16 @@ QUOTAS: dict[str, dict[str, dict[str, int]]] = {
         "small": {"cord": 8, "sroie": 8, "deepform": 8, "synthetic": 14, "cuad": 6, "kleister_nda": 6},
         "medium": {"cord": 35, "sroie": 35, "deepform": 35, "synthetic": 45, "cuad": 25, "kleister_nda": 25},
         "contracts": {"cuad": 24, "kleister_nda": 8},
+        # Confidence is fitted here, on the documents that are in none of the subsets above: the
+        # rules were written while looking at those, so they are right there more often (ADR-0009).
+        "calibration": {
+            "cord": 90,
+            "sroie": 90,
+            "deepform": 45,
+            "synthetic": 100,
+            "cuad": 45,
+            "kleister_nda": 42,
+        },
     },
     "test": {
         "small": {"cord": 8, "sroie": 8, "deepform": 8, "synthetic": 14, "cuad": 6, "kleister_nda": 6},

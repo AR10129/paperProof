@@ -6,7 +6,7 @@ from typing import Any
 
 from paperproof_worker.extract.rules import RulesExtractor
 from paperproof_worker.extract.types import Candidate, Extraction
-from paperproof_worker.validate import RULE_VERSION, validate
+from paperproof_worker.validate import RULE_VERSION, Validated, validate
 
 
 class ValidatedRules:
@@ -18,7 +18,15 @@ class ValidatedRules:
     def versions(self) -> dict[str, str]:
         return {**self.inner.versions(), "extractor": self.name, "validate": RULE_VERSION}
 
+    def stage_versions(self) -> dict[str, str]:
+        """As the validate stage records them."""
+        return {**self.inner.versions(), "validate": RULE_VERSION}
+
     def extract(self, ir: dict[str, Any], doc_type: str) -> Extraction:
+        return self.run(ir, doc_type)[0]
+
+    def run(self, ir: dict[str, Any], doc_type: str) -> tuple[Extraction, Validated]:
+        """The values to score, and the stage output they come from."""
         ext = self.inner.extract(ir, doc_type)
         v = validate(ext, ir)
         fields: dict[str, Candidate] = {}
@@ -33,4 +41,5 @@ class ValidatedRules:
             # A value that cannot be normalized stays as printed: it is wrong, not missing.
             fields[name] = Candidate(value if value is not None else c.value, f.status, c.evidence)
         flags = [{"code": x.code, "fields": list(x.fields), "message": x.message} for x in v.flags]
-        return Extraction(ext.doc_type, fields, ext.line_items, {**ext.info, "flags": flags, "cost_usd": 0.0})
+        info = {**ext.info, "flags": flags, "cost_usd": 0.0}
+        return Extraction(ext.doc_type, fields, ext.line_items, info), v

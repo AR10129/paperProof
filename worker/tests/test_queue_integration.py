@@ -246,7 +246,14 @@ def test_security_definer_functions_pin_search_path_with_pg_temp_last(admin_conn
         """SELECT p.proname, p.proconfig FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
            WHERE n.nspname = 'public' AND p.prosecdef"""
     ).fetchall()
-    assert {r[0] for r in rows} == {"auth_api_key", "claim_job", "reap_expired_jobs"}
+    assert {r[0] for r in rows} == {
+        "auth_api_key",
+        "auth_session",
+        "auth_users_by_email",
+        "claim_job",
+        "claim_webhook_deliveries",
+        "reap_expired_jobs",
+    }
     for name, config in rows:
         sp = next(c for c in config if c.startswith("search_path="))
         assert sp.replace(" ", "").endswith(",pg_temp"), (name, sp)

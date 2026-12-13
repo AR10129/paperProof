@@ -7,6 +7,7 @@ type metrics struct {
 	requests *prometheus.CounterVec
 	duration *prometheus.HistogramVec
 	uploads  *prometheus.CounterVec
+	reviews  *prometheus.CounterVec
 }
 
 func newMetrics(reg *prometheus.Registry) *metrics {
@@ -21,8 +22,11 @@ func newMetrics(reg *prometheus.Registry) *metrics {
 		uploads: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Name: "pp_uploads_total", Help: "Upload outcomes (created, deduplicated, rejected_<code>).",
 		}, []string{"result"}),
+		reviews: prometheus.NewCounterVec(prometheus.CounterOpts{
+			Name: "pp_reviews_total", Help: "Review decisions (accept, edit, not_present, sign_off, conflict).",
+		}, []string{"action"}),
 	}
-	reg.MustRegister(m.requests, m.duration, m.uploads,
+	reg.MustRegister(m.requests, m.duration, m.uploads, m.reviews,
 		prometheus.NewGoCollector(), prometheus.NewProcessCollector(prometheus.ProcessCollectorOpts{}))
 	return m
 }

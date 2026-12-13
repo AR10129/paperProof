@@ -4,20 +4,24 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/prometheus/client_golang/prometheus"
 
 	"paperproof/api/internal/blob"
 	"paperproof/api/internal/config"
 	"paperproof/api/internal/httpapi"
 	"paperproof/api/internal/store"
 	"paperproof/api/internal/telemetry"
+	"paperproof/api/internal/webhook"
 )
 
 var version = "dev" // set with -ldflags at build time
@@ -83,17 +87,36 @@ func run(log *slog.Logger) error {
 		return err
 	}
 
+	db := &store.DB{Pool: pool}
+	reg := prometheus.NewRegistry()
+	var sealer *webhook.Sealer
+	if cfg.SecretKey == "" {
+		log.Warn("PP_SECRET_KEY is not set: webhooks are off")
+	} else if sealer, err = webhook.NewSealer(cfg.SecretKey); err != nil {
+		return fmt.Errorf("PP_SECRET_KEY: %w", err)
+	}
+
 	srv := &http.Server{
 		Addr: cfg.HTTPAddr,
 		Handler: httpapi.New(httpapi.Options{
-			DB: &store.DB{Pool: pool}, Blob: bs, Log: log, MaxUploadMB: cfg.MaxUploadMB,
+			DB: db, Blob: bs, Log: log, MaxUploadMB: cfg.MaxUploadMB,
 			MaxConcurrentUploads: cfg.MaxConcurrentUploads, TrustedProxies: cfg.TrustedProxies,
+			Registry: reg, InsecureCookies: cfg.InsecureCookies, Sealer: sealer, WebhookPrivate: cfg.WebhookPrivate,
 		}).Handler(),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       5 * time.Minute, // large uploads on slow links
 		WriteTimeout:      5 * time.Minute,
 		IdleTimeout:       2 * time.Minute,
 		MaxHeaderBytes:    64 << 10,
+	}
+
+	var background sync.WaitGroup
+	defer background.Wait()
+	sendCtx, stopSending := context.WithCancel(ctx)
+	defer stopSending() // before Wait: deferred calls run last to first
+	if sealer != nil {
+		d := webhook.NewDispatcher(db, sealer, log, reg, cfg.WebhookPrivate)
+		background.Go(func() { d.Run(sendCtx, 2*time.Second) })
 	}
 
 	errCh := make(chan error, 1)

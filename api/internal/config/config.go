@@ -25,6 +25,9 @@ type Config struct {
 	TrustedProxies       []netip.Prefix // peers whose X-Forwarded-For is believed
 	ShutdownTimeout      time.Duration
 	OTLPEndpoint         string // empty disables trace export
+	SecretKey            string // encrypts webhook secrets; empty turns webhooks off
+	InsecureCookies      bool   // development only: session cookie over plain HTTP
+	WebhookPrivate       bool   // development only: webhooks to http:// and private addresses
 }
 
 func Load() (Config, error) {
@@ -37,8 +40,17 @@ func Load() (Config, error) {
 		S3Bucket:        getenv("PP_S3_BUCKET", "paperproof"),
 		ShutdownTimeout: 15 * time.Second,
 		OTLPEndpoint:    os.Getenv("OTEL_EXPORTER_OTLP_ENDPOINT"),
+		SecretKey:       os.Getenv("PP_SECRET_KEY"),
 	}
 	var err error
+	for name, into := range map[string]*bool{
+		"PP_INSECURE_COOKIES":      &c.InsecureCookies,
+		"PP_WEBHOOK_ALLOW_PRIVATE": &c.WebhookPrivate,
+	} {
+		if *into, err = strconv.ParseBool(getenv(name, "false")); err != nil {
+			return c, fmt.Errorf("%s: %w", name, err)
+		}
+	}
 	if c.S3UseSSL, err = strconv.ParseBool(getenv("PP_S3_USE_SSL", "false")); err != nil {
 		return c, fmt.Errorf("PP_S3_USE_SSL: %w", err)
 	}

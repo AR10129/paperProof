@@ -49,7 +49,8 @@ def ir(*pages: str) -> dict[str, Any]:
                     "spans": [],
                 }
             )
-    meta = [{"page_no": n, "width": 595, "height": 842} for n in range(1, len(pages) + 1)]
+    page = {"width": 595, "height": 842, "page_kind": "native_text"}
+    meta = [{"page_no": n, **page} for n in range(1, len(pages) + 1)]
     return {"pages": meta, "blocks": blocks, "tables": []}
 
 

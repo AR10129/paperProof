@@ -61,6 +61,7 @@ class StageContext:
     llm: LLMClient | None = None
     llm_price: Price | None = None
     llm_budget_usd: Decimal = Decimal(0)  # set per job, from the tenant's settings
+    review_threshold: float | None = None  # set per job; None: the calibrated one
 
     def metered_llm(self) -> MeteredClient:
         if self.llm is None or self.llm_price is None:

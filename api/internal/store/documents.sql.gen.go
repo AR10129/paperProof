@@ -111,8 +111,8 @@ func (q *Queries) GetTenantSettings(ctx context.Context, tenantID string) (Tenan
 }
 
 const insertAudit = `-- name: InsertAudit :exec
-INSERT INTO audit_log (tenant_id, actor_type, actor_id, action, target_type, target_id, after, ip)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+INSERT INTO audit_log (tenant_id, actor_type, actor_id, action, target_type, target_id, before, after, ip)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 `
 
 type InsertAuditParams struct {
@@ -122,6 +122,7 @@ type InsertAuditParams struct {
 	Action     string      `json:"action"`
 	TargetType string      `json:"target_type"`
 	TargetID   string      `json:"target_id"`
+	Before     []byte      `json:"before"`
 	After      []byte      `json:"after"`
 	Ip         *netip.Addr `json:"ip"`
 }
@@ -134,6 +135,7 @@ func (q *Queries) InsertAudit(ctx context.Context, arg InsertAuditParams) error 
 		arg.Action,
 		arg.TargetType,
 		arg.TargetID,
+		arg.Before,
 		arg.After,
 		arg.Ip,
 	)
@@ -291,8 +293,16 @@ func (q *Queries) ListDocuments(ctx context.Context, arg ListDocumentsParams) ([
 }
 
 const listExtractionsForDocument = `-- name: ListExtractionsForDocument :many
-SELECT e.sub_document_id, e.field, e.value, e.raw_value, e.status, e.confidence, e.problems, e.evidence, e.origin
+SELECT e.sub_document_id, e.id, e.field, e.value, e.raw_value, e.status, e.confidence, e.problems, e.evidence,
+       e.origin, e.route, e.review_reasons, e.final_value, e.final_source, e.version,
+       coalesce(r.action, '')::text AS review_action, coalesce(r.reviewer_id, '')::text AS reviewer_id,
+       coalesce(u.email::text, k.name, '')::text AS reviewer_name,
+       r.created_at AS reviewed_at
 FROM extractions e JOIN sub_documents s ON s.id = e.sub_document_id
+LEFT JOIN LATERAL (SELECT action, reviewer_id, created_at FROM reviews
+                   WHERE extraction_id = e.id ORDER BY created_at DESC, id DESC LIMIT 1) r ON true
+LEFT JOIN users u ON u.id = r.reviewer_id
+LEFT JOIN api_keys k ON k.id = r.reviewer_id
 WHERE e.tenant_id = $1 AND s.document_id = $2
 ORDER BY e.sub_document_id, e.field
 `
@@ -303,15 +313,25 @@ type ListExtractionsForDocumentParams struct {
 }
 
 type ListExtractionsForDocumentRow struct {
-	SubDocumentID string        `json:"sub_document_id"`
-	Field         string        `json:"field"`
-	Value         []byte        `json:"value"`
-	RawValue      []byte        `json:"raw_value"`
-	Status        string        `json:"status"`
-	Confidence    pgtype.Float4 `json:"confidence"`
-	Problems      []string      `json:"problems"`
-	Evidence      []byte        `json:"evidence"`
-	Origin        []byte        `json:"origin"`
+	SubDocumentID string             `json:"sub_document_id"`
+	ID            string             `json:"id"`
+	Field         string             `json:"field"`
+	Value         []byte             `json:"value"`
+	RawValue      []byte             `json:"raw_value"`
+	Status        string             `json:"status"`
+	Confidence    pgtype.Float4      `json:"confidence"`
+	Problems      []string           `json:"problems"`
+	Evidence      []byte             `json:"evidence"`
+	Origin        []byte             `json:"origin"`
+	Route         pgtype.Text        `json:"route"`
+	ReviewReasons []string           `json:"review_reasons"`
+	FinalValue    []byte             `json:"final_value"`
+	FinalSource   pgtype.Text        `json:"final_source"`
+	Version       int32              `json:"version"`
+	ReviewAction  string             `json:"review_action"`
+	ReviewerID    string             `json:"reviewer_id"`
+	ReviewerName  string             `json:"reviewer_name"`
+	ReviewedAt    pgtype.Timestamptz `json:"reviewed_at"`
 }
 
 func (q *Queries) ListExtractionsForDocument(ctx context.Context, arg ListExtractionsForDocumentParams) ([]ListExtractionsForDocumentRow, error) {
@@ -325,6 +345,7 @@ func (q *Queries) ListExtractionsForDocument(ctx context.Context, arg ListExtrac
 		var i ListExtractionsForDocumentRow
 		if err := rows.Scan(
 			&i.SubDocumentID,
+			&i.ID,
 			&i.Field,
 			&i.Value,
 			&i.RawValue,
@@ -333,6 +354,15 @@ func (q *Queries) ListExtractionsForDocument(ctx context.Context, arg ListExtrac
 			&i.Problems,
 			&i.Evidence,
 			&i.Origin,
+			&i.Route,
+			&i.ReviewReasons,
+			&i.FinalValue,
+			&i.FinalSource,
+			&i.Version,
+			&i.ReviewAction,
+			&i.ReviewerID,
+			&i.ReviewerName,
+			&i.ReviewedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -537,7 +567,8 @@ func (q *Queries) ListPagesForDocument(ctx context.Context, arg ListPagesForDocu
 }
 
 const listSubDocuments = `-- name: ListSubDocuments :many
-SELECT id, page_start, page_end, doc_type, doc_type_confidence, doc_type_source, versions, structure
+SELECT id, page_start, page_end, doc_type, doc_type_confidence, doc_type_source, versions, structure,
+       status, sign_off_reasons, signed_off_by, signed_off_at, version
 FROM sub_documents WHERE tenant_id = $1 AND document_id = $2
 ORDER BY page_start, id
 `
@@ -548,14 +579,19 @@ type ListSubDocumentsParams struct {
 }
 
 type ListSubDocumentsRow struct {
-	ID                string  `json:"id"`
-	PageStart         int32   `json:"page_start"`
-	PageEnd           int32   `json:"page_end"`
-	DocType           string  `json:"doc_type"`
-	DocTypeConfidence float32 `json:"doc_type_confidence"`
-	DocTypeSource     string  `json:"doc_type_source"`
-	Versions          []byte  `json:"versions"`
-	Structure         []byte  `json:"structure"`
+	ID                string             `json:"id"`
+	PageStart         int32              `json:"page_start"`
+	PageEnd           int32              `json:"page_end"`
+	DocType           string             `json:"doc_type"`
+	DocTypeConfidence float32            `json:"doc_type_confidence"`
+	DocTypeSource     string             `json:"doc_type_source"`
+	Versions          []byte             `json:"versions"`
+	Structure         []byte             `json:"structure"`
+	Status            string             `json:"status"`
+	SignOffReasons    []string           `json:"sign_off_reasons"`
+	SignedOffBy       pgtype.Text        `json:"signed_off_by"`
+	SignedOffAt       pgtype.Timestamptz `json:"signed_off_at"`
+	Version           int32              `json:"version"`
 }
 
 func (q *Queries) ListSubDocuments(ctx context.Context, arg ListSubDocumentsParams) ([]ListSubDocumentsRow, error) {
@@ -576,6 +612,11 @@ func (q *Queries) ListSubDocuments(ctx context.Context, arg ListSubDocumentsPara
 			&i.DocTypeSource,
 			&i.Versions,
 			&i.Structure,
+			&i.Status,
+			&i.SignOffReasons,
+			&i.SignedOffBy,
+			&i.SignedOffAt,
+			&i.Version,
 		); err != nil {
 			return nil, err
 		}

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -12,13 +13,29 @@ import (
 	"paperproof/api/internal/store"
 )
 
+// reviewDTO is what a person decided about a field.
+type reviewDTO struct {
+	State    string          `json:"state"` // accepted | corrected | not_present
+	By       string          `json:"by"`
+	ByName   string          `json:"by_name"`
+	At       *time.Time      `json:"at"`
+	Original json.RawMessage `json:"original"` // the value of the pipeline
+}
+
 type fieldDTO struct {
+	ID         string          `json:"id"`
+	Version    int32           `json:"version"` // send it back with a review
 	Value      json.RawMessage `json:"value"`
 	RawValue   json.RawMessage `json:"raw_value"`
 	Status     string          `json:"status"`
-	Confidence *float32        `json:"confidence"` // null until scoring exists (M7)
-	Problems   []string        `json:"problems"`
-	Evidence   json.RawMessage `json:"evidence"`
+	Confidence *float32        `json:"confidence"` // null: not calibrated for this pipeline version
+	Route      *string         `json:"route"`      // auto_accepted | needs_review
+	Reasons    []string        `json:"review_reasons"`
+	// Settled fields have a final value: accepted by the threshold or decided by a person.
+	Settled  bool            `json:"settled"`
+	Review   *reviewDTO      `json:"review"`
+	Problems []string        `json:"problems"`
+	Evidence json.RawMessage `json:"evidence"`
 	// Contracts: the part of the file the value is from, and the earlier text it replaced.
 	Origin json.RawMessage `json:"origin"`
 }
@@ -31,6 +48,13 @@ type flagDTO struct {
 	Evidence json.RawMessage `json:"evidence"`
 }
 
+// signOffDTO: some findings are about the whole document. With reasons, a person must confirm it.
+type signOffDTO struct {
+	Reasons []string   `json:"reasons"`
+	By      *string    `json:"by"`
+	At      *time.Time `json:"at"`
+}
+
 // subDocumentDTO is one logical document: a file can hold several.
 type subDocumentDTO struct {
 	ID                string              `json:"id"`
@@ -39,6 +63,9 @@ type subDocumentDTO struct {
 	DocType           string              `json:"doc_type"`
 	DocTypeConfidence float32             `json:"doc_type_confidence"`
 	DocTypeSource     string              `json:"doc_type_source"`
+	Status            string              `json:"status"`
+	SignOff           signOffDTO          `json:"sign_off"`
+	Version           int32               `json:"version"` // send it back with a sign-off
 	PipelineVersions  json.RawMessage     `json:"pipeline_versions"`
 	Fields            map[string]fieldDTO `json:"fields"`
 	LineItems         []json.RawMessage   `json:"line_items"`
@@ -54,8 +81,32 @@ func rawOrNull(b []byte) json.RawMessage {
 	return b
 }
 
-// resultReady: validate is the last stage until scoring and review exist (M7).
-func resultReady(status string) bool { return status == "validated" || status == "finalized" }
+// resultReady: `needs_review` has a result that is not final yet. `validated` is how documents
+// ended before scoring existed (M7).
+func resultReady(status string) bool {
+	return status == "finalized" || status == needsReview || status == "validated"
+}
+
+func toField(f store.ListExtractionsForDocumentRow) fieldDTO {
+	d := fieldDTO{ID: f.ID, Version: f.Version, Value: rawOrNull(f.Value), RawValue: rawOrNull(f.RawValue), Status: f.Status,
+		Problems: f.Problems, Evidence: f.Evidence, Origin: rawOrNull(f.Origin), Route: textPtr(f.Route),
+		Reasons: f.ReviewReasons, Settled: f.FinalSource.Valid}
+	if f.Confidence.Valid {
+		d.Confidence = &f.Confidence.Float32
+	}
+	if f.ReviewAction != "" {
+		state := map[string]string{actionAccept: "accepted", actionEdit: "corrected", actionNotPresent: "not_present"}[f.ReviewAction]
+		d.Review = &reviewDTO{State: state, By: f.ReviewerID, ByName: f.ReviewerName, At: tsPtr(f.ReviewedAt),
+			Original: rawOrNull(f.Value)}
+	}
+	if f.FinalSource.Valid { // a person's word counts for the status too
+		d.Value = rawOrNull(f.FinalValue)
+		if d.Status = "found"; f.FinalValue == nil {
+			d.Status = "not_found"
+		}
+	}
+	return d
+}
 
 func loadSubDocuments(ctx context.Context, q *store.Queries, tenant, doc string) ([]*subDocumentDTO, error) {
 	subs, err := q.ListSubDocuments(ctx, store.ListSubDocumentsParams{TenantID: tenant, DocumentID: doc})
@@ -80,19 +131,16 @@ func loadSubDocuments(ctx context.Context, q *store.Queries, tenant, doc string)
 		d := &subDocumentDTO{
 			ID: s.ID, PageStart: s.PageStart, PageEnd: s.PageEnd, DocType: s.DocType,
 			DocTypeConfidence: s.DocTypeConfidence, DocTypeSource: s.DocTypeSource, PipelineVersions: s.Versions,
-			Fields: map[string]fieldDTO{}, LineItems: []json.RawMessage{}, Flags: []flagDTO{}, Structure: s.Structure,
+			Status: s.Status, Version: s.Version,
+			SignOff: signOffDTO{Reasons: s.SignOffReasons, By: textPtr(s.SignedOffBy), At: tsPtr(s.SignedOffAt)},
+			Fields:  map[string]fieldDTO{}, LineItems: []json.RawMessage{}, Flags: []flagDTO{}, Structure: s.Structure,
 		}
 		out, byID[s.ID] = append(out, d), d
 	}
 	// A re-run can replace sub-documents between these queries: skip rows of one not listed above.
 	for _, f := range fields {
-		dto := fieldDTO{Value: rawOrNull(f.Value), RawValue: rawOrNull(f.RawValue), Status: f.Status,
-			Problems: f.Problems, Evidence: f.Evidence, Origin: rawOrNull(f.Origin)}
-		if f.Confidence.Valid {
-			dto.Confidence = &f.Confidence.Float32
-		}
 		if d := byID[f.SubDocumentID]; d != nil {
-			d.Fields[f.Field] = dto
+			d.Fields[f.Field] = toField(f)
 		}
 	}
 	for _, l := range items {
@@ -109,7 +157,7 @@ func loadSubDocuments(ctx context.Context, q *store.Queries, tenant, doc string)
 	return out, nil
 }
 
-// handleGetResult returns the extracted fields, line items and flags (409 until validated).
+// handleGetResult returns the extracted fields, line items and flags (409 until there are any).
 func (s *Server) handleGetResult(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	p := principal(ctx)

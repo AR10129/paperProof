@@ -1,0 +1,522 @@
+{
+ "version": "confidence.v1",
+ "features": "features.v2",
+ "calibrated_for": {
+  "extractor": "rules-baseline",
+  "rules": "rules.v6",
+  "schema": "contract.v2, invoice.v1, receipt.v1",
+  "validate": "validate.v2"
+ },
+ "target_precision": 0.98,
+ "thresholds": {
+  "contract": null,
+  "invoice": null,
+  "receipt": null
+ },
+ "groups": {
+  "contract/absent": {
+   "features": [
+    "ocr_doc",
+    "scanned",
+    "filled",
+    "long_doc",
+    "hint"
+   ],
+   "mean": [
+    1.0,
+    0.002392,
+    0.274107,
+    0.653952,
+    0.117113
+   ],
+   "scale": [
+    1.0,
+    0.013915,
+    0.172768,
+    0.42313,
+    0.248496
+   ],
+   "weights": [
+    0.0,
+    -0.18893,
+    -0.033519,
+    -0.735642,
+    -0.64209
+   ],
+   "prior_weight": 2.883009,
+   "bias": -3.747438,
+   "prior": {
+    "assignment": 3.1061,
+    "audit_rights": 2.7183,
+    "change_of_control": 2.3224,
+    "covenant_not_to_sue": 1.9512,
+    "effective_date": 2.8034,
+    "exclusivity": 2.1342,
+    "expiration_date": 2.7183,
+    "governing_law": 1.5994,
+    "insurance": 3.5264,
+    "ip_assignment": 2.2875,
+    "liability_cap": 3.3787,
+    "license_grant": 3.3381,
+    "minimum_commitment": 2.2513,
+    "no_solicit_employees": 3.5264,
+    "non_compete": 2.6821,
+    "parties": 0.3915,
+    "renewal_notice_days": 2.2513,
+    "renewal_term": 3.4177,
+    "revenue_share": 2.0919,
+    "right_of_first_refusal": 2.7869,
+    "term": 2.056,
+    "termination_for_convenience": 3.2517,
+    "title": 0.6325,
+    "uncapped_liability": 3.5264,
+    "warranty_duration": 2.7869
+   },
+   "default_prior": 2.3671,
+   "n": 418,
+   "calibration": {
+    "kind": "isotonic",
+    "x": [
+     0.203486,
+     0.39739,
+     0.671165,
+     0.814696,
+     0.911815,
+     0.963653,
+     0.988811,
+     0.995134,
+     0.997816
+    ],
+    "y": [
+     0.125,
+     0.5,
+     0.7647,
+     0.8537,
+     0.8784,
+     0.9205,
+     0.9437,
+     0.9437,
+     0.9895
+    ]
+   }
+  },
+  "contract/value": {
+   "features": [
+    "ocr_min",
+    "ocr_mean",
+    "scanned",
+    "grounding",
+    "flagged",
+    "repeated",
+    "adds_up",
+    "parts",
+    "length",
+    "digits",
+    "filled",
+    "long_doc",
+    "clause"
+   ],
+   "mean": [
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.292517,
+    0.0,
+    0.22299,
+    3.934401,
+    0.079604,
+    0.363291,
+    0.850543,
+    2.61716
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.454918,
+    1.0,
+    0.372998,
+    1.53581,
+    0.144348,
+    0.143641,
+    0.284412,
+    2.515713
+   ],
+   "weights": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.10475,
+    0.0,
+    0.01098,
+    -1.505548,
+    -0.736825,
+    0.592249,
+    -0.223655,
+    1.334943
+   ],
+   "prior_weight": 1.36553,
+   "bias": 0.634603,
+   "prior": {
+    "assignment": 0.955,
+    "audit_rights": 0.6924,
+    "change_of_control": 0.8201,
+    "covenant_not_to_sue": 0.5791,
+    "effective_date": 1.1055,
+    "exclusivity": 0.1962,
+    "expiration_date": 1.4459,
+    "governing_law": 3.0845,
+    "insurance": 1.0353,
+    "ip_assignment": 0.9335,
+    "liability_cap": 1.3625,
+    "license_grant": 1.43,
+    "minimum_commitment": 0.0947,
+    "no_solicit_employees": 1.4459,
+    "non_compete": 0.4984,
+    "parties": 0.3871,
+    "renewal_notice_days": 1.4459,
+    "renewal_term": 1.6808,
+    "revenue_share": 0.0736,
+    "right_of_first_refusal": 0.8201,
+    "term": 1.4932,
+    "termination_for_convenience": 0.765,
+    "title": 1.2523,
+    "uncapped_liability": 0.6924,
+    "warranty_duration": 1.2517
+   },
+   "default_prior": 1.0104,
+   "n": 294,
+   "calibration": {
+    "kind": "platt",
+    "a": 0.844973,
+    "b": 0.076221
+   }
+  },
+  "invoice/absent": {
+   "features": [
+    "ocr_doc",
+    "scanned",
+    "filled",
+    "long_doc",
+    "hint"
+   ],
+   "mean": [
+    0.965558,
+    0.579545,
+    0.55202,
+    0.065964,
+    0.030303
+   ],
+   "scale": [
+    0.056318,
+    0.493632,
+    0.270343,
+    0.160219,
+    0.17142
+   ],
+   "weights": [
+    0.624758,
+    0.229639,
+    1.084827,
+    0.717759,
+    -0.158756
+   ],
+   "prior_weight": 1.98596,
+   "bias": -0.63168,
+   "prior": {
+    "amount_due": 2.5378,
+    "currency": -0.7332,
+    "customer_address": -1.0045,
+    "customer_name": -1.1685,
+    "due_date": 0.7665,
+    "invoice_date": -0.467,
+    "invoice_number": 0.8253,
+    "payment_terms": 0.9999,
+    "po_number": 1.5834,
+    "subtotal": -0.8082,
+    "tax_total": 0.841,
+    "total_amount": -0.378,
+    "vendor_address": -0.3597,
+    "vendor_tax_id": 0.4908
+   },
+   "default_prior": 0.4749,
+   "n": 264,
+   "calibration": {
+    "kind": "platt",
+    "a": 0.960676,
+    "b": -0.216991
+   }
+  },
+  "invoice/value": {
+   "features": [
+    "ocr_min",
+    "ocr_mean",
+    "scanned",
+    "grounding",
+    "flagged",
+    "repeated",
+    "adds_up",
+    "parts",
+    "length",
+    "digits",
+    "filled",
+    "long_doc",
+    "clause"
+   ],
+   "mean": [
+    0.991589,
+    0.993049,
+    0.460452,
+    0.999093,
+    0.021186,
+    0.155367,
+    0.170904,
+    0.118647,
+    2.601777,
+    0.437541,
+    0.752542,
+    0.085678,
+    0.0
+   ],
+   "scale": [
+    0.029586,
+    0.023462,
+    0.498433,
+    0.01443,
+    0.144005,
+    0.362254,
+    0.376425,
+    0.309794,
+    0.674946,
+    0.344136,
+    0.158683,
+    0.20264,
+    1.0
+   ],
+   "weights": [
+    0.664449,
+    -0.223189,
+    -0.487977,
+    0.184572,
+    -0.076425,
+    -0.193765,
+    0.678033,
+    -0.265735,
+    0.088452,
+    -0.12843,
+    0.982846,
+    0.041459,
+    0.0
+   ],
+   "prior_weight": 1.292977,
+   "bias": 0.301253,
+   "prior": {
+    "amount_due": 3.0257,
+    "currency": 4.5342,
+    "customer_address": 2.6828,
+    "customer_name": 2.3766,
+    "due_date": 4.3125,
+    "invoice_date": 4.5827,
+    "invoice_number": 3.3995,
+    "payment_terms": 3.0372,
+    "po_number": 3.9412,
+    "subtotal": 3.567,
+    "tax_total": 2.9649,
+    "total_amount": 3.5076,
+    "vendor_address": 1.5218,
+    "vendor_name": 1.6114,
+    "vendor_tax_id": 2.1194
+   },
+   "default_prior": 2.6696,
+   "n": 708,
+   "calibration": {
+    "kind": "isotonic",
+    "x": [
+     0.000394,
+     0.068587,
+     0.459805,
+     0.712071,
+     0.807098,
+     0.897318,
+     0.942639,
+     0.954892,
+     0.987222,
+     0.998792
+    ],
+    "y": [
+     0.1667,
+     0.4444,
+     0.6522,
+     0.7,
+     0.75,
+     0.8495,
+     0.8495,
+     0.9302,
+     0.9787,
+     0.9943
+    ]
+   }
+  },
+  "receipt/absent": {
+   "features": [
+    "ocr_doc",
+    "scanned",
+    "filled",
+    "long_doc",
+    "hint"
+   ],
+   "mean": [
+    0.975763,
+    1.0,
+    0.483333,
+    0.0,
+    0.2
+   ],
+   "scale": [
+    0.028899,
+    1.0,
+    0.18733,
+    1.0,
+    0.4
+   ],
+   "weights": [
+    0.626261,
+    0.0,
+    -0.036961,
+    0.0,
+    -0.603167
+   ],
+   "prior_weight": 1.473317,
+   "bias": -0.325538,
+   "prior": {
+    "date": -1.3021,
+    "merchant_address": -1.9389,
+    "subtotal": 0.2868,
+    "tax_total": 0.7858,
+    "total_amount": -1.4073
+   },
+   "default_prior": -0.2915,
+   "n": 150,
+   "calibration": {
+    "kind": "platt",
+    "a": 0.819167,
+    "b": 0.006414
+   }
+  },
+  "receipt/value": {
+   "features": [
+    "ocr_min",
+    "ocr_mean",
+    "scanned",
+    "grounding",
+    "flagged",
+    "repeated",
+    "adds_up",
+    "parts",
+    "length",
+    "digits",
+    "filled",
+    "long_doc",
+    "clause"
+   ],
+   "mean": [
+    0.977306,
+    0.98366,
+    1.0,
+    0.999584,
+    0.210402,
+    0.250591,
+    0.224586,
+    0.188868,
+    2.636156,
+    0.533924,
+    0.745863,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.060579,
+    0.037011,
+    1.0,
+    0.008547,
+    0.407594,
+    0.433353,
+    0.41731,
+    0.430012,
+    0.892212,
+    0.344192,
+    0.151927,
+    1.0,
+    1.0
+   ],
+   "weights": [
+    0.137127,
+    0.16432,
+    0.0,
+    -0.154788,
+    -0.603641,
+    0.200651,
+    0.370823,
+    -0.606312,
+    0.615814,
+    0.474232,
+    0.197444,
+    0.0,
+    0.0
+   ],
+   "prior_weight": 1.047415,
+   "bias": 0.257742,
+   "prior": {
+    "date": 1.7913,
+    "merchant_address": 0.3218,
+    "merchant_name": 1.4432,
+    "subtotal": 2.685,
+    "tax_total": 2.293,
+    "total_amount": 2.5571
+   },
+   "default_prior": 1.6758,
+   "n": 423,
+   "calibration": {
+    "kind": "isotonic",
+    "x": [
+     0.128915,
+     0.327721,
+     0.468933,
+     0.61618,
+     0.761688,
+     0.79381,
+     0.834345,
+     0.872424,
+     0.912761,
+     0.922546,
+     0.944966,
+     0.963933,
+     0.98012,
+     0.99205
+    ],
+    "y": [
+     0.1667,
+     0.2,
+     0.5455,
+     0.625,
+     0.625,
+     0.7941,
+     0.8333,
+     0.8519,
+     0.8519,
+     0.8667,
+     0.9275,
+     0.9275,
+     0.9583,
+     0.9643
+    ]
+   }
+  }
+ }
+}

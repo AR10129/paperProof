@@ -38,17 +38,26 @@ ON CONFLICT (idempotency_key) DO NOTHING
 RETURNING id;
 
 -- name: InsertAudit :exec
-INSERT INTO audit_log (tenant_id, actor_type, actor_id, action, target_type, target_id, after, ip)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+INSERT INTO audit_log (tenant_id, actor_type, actor_id, action, target_type, target_id, before, after, ip)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);
 
 -- name: ListSubDocuments :many
-SELECT id, page_start, page_end, doc_type, doc_type_confidence, doc_type_source, versions, structure
+SELECT id, page_start, page_end, doc_type, doc_type_confidence, doc_type_source, versions, structure,
+       status, sign_off_reasons, signed_off_by, signed_off_at, version
 FROM sub_documents WHERE tenant_id = $1 AND document_id = $2
 ORDER BY page_start, id;
 
 -- name: ListExtractionsForDocument :many
-SELECT e.sub_document_id, e.field, e.value, e.raw_value, e.status, e.confidence, e.problems, e.evidence, e.origin
+SELECT e.sub_document_id, e.id, e.field, e.value, e.raw_value, e.status, e.confidence, e.problems, e.evidence,
+       e.origin, e.route, e.review_reasons, e.final_value, e.final_source, e.version,
+       coalesce(r.action, '')::text AS review_action, coalesce(r.reviewer_id, '')::text AS reviewer_id,
+       coalesce(u.email::text, k.name, '')::text AS reviewer_name,
+       r.created_at AS reviewed_at
 FROM extractions e JOIN sub_documents s ON s.id = e.sub_document_id
+LEFT JOIN LATERAL (SELECT action, reviewer_id, created_at FROM reviews
+                   WHERE extraction_id = e.id ORDER BY created_at DESC, id DESC LIMIT 1) r ON true
+LEFT JOIN users u ON u.id = r.reviewer_id
+LEFT JOIN api_keys k ON k.id = r.reviewer_id
 WHERE e.tenant_id = $1 AND s.document_id = $2
 ORDER BY e.sub_document_id, e.field;
 

@@ -115,6 +115,14 @@ def llm_budget(conn: psycopg.Connection[Any], job: Job) -> Decimal:
     return Decimal(row["left_usd"]) if row else Decimal(0)
 
 
+def review_threshold(conn: psycopg.Connection[Any], job: Job) -> float | None:
+    """The tenant's own threshold, or None for the calibrated one."""
+    with tenant_tx(conn, job.tenant_id) as cur:
+        cur.execute("SELECT review_threshold FROM tenant_settings WHERE tenant_id = %s", (job.tenant_id,))
+        row = cur.fetchone()
+    return float(row["review_threshold"]) if row and row["review_threshold"] is not None else None
+
+
 def set_document_status(conn: psycopg.Connection[Any], job: Job, worker_id: str, status: str) -> None:
     """Mark the document as being processed by this stage (guarded by our lease)."""
     if not job.document_id:

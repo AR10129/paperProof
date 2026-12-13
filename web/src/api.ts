@@ -1,5 +1,13 @@
-// Thin client for the paperProof API. M1 uses an API key held in sessionStorage;
-// M7 replaces this with username/password sessions (HttpOnly cookie).
+// Thin client for the paperProof API. The browser signs in with a session cookie that scripts cannot
+// read; programs use API keys.
+
+export interface Me {
+  actor_type: "user" | "api_key";
+  id: string;
+  email?: string;
+  role?: "viewer" | "reviewer" | "admin";
+  scopes: string[];
+}
 
 export interface DocumentSummary {
   id: string;
@@ -43,12 +51,34 @@ export interface DocumentDetail {
   pages: Page[];
 }
 
+export interface Evidence {
+  page: number | null;
+  /** x0, y0, x1, y1 in the units of the page size. */
+  bbox: [number, number, number, number] | null;
+  quote: string;
+}
+
+export interface Review {
+  state: "accepted" | "corrected" | "not_present";
+  by: string;
+  by_name: string;
+  at: string;
+  original: unknown;
+}
+
 export interface Field {
+  id: string;
+  version: number;
   value: unknown;
   raw_value: unknown;
   status: "found" | "not_found" | "ambiguous";
+  confidence: number | null;
+  route: "auto_accepted" | "needs_review" | null;
+  review_reasons: string[];
+  settled: boolean;
+  review: Review | null;
   problems: string[];
-  evidence: { page: number | null; quote: string }[];
+  evidence: Evidence[];
   /** Contracts: where the value is from, and the earlier text an amendment replaced. */
   origin: (Origin & { replaces?: Origin & { value: unknown } }) | null;
 }
@@ -74,66 +104,138 @@ export interface LineItem {
   amount: unknown;
 }
 
+export interface Flag {
+  code: string;
+  severity: "low" | "medium" | "high";
+  message: string;
+  fields: string[];
+  evidence: Evidence[];
+}
+
 export interface SubDocument {
   id: string;
   page_start: number;
   page_end: number;
   doc_type: string;
   doc_type_confidence: number;
+  status: string;
+  version: number;
+  sign_off: { reasons: string[]; by: string | null; at: string | null };
   fields: Record<string, Field>;
   line_items: LineItem[];
   structure: Part[];
-  flags: { code: string; severity: "low" | "medium" | "high"; message: string }[];
+  flags: Flag[];
+}
+
+export interface Result {
+  document_id: string;
+  status: string;
+  documents: SubDocument[];
+}
+
+export interface QueueItem {
+  id: string;
+  document_id: string;
+  original_filename: string;
+  doc_type: string;
+  page_start: number;
+  page_end: number;
+  open_fields: number;
+  needs_sign_off: boolean;
+  created_at: string;
+}
+
+export interface Settings {
+  review_threshold: number | null;
+  max_cost_usd_per_doc: number;
+  max_file_mb: number;
+  max_pages: number;
+  version: number;
+}
+
+export interface Webhook {
+  id: string;
+  url: string;
+  active: boolean;
+  created_at: string;
+  secret?: string;
+}
+
+export interface Delivery {
+  id: string;
+  document_id: string | null;
+  status: "pending" | "delivered" | "dead";
+  attempts: number;
+  next_attempt_at: string | null;
+  last_status: number | null;
+  last_error: string | null;
+  created_at: string;
 }
 
 export class ApiError extends Error {
-  constructor(public status: number, public code: string, message: string) {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+    /** 409 on a review: the field as it is stored now. */
+    public current?: Field,
+  ) {
     super(message);
   }
 }
 
-const KEY = "pp_api_key";
-export const getKey = () => sessionStorage.getItem(KEY) ?? "";
-export const setKey = (k: string) => sessionStorage.setItem(KEY, k.trim());
+export const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(path, {
-    ...init,
-    headers: { ...(init.headers ?? {}), Authorization: `Bearer ${getKey()}` },
-  });
-  const body = await res.json().catch(() => ({}));
+  const res = await fetch(path, { credentials: "same-origin", ...init });
+  const body = res.status === 204 ? {} : await res.json().catch(() => ({}));
   if (!res.ok) {
     const e = body?.error ?? {};
-    throw new ApiError(res.status, e.code ?? "error", e.message ?? res.statusText);
+    throw new ApiError(res.status, e.code ?? "error", e.message ?? res.statusText, body?.current);
   }
   return body as T;
 }
 
+const send = <T,>(method: string, path: string, body?: unknown) =>
+  call<T>(path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+const id = encodeURIComponent;
+
+export const me = () => call<Me>("/v1/session");
+export const login = (email: string, password: string) => send<Me>("POST", "/v1/session", { email, password });
+export const logout = () => send<void>("DELETE", "/v1/session");
+
 export const listDocuments = () =>
   call<{ documents: DocumentSummary[] }>("/v1/documents?limit=100").then((r) => r.documents);
-
-export const getDocument = (id: string) => call<DocumentDetail>(`/v1/documents/${encodeURIComponent(id)}`);
-
-export const getResult = (id: string) =>
-  call<{ documents: SubDocument[] }>(`/v1/documents/${encodeURIComponent(id)}/result`).then((r) => r.documents);
-
-/** The parse output (Document IR v1) as a Blob, fetched with the API key. */
-export async function getIR(id: string): Promise<Blob> {
-  const res = await fetch(`/v1/documents/${encodeURIComponent(id)}/ir`, {
-    headers: { Authorization: `Bearer ${getKey()}` },
-  });
-  if (!res.ok) {
-    const e = (await res.json().catch(() => ({})))?.error ?? {};
-    throw new ApiError(res.status, e.code ?? "error", e.message ?? res.statusText);
-  }
-  return res.blob();
-}
+export const getDocument = (doc: string) => call<DocumentDetail>(`/v1/documents/${id(doc)}`);
+export const getResult = (doc: string) => call<Result>(`/v1/documents/${id(doc)}/result`);
+export const pageImage = (doc: string, page: number) => `/v1/documents/${id(doc)}/pages/${page}.png`;
+export const irUrl = (doc: string) => `/v1/documents/${id(doc)}/ir`;
 
 export function uploadDocument(file: File) {
   const fd = new FormData();
   fd.append("file", file);
-  return call<{ document: DocumentSummary; deduplicated: boolean }>("/v1/documents", {
-    method: "POST",
-    body: fd,
-  });
+  return call<{ document: DocumentSummary; deduplicated: boolean }>("/v1/documents", { method: "POST", body: fd });
 }
+
+export const reviewQueue = () => call<{ items: QueueItem[]; total: number }>("/v1/review/queue");
+
+export type Decision = { action: "accept" | "not_present" } | { action: "edit"; value: unknown };
+
+export const reviewField = (f: Field, d: Decision) =>
+  send<{ field: Field; finished: boolean }>("POST", `/v1/extractions/${id(f.id)}/review`, { ...d, version: f.version });
+export const signOff = (d: SubDocument) =>
+  send<{ finished: boolean }>("POST", `/v1/sub-documents/${id(d.id)}/sign-off`, { version: d.version });
+
+export const getSettings = () => call<Settings>("/v1/settings");
+export const putSettings = (s: Pick<Settings, "review_threshold" | "max_cost_usd_per_doc" | "version">) =>
+  send<Settings>("PUT", "/v1/settings", s);
+export const listWebhooks = () => call<{ webhooks: Webhook[] }>("/v1/webhooks").then((r) => r.webhooks);
+export const createWebhook = (url: string) => send<Webhook>("POST", "/v1/webhooks", { url });
+export const deleteWebhook = (hook: string) => send<void>("DELETE", `/v1/webhooks/${id(hook)}`);
+export const listDeliveries = (hook: string) =>
+  call<{ deliveries: Delivery[] }>(`/v1/webhooks/${id(hook)}/deliveries?limit=20`).then((r) => r.deliveries);

@@ -12,7 +12,7 @@ import (
 )
 
 const authAPIKey = `-- name: AuthAPIKey :one
-SELECT a.id::text AS id, a.tenant_id::text AS tenant_id, a.key_hash::bytea AS key_hash,
+SELECT a.id::text AS id, a.tenant_id::text AS tenant_id, a.key_hash::bytea AS key_hash, a.scopes::text[] AS scopes,
        a.rate_limit_per_min::int AS rate_limit_per_min, a.revoked_at::timestamptz AS revoked_at
 FROM auth_api_key($1::text) a
 `
@@ -21,6 +21,7 @@ type AuthAPIKeyRow struct {
 	ID              string             `json:"id"`
 	TenantID        string             `json:"tenant_id"`
 	KeyHash         []byte             `json:"key_hash"`
+	Scopes          []string           `json:"scopes"`
 	RateLimitPerMin int32              `json:"rate_limit_per_min"`
 	RevokedAt       pgtype.Timestamptz `json:"revoked_at"`
 }
@@ -32,10 +33,66 @@ func (q *Queries) AuthAPIKey(ctx context.Context, prefix string) (AuthAPIKeyRow,
 		&i.ID,
 		&i.TenantID,
 		&i.KeyHash,
+		&i.Scopes,
 		&i.RateLimitPerMin,
 		&i.RevokedAt,
 	)
 	return i, err
+}
+
+const authSession = `-- name: AuthSession :one
+SELECT a.user_id::text AS user_id, a.tenant_id::text AS tenant_id, a.role::text AS role, a.email::text AS email
+FROM auth_session($1::bytea) a
+`
+
+type AuthSessionRow struct {
+	UserID   string `json:"user_id"`
+	TenantID string `json:"tenant_id"`
+	Role     string `json:"role"`
+	Email    string `json:"email"`
+}
+
+func (q *Queries) AuthSession(ctx context.Context, tokenHash []byte) (AuthSessionRow, error) {
+	row := q.db.QueryRow(ctx, authSession, tokenHash)
+	var i AuthSessionRow
+	err := row.Scan(
+		&i.UserID,
+		&i.TenantID,
+		&i.Role,
+		&i.Email,
+	)
+	return i, err
+}
+
+const authUsersByEmail = `-- name: AuthUsersByEmail :many
+SELECT a.id::text AS id, a.tenant_id::text AS tenant_id, a.password_hash::text AS password_hash
+FROM auth_users_by_email($1::text) a
+`
+
+type AuthUsersByEmailRow struct {
+	ID           string `json:"id"`
+	TenantID     string `json:"tenant_id"`
+	PasswordHash string `json:"password_hash"`
+}
+
+func (q *Queries) AuthUsersByEmail(ctx context.Context, email string) ([]AuthUsersByEmailRow, error) {
+	rows, err := q.db.Query(ctx, authUsersByEmail, email)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []AuthUsersByEmailRow{}
+	for rows.Next() {
+		var i AuthUsersByEmailRow
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PasswordHash); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const createAPIKey = `-- name: CreateAPIKey :exec
@@ -64,6 +121,27 @@ func (q *Queries) CreateAPIKey(ctx context.Context, arg CreateAPIKeyParams) erro
 	return err
 }
 
+const createSession = `-- name: CreateSession :exec
+INSERT INTO sessions (token_hash, tenant_id, user_id, expires_at) VALUES ($1, $2, $3, $4)
+`
+
+type CreateSessionParams struct {
+	TokenHash []byte             `json:"token_hash"`
+	TenantID  string             `json:"tenant_id"`
+	UserID    string             `json:"user_id"`
+	ExpiresAt pgtype.Timestamptz `json:"expires_at"`
+}
+
+func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) error {
+	_, err := q.db.Exec(ctx, createSession,
+		arg.TokenHash,
+		arg.TenantID,
+		arg.UserID,
+		arg.ExpiresAt,
+	)
+	return err
+}
+
 const createTenant = `-- name: CreateTenant :exec
 INSERT INTO tenants (id, name) VALUES ($1, $2)
 `
@@ -84,5 +162,37 @@ INSERT INTO tenant_settings (tenant_id) VALUES ($1)
 
 func (q *Queries) CreateTenantSettings(ctx context.Context, tenantID string) error {
 	_, err := q.db.Exec(ctx, createTenantSettings, tenantID)
+	return err
+}
+
+const createUser = `-- name: CreateUser :exec
+INSERT INTO users (id, tenant_id, email, password_hash, role) VALUES ($1, $2, $3, $4, $5)
+`
+
+type CreateUserParams struct {
+	ID           string `json:"id"`
+	TenantID     string `json:"tenant_id"`
+	Email        string `json:"email"`
+	PasswordHash string `json:"password_hash"`
+	Role         string `json:"role"`
+}
+
+func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) error {
+	_, err := q.db.Exec(ctx, createUser,
+		arg.ID,
+		arg.TenantID,
+		arg.Email,
+		arg.PasswordHash,
+		arg.Role,
+	)
+	return err
+}
+
+const deleteSession = `-- name: DeleteSession :exec
+DELETE FROM sessions WHERE token_hash = $1 OR expires_at < now()
+`
+
+func (q *Queries) DeleteSession(ctx context.Context, tokenHash []byte) error {
+	_, err := q.db.Exec(ctx, deleteSession, tokenHash)
 	return err
 }

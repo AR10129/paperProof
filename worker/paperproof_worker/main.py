@@ -111,6 +111,8 @@ class Worker:
                 ctx = self.ctx
                 if job.type == "extract" and ctx.llm:
                     ctx = replace(ctx, llm_budget_usd=queue.llm_budget(conn, job))
+                if job.type == "score":
+                    ctx = replace(ctx, review_threshold=queue.review_threshold(conn, job))
                 with Heartbeat(self.cfg, job) as hb:
                     result = stage.run(job, ctx)
                 if hb.lost:
