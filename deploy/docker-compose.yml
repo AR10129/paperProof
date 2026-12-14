@@ -184,6 +184,33 @@ services:
     stop_grace_period: 60s
     restart: unless-stopped
 
+  # Search and answers (ADR-0025): apart from the worker above, so that a question does not wait
+  # behind a file that takes minutes to read. Same image, same sandbox.
+  worker-qa:
+    image: paperproof-worker:dev
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      storage-init: {condition: service_completed_successfully}
+    environment:
+      <<: *s3-env
+      PP_DATABASE_URL: postgresql://pp_worker:${PP_WORKER_DB_PASSWORD}@postgres:5432/paperproof
+      PP_S3_ENDPOINT_URL: http://s3:8333
+      PP_JOB_TYPES: index,qa
+      PP_CHILD_RLIMIT_AS_MB: "1024"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    networks: [sandbox]
+    user: "10001:10001"
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+    init: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 128
+    mem_limit: 2g
+    cpus: 2
+    stop_grace_period: 30s
+    restart: unless-stopped
+
   web:
     build: {context: ../web, dockerfile: ../deploy/Dockerfile.web}
     image: paperproof-web:dev

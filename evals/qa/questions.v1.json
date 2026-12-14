@@ -1,0 +1,496 @@
+{
+ "version": "questions.v1",
+ "note": "Written by hand. test wordings were not used while building or tuning the answers.",
+ "contract": {
+  "Governing Law": {
+   "dev": [
+    "Which state's or country's law governs this agreement?",
+    "What law applies to this contract?"
+   ],
+   "test": [
+    "Under which jurisdiction's laws is the agreement interpreted?",
+    "What is the governing law?"
+   ]
+  },
+  "Agreement Date": {
+   "dev": [
+    "On what date was this agreement signed?",
+    "When was the contract made?"
+   ],
+   "test": [
+    "What is the date of the agreement?",
+    "When did the parties enter into this agreement?"
+   ]
+  },
+  "Effective Date": {
+   "dev": [
+    "When does the agreement take effect?",
+    "What is the effective date?"
+   ],
+   "test": [
+    "From which date is the contract in force?",
+    "When does this agreement become effective?"
+   ]
+  },
+  "Expiration Date": {
+   "dev": [
+    "When does the agreement expire?",
+    "How long does the contract run?"
+   ],
+   "test": [
+    "What is the initial term of the agreement?",
+    "On what date does the contract end?"
+   ]
+  },
+  "Renewal Term": {
+   "dev": [
+    "Does the agreement renew automatically, and for how long?",
+    "What is the renewal period after the initial term?"
+   ],
+   "test": [
+    "For how long is the contract extended when it renews?",
+    "How are extensions of the term handled?"
+   ]
+  },
+  "Notice Period To Terminate Renewal": {
+   "dev": [
+    "How much notice must be given to stop the renewal?",
+    "By when must a party say that it does not want to renew?"
+   ],
+   "test": [
+    "What is the notice period for non-renewal?",
+    "How many days before the end must a party give notice to prevent renewal?"
+   ]
+  },
+  "Termination For Convenience": {
+   "dev": [
+    "Can a party end the agreement without giving a reason?",
+    "Is termination without cause allowed?"
+   ],
+   "test": [
+    "May either side terminate for convenience?",
+    "Can the contract be cancelled at any time without a breach?"
+   ]
+  },
+  "Anti-Assignment": {
+   "dev": [
+    "Can the agreement be assigned to someone else?",
+    "Is consent needed to transfer the contract to a third party?"
+   ],
+   "test": [
+    "What are the restrictions on assignment?",
+    "May a party hand over its rights under this agreement to another company?"
+   ]
+  },
+  "Change Of Control": {
+   "dev": [
+    "What happens if a party is sold or merges?",
+    "Is there a change of control clause?"
+   ],
+   "test": [
+    "What are the consequences of a change in ownership of a party?",
+    "Can the contract be terminated when a party is acquired?"
+   ]
+  },
+  "Cap On Liability": {
+   "dev": [
+    "Is there a maximum amount of liability?",
+    "How is liability limited?"
+   ],
+   "test": [
+    "What is the cap on damages?",
+    "Up to which amount is a party liable?"
+   ]
+  },
+  "Uncapped Liability": {
+   "dev": [
+    "Which obligations are excluded from the limitation of liability?",
+    "For what is liability unlimited?"
+   ],
+   "test": [
+    "What does the liability cap not apply to?",
+    "Are there breaches for which damages are not limited?"
+   ]
+  },
+  "Non-Compete": {
+   "dev": [
+    "Is a party forbidden to compete?",
+    "Is there a non-compete obligation?"
+   ],
+   "test": [
+    "Which restrictions on competing business are there?",
+    "May a party offer competing products?"
+   ]
+  },
+  "Exclusivity": {
+   "dev": [
+    "Is the arrangement exclusive?",
+    "Does one party have to deal only with the other?"
+   ],
+   "test": [
+    "Are there exclusive rights or exclusive dealing obligations?",
+    "Is a party prevented from working with others for the same purpose?"
+   ]
+  },
+  "No-Solicit Of Employees": {
+   "dev": [
+    "May a party hire the other party's employees?",
+    "Is there a ban on recruiting staff of the other side?"
+   ],
+   "test": [
+    "Are the parties allowed to solicit each other's employees?",
+    "Does the contract prohibit poaching personnel?"
+   ]
+  },
+  "Rofr/Rofo/Rofn": {
+   "dev": [
+    "Does a party have a right of first refusal?",
+    "Who must be offered the opportunity first?"
+   ],
+   "test": [
+    "Is there a right of first offer or first negotiation?",
+    "Does anyone have a first option on new products or a sale?"
+   ]
+  },
+  "License Grant": {
+   "dev": [
+    "What license is granted?",
+    "Which rights of use does the licensee receive?"
+   ],
+   "test": [
+    "Does the agreement grant a license?",
+    "What is a party licensed to do?"
+   ]
+  },
+  "Ip Ownership Assignment": {
+   "dev": [
+    "Who owns the intellectual property that is created?",
+    "Is intellectual property assigned to the other party?"
+   ],
+   "test": [
+    "To whom do inventions and work results belong?",
+    "Are rights in the work transferred to one party?"
+   ]
+  },
+  "Covenant Not To Sue": {
+   "dev": [
+    "Does a party promise not to sue or not to contest rights?",
+    "May a party challenge the other party's intellectual property?"
+   ],
+   "test": [
+    "Is there a promise not to bring claims?",
+    "Is a party barred from contesting the validity of the trademarks?"
+   ]
+  },
+  "Minimum Commitment": {
+   "dev": [
+    "Is there a minimum purchase or minimum payment?",
+    "How much must be bought at least?"
+   ],
+   "test": [
+    "Which minimum quantity or amount is agreed?",
+    "What minimum order does a party have to meet?"
+   ]
+  },
+  "Revenue/Profit Sharing": {
+   "dev": [
+    "Is revenue or profit shared between the parties?",
+    "Which royalty or commission is paid?"
+   ],
+   "test": [
+    "What percentage of sales goes to the other party?",
+    "How are revenues split?"
+   ]
+  },
+  "Audit Rights": {
+   "dev": [
+    "Can a party inspect the other party's books and records?",
+    "Are there audit rights?"
+   ],
+   "test": [
+    "May the records be audited?",
+    "Who can check the accounts of the other side?"
+   ]
+  },
+  "Insurance": {
+   "dev": [
+    "Which insurance must be kept?",
+    "Is a party required to have insurance coverage?"
+   ],
+   "test": [
+    "What insurance obligations are there?",
+    "How much liability insurance is required?"
+   ]
+  },
+  "Warranty Duration": {
+   "dev": [
+    "How long is the warranty?",
+    "What is the warranty period?"
+   ],
+   "test": [
+    "For how long are defects covered by the warranty?",
+    "How many months does the guarantee last?"
+   ]
+  },
+  "Liquidated Damages": {
+   "dev": [
+    "Are there liquidated damages or a contractual penalty?",
+    "What fixed amount is due on a breach or early termination?"
+   ],
+   "test": [
+    "Is a penalty or termination fee agreed?",
+    "Which lump sum must be paid when the contract is ended early?"
+   ]
+  },
+  "Most Favored Nation": {
+   "dev": [
+    "Is there a most favored nation clause?",
+    "Must a party get terms as good as any other customer?"
+   ],
+   "test": [
+    "Is a party guaranteed the best price given to others?",
+    "Does the contract promise equal treatment with other buyers?"
+   ]
+  },
+  "Post-Termination Services": {
+   "dev": [
+    "What must the parties do after the agreement has ended?",
+    "Which obligations continue after termination?"
+   ],
+   "test": [
+    "What happens with stock and materials after the end of the contract?",
+    "Which services are still owed after termination?"
+   ]
+  },
+  "Non-Disparagement": {
+   "dev": [
+    "Are the parties forbidden to speak badly about each other?",
+    "Is there a non-disparagement clause?"
+   ],
+   "test": [
+    "May a party make negative statements about the other?",
+    "Does the contract prohibit harming the other side's reputation?"
+   ]
+  },
+  "Third Party Beneficiary": {
+   "dev": [
+    "Can anyone who is not a party enforce the agreement?",
+    "Are there third-party beneficiaries?"
+   ],
+   "test": [
+    "Who else benefits from the contract and can rely on it?",
+    "Do third parties have rights under this agreement?"
+   ]
+  },
+  "Source Code Escrow": {
+   "dev": [
+    "Is source code deposited in escrow?",
+    "Is there a source code escrow?"
+   ],
+   "test": [
+    "Where is the source code kept for the customer?",
+    "Can the customer obtain the source code if the supplier fails?"
+   ]
+  },
+  "Price Restrictions": {
+   "dev": [
+    "Is a party limited in raising prices?",
+    "May prices be increased?"
+   ],
+   "test": [
+    "Is there a ceiling on price increases?",
+    "How much may prices change during the term?"
+   ]
+  }
+ },
+ "invoice": {
+  "invoice_number": {
+   "dev": [
+    "What is the invoice number?",
+    "Which number does this invoice have?"
+   ],
+   "test": [
+    "What number identifies this invoice?",
+    "Give me the invoice no."
+   ]
+  },
+  "po_number": {
+   "dev": [
+    "What is the purchase order number?",
+    "Which PO does this belong to?"
+   ],
+   "test": [
+    "Is there a purchase order reference?",
+    "What is the customer's order number?"
+   ]
+  },
+  "invoice_date": {
+   "dev": [
+    "When was the invoice issued?",
+    "What is the invoice date?"
+   ],
+   "test": [
+    "On which day was this billed?",
+    "What date is on the invoice?"
+   ]
+  },
+  "due_date": {
+   "dev": [
+    "When is the payment due?",
+    "What is the due date?"
+   ],
+   "test": [
+    "By when do I have to pay?",
+    "What is the payment deadline?"
+   ]
+  },
+  "payment_terms": {
+   "dev": [
+    "What are the payment terms?",
+    "How many days do I have to pay?"
+   ],
+   "test": [
+    "Which payment conditions apply?",
+    "What terms of payment are stated?"
+   ]
+  },
+  "vendor_name": {
+   "dev": [
+    "Who sent the invoice?",
+    "Which company is the supplier?"
+   ],
+   "test": [
+    "Who is the seller?",
+    "Who issued this bill?"
+   ]
+  },
+  "customer_name": {
+   "dev": [
+    "Who is the invoice addressed to?",
+    "Which company is being billed?"
+   ],
+   "test": [
+    "Who is the customer?",
+    "Who has to pay this?"
+   ]
+  },
+  "vendor_tax_id": {
+   "dev": [
+    "What is the supplier's tax number?",
+    "What is the seller's VAT ID?"
+   ],
+   "test": [
+    "Which tax registration number does the vendor have?",
+    "What is the VAT number of the issuer?"
+   ]
+  },
+  "subtotal": {
+   "dev": [
+    "What is the amount before tax?",
+    "What is the subtotal?"
+   ],
+   "test": [
+    "What is the net amount?",
+    "How much is it without tax?"
+   ]
+  },
+  "tax_total": {
+   "dev": [
+    "How much tax is charged?",
+    "What is the VAT amount?"
+   ],
+   "test": [
+    "What is the tax on this invoice?",
+    "How much sales tax was added?"
+   ]
+  },
+  "total_amount": {
+   "dev": [
+    "What is the total amount?",
+    "How much is the invoice in total?"
+   ],
+   "test": [
+    "What is the grand total?",
+    "What does the whole invoice come to?"
+   ]
+  }
+ },
+ "receipt": {
+  "merchant_name": {
+   "dev": [
+    "Which shop is this receipt from?",
+    "What is the name of the merchant?"
+   ],
+   "test": [
+    "Where was this bought?",
+    "Which store issued the receipt?"
+   ]
+  },
+  "date": {
+   "dev": [
+    "When was the purchase made?",
+    "What is the date of the receipt?"
+   ],
+   "test": [
+    "On which day was this bought?",
+    "What date is printed?"
+   ]
+  },
+  "subtotal": {
+   "dev": [
+    "What is the subtotal?",
+    "How much is it before tax?"
+   ],
+   "test": [
+    "What is the sum before tax?",
+    "What is the amount without tax?"
+   ]
+  },
+  "tax_total": {
+   "dev": [
+    "How much tax was paid?",
+    "What is the tax amount?"
+   ],
+   "test": [
+    "How much of it is tax?",
+    "What tax was charged?"
+   ]
+  },
+  "total_amount": {
+   "dev": [
+    "What was the total?",
+    "How much was paid in total?"
+   ],
+   "test": [
+    "What is the amount of the receipt?",
+    "What did it cost altogether?"
+   ]
+  }
+ },
+ "outside": {
+  "dev": [
+   "Who won the football world cup?",
+   "What is the weather in Paris?",
+   "How do I reset my password?",
+   "What is the capital of Australia?"
+  ],
+  "test": [
+   "Who wrote Hamlet?",
+   "How tall is Mount Everest?",
+   "What is the best recipe for pancakes?",
+   "How many planets are there?"
+  ]
+ },
+ "wrong_document": {
+  "dev": [
+   "Which state's law governs the contract?",
+   "Is there a non-compete obligation?",
+   "What is the warranty period?"
+  ],
+  "test": [
+   "What is the governing law?",
+   "May a party hire the other party's employees?",
+   "Can the agreement be assigned?"
+  ]
+ }
+}

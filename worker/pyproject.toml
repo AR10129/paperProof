@@ -19,6 +19,9 @@ dependencies = [
   "pydantic>=2.9,<3",
   "lingua-language-detector>=2.0,<3",
   "rapidfuzz>=3.10,<4",  # grounding (ADR-0008), bake-off text metrics
+  # M8 search and answers (ADR-0025)
+  "onnxruntime>=1.20,<2",
+  "tokenizers>=0.21,<1",
 ]
 
 [project.optional-dependencies]
@@ -75,7 +78,7 @@ strict = true
 packages = ["paperproof_worker", "ppeval"]
 
 [[tool.mypy.overrides]]
-module = ["boto3.*", "botocore.*", "pytesseract.*", "cv2.*", "docling.*", "docling_core.*", "lingua.*", "rapidocr.*", "rapidocr", "pyarrow.*", "sklearn.*"]
+module = ["boto3.*", "botocore.*", "pytesseract.*", "cv2.*", "docling.*", "docling_core.*", "lingua.*", "rapidocr.*", "rapidocr", "pyarrow.*", "sklearn.*", "onnxruntime"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

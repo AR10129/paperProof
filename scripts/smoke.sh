@@ -157,6 +157,29 @@ LAW="d['documents'][0]['fields']['governing_law']"
   || fail "governing law: $(cat "$TMP/res2.json")"
 echo "  governing law: New York (amendment) replaces Delaware, flags=$(json "','.join(f['code'] for f in d['documents'][0]['flags'])" < "$TMP/res2.json")"
 
+echo "→ questions"
+# ask QUESTION DOCUMENT → $TMP/answer.json. The index is built beside the pipeline, so it may be a moment late.
+ask() {
+  for _ in $(seq 1 60); do
+    CODE=$(curl -sS -o "$TMP/answer.json" -w '%{http_code}' "${AUTH[@]}" -H 'Content-Type: application/json' \
+      -d "{\"question\":\"$1\",\"document_ids\":[\"$2\"]}" "$BASE/v1/questions")
+    [ "$CODE" = 409 ] || break
+    sleep 2
+  done
+  for _ in $(seq 1 60); do # 202: the worker is still loading its models
+    [ "$(json "d.get('status')" < "$TMP/answer.json")" = pending ] || break
+    sleep 2
+    curl -fsS "${AUTH[@]}" "$BASE/v1/questions/$(json "d['id']" < "$TMP/answer.json")" -o "$TMP/answer.json.new"
+    mv "$TMP/answer.json.new" "$TMP/answer.json"
+  done
+}
+ask "What is the governing law?" "$CONTRACT"
+[ "$(json "d['status'] + ' ' + d['answer'] + ' p' + str(d['citations'][0]['places'][0]['page'])" < "$TMP/answer.json")" = "answered New York p2" ] \
+  || fail "answer: $(cat "$TMP/answer.json")"
+ask "Who won the football world cup?" "$CONTRACT"
+[ "$(json "d['status'] + str(len(d['citations']))" < "$TMP/answer.json")" = not_found0 ] || fail "refusal: $(cat "$TMP/answer.json")"
+echo "  governing law: New York, page 2; a question without an answer is refused"
+
 echo "→ sign in, review, finish"
 # The cookie is taken from the header: curl does not send a Secure cookie back over http.
 printf '{"email":"%s","password":"%s"}' "$EMAIL" "$PASSWORD" \
@@ -226,4 +249,4 @@ for _ in $(seq 1 30); do
 done
 [ "$SERVICES" = "api,worker" ] || fail "trace $TRACE services=[$SERVICES], want api,worker"
 
-echo "PASS: upload → preflight → parse → classify → extract → validate → score → review → final, IR, result, amendment, pages, dedupe, webhook, rejections, cross-service trace"
+echo "PASS: upload → preflight → parse → classify → extract → validate → score → review → final, IR, result, amendment, questions, pages, dedupe, webhook, rejections, cross-service trace"

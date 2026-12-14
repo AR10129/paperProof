@@ -64,6 +64,7 @@ class NextJob:
     input: dict[str, Any] = field(default_factory=dict)
     versions: dict[str, Any] = field(default_factory=dict)
     priority: int = 0
+    side: bool = False  # not a step of the document: its failure must not fail the document
 
 
 def new_job_id() -> str:
@@ -172,7 +173,7 @@ def complete(
                 (
                     new_job_id(),
                     job.tenant_id,
-                    job.document_id,
+                    None if nj.side else job.document_id,
                     nj.type,
                     nj.priority,
                     nj.idempotency_key,

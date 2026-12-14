@@ -21,6 +21,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     HF_HOME=/opt/hf HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
     PP_DOCLING_ARTIFACTS=/opt/docling-models OMP_NUM_THREADS=2
 
+# ---- Q&A models (ADR-0025): pinned and checked; the worker has no internet -----
+FROM python:3.12-slim AS qa-models
+COPY paperproof_worker/tools/fetch_qa_models.py /fetch.py
+RUN python /fetch.py /opt/qa-models
+
 # ---- python deps -------------------------------------------------------------
 FROM os AS build
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
@@ -45,6 +50,7 @@ RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin worker \
  && install -d -o 10001 -g 10001 -m 0700 /scratch
 COPY --from=build /app /app
 COPY --from=build /opt/docling-models /opt/docling-models
+COPY --from=qa-models /opt/qa-models /opt/qa-models
 ENV PATH=/app/.venv/bin:$PATH PP_SCHEMAS_DIR=/app/schemas PP_PROMPTS_DIR=/app/prompts
 WORKDIR /app
 USER 10001:10001
@@ -55,6 +61,7 @@ FROM build AS test
 # Dev tools only; no need to byte-compile the whole venv (torch) a second time.
 RUN --mount=type=cache,target=/root/.cache/uv \
     UV_COMPILE_BYTECODE=0 uv sync --frozen --extra docling --inexact
+COPY --from=qa-models /opt/qa-models /opt/qa-models
 COPY tests ./tests
 COPY bakeoff ./bakeoff
 COPY ppeval ./ppeval

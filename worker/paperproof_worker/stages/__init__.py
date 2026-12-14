@@ -1,5 +1,6 @@
 """Pipeline stages, keyed by job type."""
 
+from paperproof_worker.stages.ask import IndexStage, QAStage
 from paperproof_worker.stages.base import Stage
 from paperproof_worker.stages.parse import ParseStage
 from paperproof_worker.stages.preflight import PreflightStage
@@ -12,6 +13,8 @@ _STAGES: list[Stage] = [
     ExtractStage(),
     ValidateStage(),
     ScoreStage(),
+    IndexStage(),
+    QAStage(),
 ]
 REGISTRY: dict[str, Stage] = {s.name: s for s in _STAGES}
 

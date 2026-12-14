@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Protocol
@@ -62,6 +63,8 @@ class StageContext:
     llm_price: Price | None = None
     llm_budget_usd: Decimal = Decimal(0)  # set per job, from the tenant's settings
     review_threshold: float | None = None  # set per job; None: the calibrated one
+    # Reads for the job's tenant, under row-level security. Set per job; only search needs it.
+    db: Callable[[], AbstractContextManager[psycopg.Cursor[dict[str, Any]]]] | None = None
 
     def metered_llm(self) -> MeteredClient:
         if self.llm is None or self.llm_price is None:
@@ -84,7 +87,10 @@ class StageResult:
 class Stage(Protocol):
     name: str
     version: str
-    running_status: str  # document status while this stage runs
+
+    @property
+    def running_status(self) -> str | None:
+        """Document status while this stage runs. None: a side job, which leaves the document alone."""
 
     def run(self, job: Job, ctx: StageContext) -> StageResult: ...
 

@@ -37,6 +37,36 @@ type AuditLog struct {
 	CreatedAt  pgtype.Timestamptz `json:"created_at"`
 }
 
+type Chunk struct {
+	ID            string      `json:"id"`
+	TenantID      string      `json:"tenant_id"`
+	DocumentID    string      `json:"document_id"`
+	SubDocumentID string      `json:"sub_document_id"`
+	ChunkNo       int32       `json:"chunk_no"`
+	Kind          string      `json:"kind"`
+	Part          string      `json:"part"`
+	SectionPath   []string    `json:"section_path"`
+	Pages         []int32     `json:"pages"`
+	Text          string      `json:"text"`
+	Pieces        []byte      `json:"pieces"`
+	Embedding     string      `json:"embedding"`
+	Tsv           interface{} `json:"tsv"`
+}
+
+type Citation struct {
+	QuestionID    string      `json:"question_id"`
+	CitationNo    int32       `json:"citation_no"`
+	TenantID      string      `json:"tenant_id"`
+	DocumentID    string      `json:"document_id"`
+	SubDocumentID string      `json:"sub_document_id"`
+	Quote         string      `json:"quote"`
+	Highlight     pgtype.Text `json:"highlight"`
+	Part          string      `json:"part"`
+	SectionPath   []string    `json:"section_path"`
+	Places        []byte      `json:"places"`
+	Score         float32     `json:"score"`
+}
+
 type Document struct {
 	ID               string             `json:"id"`
 	TenantID         string             `json:"tenant_id"`
@@ -59,6 +89,8 @@ type Document struct {
 	UpdatedAt        pgtype.Timestamptz `json:"updated_at"`
 	FinalizedAt      pgtype.Timestamptz `json:"finalized_at"`
 	DeletedAt        pgtype.Timestamptz `json:"deleted_at"`
+	IndexStatus      pgtype.Text        `json:"index_status"`
+	IndexVersion     pgtype.Text        `json:"index_version"`
 }
 
 type EvalCase struct {
@@ -183,6 +215,20 @@ type Page struct {
 	PageLabelConf pgtype.Float4      `json:"page_label_conf"`
 	CreatedAt     pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt     pgtype.Timestamptz `json:"updated_at"`
+}
+
+type Question struct {
+	ID         string             `json:"id"`
+	TenantID   string             `json:"tenant_id"`
+	ActorType  string             `json:"actor_type"`
+	ActorID    string             `json:"actor_id"`
+	Question   string             `json:"question"`
+	Scope      []byte             `json:"scope"`
+	Status     string             `json:"status"`
+	Answer     pgtype.Text        `json:"answer"`
+	Versions   []byte             `json:"versions"`
+	CreatedAt  pgtype.Timestamptz `json:"created_at"`
+	FinishedAt pgtype.Timestamptz `json:"finished_at"`
 }
 
 type Review struct {

@@ -11,12 +11,16 @@ import (
 // Job types (keep in sync with worker/paperproof_worker/stages).
 const (
 	TypePreflight = "preflight"
+	TypeQA        = "qa"
+	TypeIndex     = "index"
 )
 
 // StageVersions are recorded on each job; bumping a stage version produces a
 // new idempotency key so the stage re-runs.
 var StageVersions = map[string]string{
 	TypePreflight: "1",
+	TypeQA:        "1",
+	TypeIndex:     "1",
 }
 
 // IdempotencyKey is sha256(type, version, inputs...). Enqueueing the same work

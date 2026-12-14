@@ -19,6 +19,7 @@ const (
 	Extraction = "ext"
 	Review     = "rev"
 	Webhook    = "whe"
+	Question   = "qst"
 )
 
 // New returns prefix + "_" + a new ULID. ULIDs sort by creation time.

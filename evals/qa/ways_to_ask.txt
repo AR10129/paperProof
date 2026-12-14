@@ -1,0 +1,362 @@
+# Ways to ask for what the pipeline extracts, and for things it does not ("-"). Trains `ppeval ask-fields`.
+# Four lines per topic, one per style: terms | plain questions | everyday situations | formal requests.
+# The wordings in questions.v1.json are not in here on purpose: those measure, these train.
+
+== contract
+[title]
+agreement title | name of the document | type of contract | heading of the agreement
+What is this document called? | What sort of agreement am I looking at? | What is the contract's title? | Is this a lease, a license or something else?
+What did we actually sign here? | Give me the name printed at the top | What kind of deal is this?
+Please state the title of the instrument | Identify the type of agreement | Indicate how the document is designated
+[parties]
+contracting parties | the signatories | names of both companies | licensor and licensee names
+Who are the parties? | Between whom was this contract made? | Which companies signed it? | Who is the other side in this agreement?
+Who is this deal with? | Who are we dealing with here? | Tell me which firms are bound by it
+List all parties to the agreement | Identify the contracting entities | Please name every signatory
+[effective_date]
+effective date | start date | commencement date | date of entry into force
+When does the contract start? | On which day does it become effective? | As of when is it binding? | When did the contract begin?
+When do we have to start following this? | Since when has this deal been running? | When does it kick in?
+State the date on which the agreement becomes effective | Provide the commencement date | Indicate from which day the obligations apply
+[signing_date]
+date of signing | signature date | execution date | date the contract was concluded
+When was it signed? | What date is written on the contract? | On which day was the contract concluded? | How old is this agreement?
+When did we sign this thing? | When did both sides put their names on it? | What day was the deal closed?
+State the date of execution | Provide the date on which the agreement was signed | Indicate when the parties executed the document
+[expiration_date]
+expiration date | end date | expiry of the contract | last day of the term
+When does the contract end? | On which date does it run out? | What is the last day of the agreement? | When is the contract over?
+Until when are we stuck with this? | When are we out of this deal? | How long is this still valid?
+State the date on which the agreement terminates by lapse of time | Provide the expiry date | Indicate when the initial term ends
+[governing_law]
+governing law | applicable law | choice of law | law of the contract
+What law is the contract under? | Under which legal system was it made? | Which country's rules apply? | Is it New York or Delaware law?
+Whose laws count if we disagree? | Does English law apply here? | Which state's rules do we go by?
+State the governing law | Specify the law by which the agreement is construed | Indicate the jurisdiction whose laws control
+[term]
+contract duration | length of the term | initial term | period of validity
+What is the term of the agreement? | For how long is it concluded? | How many years does the contract last? | How many months does the initial period have?
+How long are we committed? | Is it a one-year or a multi-year deal? | How long does this thing go on?
+State the duration of the agreement | Specify the length of the initial term | Indicate the period for which the contract was concluded
+[auto_renewal]
+automatic renewal | evergreen clause | automatic extension | tacit renewal
+Does the contract extend itself? | Is there an automatic renewal? | Will it continue by itself after the first term? | Does it roll over?
+What if nobody cancels, does it just go on? | Do we have to do anything for it to continue? | Does it keep going unless someone objects?
+State whether the agreement renews without further action | Indicate if an extension happens automatically | Is the term extended by default?
+[renewal_term]
+renewal term | extension period | length of each renewal | option to extend
+By how long is the contract extended? | How long is each renewal? | Can the term be extended? | How often can it be renewed?
+If we go on after the first years, for how long is that? | How much longer do we get when it renews? | Can we add more years?
+Specify the duration of any renewal period | Indicate the extension options | State the length of successive terms
+[renewal_notice_days]
+notice of non-renewal | deadline to prevent renewal | non-renewal notice period | opt-out period before renewal
+How many days before the end must we object to the extension? | What notice avoids another term? | When is the last moment to stop the extension? | How early must non-renewal be announced?
+How do I keep it from rolling over? | When do we have to speak up so it does not go on for another year? | What is our deadline to get out before it extends?
+State the notice required to prevent renewal | Indicate the period within which non-renewal must be declared | Specify how far ahead a party must refuse an extension
+[termination_for_convenience]
+termination for convenience | termination without cause | cancellation right | ordinary termination by notice
+Can either side cancel at any time? | May the contract be terminated for no reason? | Is it possible to leave the agreement early with notice? | Can a party walk away before the end?
+Can we just quit? | What if we simply do not want this any more? | How do we get out of it although nobody did anything wrong?
+State whether a party may terminate at will | Indicate any right to terminate by giving notice only | Is there a right of termination not requiring a breach?
+[liability_cap]
+liability cap | limitation of liability | maximum damages | exclusion of indirect damages
+What is the most a party can be liable for? | Is liability capped? | Up to which amount are damages paid? | Are consequential damages excluded?
+If something goes wrong, how much can we claim at most? | What is the worst it could cost us? | Is there a ceiling on what they owe us?
+State any limitation of liability | Specify the ceiling on damages | Indicate to what extent liability is restricted
+[uncapped_liability]
+unlimited liability | exceptions to the liability cap | carve-outs from the limitation of liability | uncapped damages
+When does the liability cap not apply? | Is there liability without limit? | What is exempt from the liability limit? | For which breaches is there no cap?
+When can it become really expensive without any ceiling? | In which cases does the limit on damages fall away? | What are we on the hook for in full?
+State the exceptions to the limitation of liability | Specify for which breaches liability is unrestricted | Indicate the claims not subject to the cap
+[assignment]
+assignment clause | transfer of the agreement | consent to assignment | prohibition of assignment
+Is it allowed to transfer this contract? | May a party assign its rights and duties? | Who must agree before the contract goes to a new party? | Is assignment forbidden?
+Can we pass this deal on to somebody else? | Could they hand the contract to a different firm? | Can someone take over our place in the contract?
+State the restrictions on assignment | Specify whether assignment needs prior written consent | Indicate if rights and obligations are transferable
+[change_of_control]
+change of control | merger or acquisition of a party | sale of the company | takeover clause
+What if one company is taken over? | Can the contract be terminated after a merger? | Does a sale of all assets have an effect on the contract? | What applies if a party gets a new majority shareholder?
+What happens to this deal if they get bought? | We may be acquired, does that matter here? | A competitor buys our partner, can we leave?
+State the rights arising on a change of control | Specify the effect of a merger or sale of a party | Indicate if a takeover requires notice or consent
+[non_compete]
+non-compete | restriction on competing | competition ban | covenant not to compete
+May a party offer competing products? | Is competing with the other side prohibited? | Are competing activities restricted? | Is working for a competitor allowed?
+Can we sell something similar ourselves? | Are we allowed to open a rival business? | Would it be a problem to work with the competition?
+State any restriction on competitive activities | Specify the scope of the non-competition covenant | Indicate in which territory competition is prohibited
+[exclusivity]
+exclusivity clause | exclusive supply | sole distributor | exclusive dealing
+Is it an exclusive contract? | Must everything be bought from one supplier? | Is one side the only distributor? | May the same deal be made with others?
+Are we tied to them alone? | Can we also buy elsewhere? | Are they allowed to work with other partners for the same thing?
+State whether exclusivity was granted | Specify the scope of the exclusive appointment | Indicate any commitment to deal solely with the counterparty
+[no_solicit_employees]
+employee non-solicitation | no-hire clause | poaching of staff | ban on soliciting employees
+Is hiring the other company's people prohibited? | May staff be lured away? | Is there a no-poaching rule? | Can a party employ the workers of its partner?
+Can we offer a job to one of their engineers? | Are they allowed to steal our people? | May I recruit someone I met on this project?
+State any restriction on soliciting personnel | Specify for how long employees may not be recruited | Indicate if the hiring of staff is restricted
+[right_of_first_refusal]
+right of first refusal | first offer right | first negotiation right | preemption right
+Does anyone get the first chance to buy? | Must something be offered to the other party before others? | Who may match a third party's offer? | Is there a priority right to purchase?
+If they sell, do we get asked first? | Do we have dibs on new products? | Must we go to them before we talk to another buyer?
+State any right of first refusal, offer or negotiation | Specify who holds a preemptive right | Indicate if a party has priority over outside bidders
+[license_grant]
+license grant | granted rights of use | scope of the license | licensed trademarks and software
+What may the licensee do with the product? | Is a license given? | Which rights does one party grant the other? | May the logo be used?
+What are we allowed to use and how? | Can we put their brand on our website? | Do we get permission to use the software?
+State the scope of the license | Specify the rights granted to the licensee | Indicate any license to trademarks, patents or software
+[ip_assignment]
+assignment of intellectual property | work made for hire | ownership of results | transfer of inventions
+Who holds the rights to what is developed? | Does the client own the work? | Who gets the patents that come out of the project? | Are inventions handed to the company?
+Does what I build belong to me afterwards? | If we write the code, whose is it? | Do we own the designs we pay for?
+State who owns the intellectual property arising from the services | Specify if developments are assigned to the customer | Indicate the owner of newly created works
+[covenant_not_to_sue]
+covenant not to sue | no-challenge clause | waiver of claims | promise not to contest ownership
+Is a party barred from bringing claims? | May the validity of the trademark be disputed? | Must a party refrain from lawsuits? | Is attacking the patents forbidden?
+Can we still take them to court about their brand? | Are we giving up the right to sue? | May we question that they own it?
+State any agreement not to bring legal action | Specify whether a party may contest the other's ownership | Indicate any undertaking not to challenge intellectual property
+[minimum_commitment]
+minimum commitment | minimum order quantity | minimum purchase | guaranteed minimum payment
+Must a certain quantity be purchased? | What is the smallest order? | Is there a guaranteed minimum? | How many units per year are required?
+What do we have to buy no matter what? | Is there a floor for what we pay? | How much must we take from them every year?
+State any minimum purchase obligation | Specify the minimum volume or amount | Indicate the least that must be ordered in a period
+[revenue_share]
+revenue share | profit split | royalties | commission rate
+How are the earnings divided? | Is a royalty due? | What share of the profit does each party get? | What commission does the agent receive?
+What is our cut? | How much do they take from every sale? | Who gets what when money comes in?
+State the royalty rate | Specify how revenue is allocated between the parties | Indicate the percentage payable on net sales
+[audit_rights]
+audit right | inspection of books | access to records | examination of accounts
+May the accounts be audited? | Who can check the records? | How often is an audit allowed? | Can an auditor be sent?
+Can they come and look into our bookkeeping? | Are we allowed to verify their numbers? | Could we check whether they paid us correctly?
+State any right to audit | Specify the conditions for inspecting records | Indicate if premises or accounts may be examined
+[insurance]
+insurance requirement | liability insurance | insurance coverage amount | certificate of insurance
+Does anyone need to be insured? | What cover is necessary? | How high must the insurance sum be? | Must a policy be taken out?
+Do I need insurance for this job? | What policies do we have to carry? | Are we covered by their insurance?
+State the insurance obligations | Specify the minimum coverage to be maintained | Indicate which party must provide proof of insurance
+[warranty_duration]
+warranty period | guarantee duration | length of the warranty | defect liability period
+For how many months are defects repaired? | How long is the product guaranteed? | Until when can defects be reported? | When does the guarantee end?
+It broke after a year, is that still covered? | How long will they fix it for free? | Up to when can we send it back as faulty?
+State the duration of the warranty | Specify the period in which defects are remedied | Indicate how long the goods are warranted
+[-after_the_end]
+survival clause | duties after termination | wind-down | transition services
+What remains in effect once the contract is over? | What happens to stock when the contract ends? | Which clauses survive? | Must materials be returned at the end?
+What do we still owe them once it is over? | Can we sell what is left in the warehouse afterwards? | Do they help us move to a new provider?
+State the obligations following expiry | Specify the consequences of termination | Indicate which provisions survive the agreement
+[-penalty]
+liquidated damages | contractual penalty | termination fee | late delivery penalty
+Is there a penalty? | What does it cost to leave early? | Which fixed sum is owed for a breach? | Is a break fee payable?
+What do we pay if we are late? | Do they charge us for cancelling? | How much is the fine?
+State any liquidated damages | Specify the fee upon early termination | Indicate penalties agreed for non-performance
+[-most_favored]
+most favored nation | best price guarantee | most favoured customer | price parity
+Does the buyer always get the lowest price? | Must better terms for others be passed on? | Are prices matched to those of other customers? | Is there a best price promise?
+If somebody else gets a cheaper deal, do we get it too? | Are we sure nobody pays less than us? | Do others get better conditions than we do?
+State any most favoured customer undertaking | Specify whether terms must equal those given to others | Indicate any parity obligation on prices
+[-disparagement]
+non-disparagement | negative statements | defamation of the other party | public criticism
+May a party say bad things about the other? | Are negative comments banned? | Must statements stay positive? | Is criticism in the press allowed?
+Can I complain about them on social media? | May we post a bad review? | Are they allowed to badmouth us?
+State any obligation to refrain from derogatory remarks | Specify restrictions on statements about the counterparty | Indicate if disparaging remarks are prohibited
+[-outsiders]
+third-party beneficiary | rights of third parties | enforcement by non-parties | intended beneficiaries
+Can an outsider enforce the contract? | Does someone who did not sign have any claims? | Are other persons entitled under it? | Is the contract only for the benefit of its signatories?
+Could my subsidiary sue on this although it did not sign? | Does the customer of our customer get anything from this? | Can a stranger to the deal make demands?
+State whether non-parties acquire rights | Specify any intended third-party beneficiaries | Indicate if persons outside the agreement may enforce it
+[-escrow]
+source code escrow | code deposit | release of the source code | escrow agent
+Is the program code held by a trustee? | When is the source code released? | Who keeps a copy of the code? | Must the software be deposited?
+Do we get the code if they go bankrupt? | What if the vendor disappears, can we still maintain the software? | Is there a backup of the code with someone neutral?
+State any escrow arrangement | Specify the release conditions for deposited code | Indicate if source code is placed with an escrow agent
+[-prices]
+price increase | price adjustment | fee changes | price list
+Can the supplier charge more next year? | How are prices adjusted? | Is there a limit on raising fees? | What do the services cost?
+Can they suddenly make it more expensive? | Are the prices fixed? | What are we paying for this?
+State the price adjustment mechanism | Specify restrictions on changing prices | Indicate the fees payable
+[-customers]
+non-solicitation of customers | customer protection | contacting clients of the partner | ban on soliciting customers
+May a party approach the other's customers? | Are clients off limits? | Is taking over customers prohibited? | Can business partners be contacted directly?
+Can we sell straight to their clients? | Are they allowed to grab our customers? | May I keep my clients when I leave?
+State any restriction on soliciting customers | Specify whether clients may be contacted | Indicate protections for the customer base
+[-joint_ip]
+joint ownership of intellectual property | shared patents | co-owned works | common ownership
+Do both parties own the results together? | Is anything owned jointly? | Are the inventions shared? | Who may use co-owned patents?
+Do we share the rights half and half? | If we invent something together, is it both of ours? | Can each of us use the joint work freely?
+State any joint ownership of intellectual property | Specify how co-developed works are owned | Indicate whether results belong to both parties
+[-confidentiality]
+confidentiality | non-disclosure | trade secrets | confidential information
+What must be kept secret? | How long does confidentiality last? | To whom may information be disclosed? | What is confidential information?
+Can I tell anyone about this contract? | May we show this to our bank? | What if someone leaks our data?
+State the confidentiality obligations | Specify the exceptions to non-disclosure | Indicate how confidential material is to be handled
+[-disputes]
+arbitration | place of jurisdiction | dispute resolution | court venue
+Where are disputes settled? | Is there arbitration? | Which court is competent? | Must there be mediation first?
+If we fight about this, who decides? | Where would we have to go to court? | How do we settle an argument?
+State the dispute resolution procedure | Specify the seat of arbitration | Indicate the competent courts
+[-breach]
+termination for cause | material breach | cure period | insolvency of a party
+What happens on a breach of contract? | How long is the period to fix a breach? | Can it be terminated when a party is insolvent? | What counts as a default?
+They did not deliver, can we cancel? | What if they stop paying? | How many chances do they get to put it right?
+State the events of default | Specify the cure period for a material breach | Indicate the grounds for termination for cause
+[-other]
+notices address | force majeure | payment schedule | indemnification | delivery and acceptance | entire agreement | governing language | signature block | number of pages | data protection
+When are invoices paid? | Where must notices be sent? | Who pays the taxes? | What services are provided? | When are goods delivered? | Who bears the travel costs? | What does the word affiliate mean here? | How is the work accepted? | Which territory is covered?
+What exactly do they do for us? | Who do I have to write to? | What if there is an earthquake? | When do we get our money? | Who signed for the company? | Do I have to work on weekends? | Who pays if somebody sues us?
+State the payment terms | Specify the services to be rendered | Indicate the indemnification duties | Summarize the contract | List the defined terms | Describe the delivery conditions | State the number of shares issued | Describe the products covered
+
+== invoice
+[invoice_number]
+invoice number | invoice no. | bill number | document number of the invoice
+What is the number of the bill? | Under which number is the invoice filed? | What is the invoice ID? | How is the invoice numbered?
+Which number do I put in the transfer? | What reference should I quote for this bill? | I need the number printed on the invoice
+State the invoice number | Provide the identifier of the invoice | Indicate the invoice reference
+[po_number]
+purchase order number | PO number | order number | customer's order reference
+Which order does the bill refer to? | What is the order number? | Is a purchase order mentioned? | To which order was this invoiced?
+Which of our orders is this for? | Did they put our PO on it? | What order did we place for this?
+State the purchase order number | Provide the order reference | Indicate the related purchase order
+[invoice_date]
+invoice date | date of issue | billing date | date on the bill
+When was the bill written? | On what day was it issued? | Which date is on the invoice? | What day was this billed?
+How old is this bill? | When did they bill us? | When did they send this out?
+State the date of the invoice | Provide the issue date | Indicate when the invoice was drawn up
+[due_date]
+due date | payment deadline | pay by date | date of maturity
+Until when must it be paid? | What is the latest day for payment? | On which date is the money due? | When does the payment deadline end?
+When do they want their money? | What is the last day I can pay without trouble? | Is this bill overdue?
+State the due date | Provide the date by which payment is required | Indicate when the amount falls due
+[payment_terms]
+payment terms | net 30 | credit period | early payment discount
+Within how many days is payment expected? | What are the conditions of payment? | Is there a discount for paying early? | How long is the payment period?
+How much time do I get to pay? | Do we have two weeks or a month? | Do I get money off when I pay quickly?
+State the terms of payment | Specify the number of days allowed for payment | Indicate the payment conditions
+[vendor_name]
+vendor | supplier name | seller | issuer of the invoice | billing company | sender of the invoice | bill from | biller | name of the creditor | service provider | remit to company | letterhead name
+Who is the seller? | Which company wrote the invoice? | From whom is this bill? | What is the supplier called? | Who is charging us? | Which business billed the customer? | Who is billing? | Who made out the invoice? | Who supplied the goods? | Which company is asking for payment? | Who receives the payment? | Who was the service provided by? | Who sold this?
+Who wants money from us? | Who do I have to pay? | Whose bill is this? | Which firm did we buy from? | Who sent me this bill? | Who is this from? | Which company do we owe? | Who did the work we are paying for? | Who is after our money here?
+State the name of the vendor | Provide the issuer of the invoice | Indicate the company that supplied the goods | Name the company that raised the invoice | State who the payee is | Identify the party that charges the customer | Provide the name of the provider
+[vendor_address]
+supplier address | seller's address | vendor's street and city | registered office of the seller
+Where is the supplier located? | What is the address of the vendor? | In which city is the seller? | From which address was it sent?
+Where are these people based? | Where do I send a letter to the company that billed us? | What street is the supplier in?
+State the address of the vendor | Provide the supplier's postal address | Indicate the seller's place of business
+[vendor_tax_id]
+VAT identification number | supplier's tax ID | seller's tax number | VAT reg. no. | tax number | tax ID | VAT ID | USt-IdNr.
+What is the vendor's VAT number? | Under which tax ID is the seller registered? | Is there a VAT ID on it? | What is the tax registration number of the company? | What tax ID does the issuer have? | What is the VAT number? | Which tax number is given?
+I need their VAT number for the books | What tax number does the supplier have? | Which tax ID did they print? | Is there a tax number on this bill? | What is their tax ID?
+State the supplier's VAT identification number | Provide the tax ID of the issuer | Indicate the seller's tax registration | State the tax number on the invoice
+[customer_name]
+customer | buyer | bill to | recipient of the invoice | client name | addressee | billed party | name of the debtor | invoiced company | purchaser | payer | sold to
+Who is the customer? | Who has to pay this invoice? | To whom was it sent? | Who is the buyer? | Which client was charged? | Which business was billed? | Who is being charged? | For whom was the invoice made out? | Who received the goods? | Which company is asked to pay? | Who makes the payment? | Who was the service provided to? | To whom was this sold? | Who gets the bill?
+Is this bill really for us? | Whose name is in the address field? | Who bought the goods? | Who was this bill sent to? | Who is this for? | Which company owes the money? | Who had the work done? | Who is supposed to pay for all this?
+State the name of the customer | Provide the recipient of the invoice | Indicate the party that was invoiced | Name the company the invoice was raised to | State who the payer is | Identify the party that is charged by the supplier | Provide the name of the client
+[customer_address]
+customer address | billing address | bill-to address | buyer's street and city
+Where does the customer live? | What is the billing address? | To which address was the bill sent? | In which city is the buyer?
+Did they use our correct address? | What street is in the address field? | Where is the client based?
+State the billing address | Provide the customer's postal address | Indicate the address of the recipient
+[currency]
+currency | invoice currency | euros or dollars | currency code
+In which currency is it? | Are the amounts in dollars? | What currency is used? | Is this in pounds?
+Do I pay in euros? | What money is this in? | Are these US or Canadian dollars?
+State the currency of the invoice | Provide the currency code | Indicate the currency of the amounts
+[subtotal]
+subtotal | net amount | total before VAT | net total
+What is the net sum? | What does it cost excluding VAT? | What is the price before taxes are added? | How much is the total of the items?
+What would it be if there were no VAT? | What is it before they add the tax? | What can I book as net?
+State the net amount | Provide the sum exclusive of tax | Indicate the taxable amount
+[tax_total]
+tax amount | VAT total | sales tax | amount of VAT
+How high is the tax? | How much VAT is included? | What sales tax was added? | What is the sum of the taxes?
+How much of this goes to the tax office? | What can we reclaim as input tax? | What do they charge for VAT?
+State the total tax | Provide the amount of value added tax | Indicate the tax charged
+[total_amount]
+total amount | grand total | gross amount | invoice total
+What is the final amount? | What does the bill come to? | What is the sum including tax? | How high is the invoice?
+What does all of this cost? | How much is this bill? | What is the bottom line?
+State the total amount | Provide the gross total | Indicate the overall sum of the invoice
+[amount_due]
+amount due | balance due | outstanding amount | remaining balance
+How much is still open? | What is left to pay? | What is the outstanding balance? | Which amount has not been paid yet?
+After the deposit, what do I still owe? | What do I have to transfer now? | What is missing after our first payment?
+State the balance due | Provide the outstanding amount | Indicate the remaining sum payable
+[-bank]
+bank details | IBAN | account number | sort code and BIC
+To which account do I transfer? | What is the IBAN? | Which bank does the supplier use? | What is the SWIFT code?
+Where do I send the money? | Can I pay by card? | Which account is theirs?
+State the bank details | Provide the IBAN and BIC | Indicate the account for payment
+[-items]
+line items | quantity | unit price | product description
+What was bought? | How many pieces were delivered? | What does one unit cost? | Which services are billed?
+What is this bill even for? | How many hours did they charge? | What did we order there?
+List the invoiced items | Specify quantity and unit price | Describe the goods supplied
+[-other]
+delivery date | shipping cost | discount | phone number | e-mail address | contact person | tax rate | customer number | reason for tax exemption | reverse charge
+When was it delivered? | What does shipping cost? | What percentage is the tax rate? | Who is the contact person? | What is the supplier's phone number? | Is there a late fee? | When was the order placed? | What is our customer number?
+Who can I call about this? | Did we get a rebate? | What happens if I pay late? | Has this been paid already? | How do I return the goods?
+Provide the contact details | Specify the delivery terms | Indicate the applicable tax rate | Summarize the document | State the interest on late payment
+[-contract_things]
+governing law | confidentiality | non-compete | term of the agreement | liability | exclusivity
+Which law applies? | Can the contract be terminated? | Who owns the intellectual property? | Is liability limited? | Is there an exclusivity clause? | May a party compete? | When does the agreement end?
+Can we get out of the contract? | Are we bound to them alone? | How long is the guarantee?
+State the governing law | Specify the warranty | Indicate if assignment is allowed | Provide the effective date of the agreement
+
+== receipt
+[merchant_name]
+merchant | shop name | store | restaurant name
+Where was this bought? | Which store is it? | What is the shop called? | Who sold this?
+Where did I go shopping? | Which restaurant was that? | Where did I spend this money?
+State the name of the merchant | Provide the business that issued the receipt | Indicate the seller
+[merchant_address]
+shop address | store location | merchant's street and city | branch address
+Where is the shop? | What is the address of the store? | In which city was it bought? | Which branch was it?
+Where exactly was I? | How do I get back to that shop? | What street is the restaurant in?
+State the address of the merchant | Provide the store location | Indicate the branch address
+[date]
+receipt date | purchase date | date of sale | transaction date
+On which day was it bought? | What date is printed? | When was this paid? | What day was the visit?
+When was I there? | How long ago did I buy this? | When did we eat there?
+State the date of purchase | Provide the transaction date | Indicate when the sale took place
+[subtotal]
+subtotal | net amount | sum before tax | total excluding tax
+What is the sum without taxes? | What did it cost before tax was added? | What is the net price? | How much were the items together?
+What would it be without the tax? | What was it before they added service and tax? | How much for the goods alone?
+State the net total | Provide the amount exclusive of tax | Indicate the subtotal
+[tax_total]
+tax amount | sales tax | GST | VAT included
+How high was the tax? | How much GST is in it? | What sales tax was charged? | How much VAT is on the receipt?
+How much went to the state? | What part of this is tax? | What tax did I pay there?
+State the tax amount | Provide the total of the taxes | Indicate the GST charged
+[total_amount]
+total | grand total | amount paid | sum to pay
+How much did it cost? | What is the total sum? | What was the final price? | How much was charged?
+What did I spend? | How expensive was it? | What was the damage?
+State the total amount | Provide the sum paid | Indicate the final amount
+[-items]
+items | quantity | product list | price per item
+What was bought? | How many things are on it? | What did the coffee cost? | Which dishes were ordered?
+What did I eat there? | Did I buy milk? | How much was the pizza?
+List the purchased items | Specify the quantities | Describe the products
+[-payment]
+payment method | cash and change | card number | rounding
+Was it paid in cash? | How much change was given? | Which card was used? | How much cash was handed over?
+Did I pay by card? | How much did I get back? | Did I use my credit card there?
+State the payment method | Provide the change returned | Indicate the tendered amount
+[-other]
+cashier | table number | receipt number | phone number | opening hours | time of day | member points | tax rate | discount
+Who served us? | What is the receipt number? | At what time was it? | What is the phone number? | Which till was it? | How many guests were there?
+Can I return this? | Did I get a discount? | Who was at the till? | How many points did I collect?
+Provide the receipt number | Specify the tax rate | Indicate the cashier | Summarize the document
+[-contract_things]
+governing law | warranty | non-compete | confidentiality | due date | customer name
+Which law applies? | How long is the guarantee? | Can the contract be terminated? | Who is the customer? | When does the agreement end? | What is the order number?
+Are we bound to them alone? | When do I have to pay? | Is there a notice period?
+State the governing law | Specify the warranty | Indicate the payment terms | Provide the effective date
+
+# Added to each of the three types.
+== every
+[-unrelated]
+weather forecast | football results | history of Rome | cooking recipes | stock market news | train timetable | birthday ideas | capital cities | vacation plans | computer problems
+Who wrote Hamlet? | Who is the president? | Who discovered penicillin? | Where is the Eiffel Tower? | In which city is the Louvre? | When did the Second World War end? | When does summer begin? | How high is Mount Everest? | How many planets are there? | What is the population of Japan? | Which language do they speak in Brazil? | What is the meaning of life? | Who plays the lead in that film? | Which team is top of the league? | How far is the moon? | What year did the Titanic sink?
+Can you tell me a joke? | What should I cook tonight? | Who is the best singer? | Will it rain tomorrow? | How do I get to the airport? | Where can I park my car? | How do I fix my printer? | When is my mother's birthday? | Why is my internet so slow? | How much does a new phone cost? | What time is it? | Is it going to snow this weekend? | Who is at the door?
+Translate good morning into French | Explain photosynthesis | Write a poem about the sea | Recommend a good book | Calculate the square root of two | Name the largest ocean | List the colours of the rainbow | Describe how an engine works

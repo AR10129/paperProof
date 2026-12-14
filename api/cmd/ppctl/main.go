@@ -4,10 +4,12 @@
 //	ppctl create-tenant -name "Acme"         → prints tenant id and a new API key
 //	ppctl create-api-key -tenant ten_... -name ci [-scopes documents:read,review:write]
 //	ppctl create-user -tenant ten_... -email a@example.com [-role reviewer]   → prints the password
+//	ppctl reindex -tenant ten_... [-all]      → makes documents searchable (again), e.g. after a model change
 package main
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -19,6 +21,7 @@ import (
 
 	"paperproof/api/internal/auth"
 	"paperproof/api/internal/ids"
+	"paperproof/api/internal/queue"
 	"paperproof/api/internal/store"
 )
 
@@ -106,9 +109,48 @@ func main() {
 		}
 		fmt.Printf("user_id=%s\npassword=%s\n", id, password)
 		fmt.Fprintln(os.Stderr, "Store the password now; it cannot be shown again.")
+	case "reindex":
+		fs := flag.NewFlagSet("reindex", flag.ExitOnError)
+		tenantID := fs.String("tenant", "", "tenant id")
+		all := fs.Bool("all", false, "also documents that are searchable already")
+		_ = fs.Parse(os.Args[2:])
+		if !ids.HasPrefix(*tenantID, ids.Tenant) {
+			fatal("-tenant must be a tenant id (ten_...)")
+		}
+		n, err := reindex(ctx, db, *tenantID, *all)
+		if err != nil {
+			fatal(err.Error())
+		}
+		fmt.Printf("queued=%d\n", n)
 	default:
 		usage()
 	}
+}
+
+func reindex(ctx context.Context, db *store.DB, tenantID string, all bool) (n int, err error) {
+	err = db.InTenant(ctx, tenantID, func(q *store.Queries) error {
+		docs, err := q.ListReindexable(ctx, store.ListReindexableParams{TenantID: tenantID, Everything: all})
+		if err != nil {
+			return err
+		}
+		n = len(docs)
+		for _, d := range docs {
+			input, err := json.Marshal(map[string]any{"document_id": d.ID, "ir_key": d.IrKey, "ir_sha256": d.IrSha256})
+			if err != nil {
+				return err
+			}
+			id := ids.New(ids.Job) // in the key too: this time the same work is wanted again
+			if _, err := q.InsertJob(ctx, store.InsertJobParams{ID: id, TenantID: tenantID, Type: queue.TypeIndex,
+				IdempotencyKey: queue.IdempotencyKey(queue.TypeIndex, id), Input: input, Versions: []byte("{}")}); err != nil {
+				return err
+			}
+			if err := q.SetIndexPending(ctx, store.SetIndexPendingParams{TenantID: tenantID, ID: d.ID}); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	return n, err
 }
 
 const defaultScopes = "documents:write,documents:read"
@@ -133,7 +175,7 @@ func createKey(ctx context.Context, q *store.Queries, tenantID, name, scopes str
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: ppctl create-tenant -name NAME | create-api-key -tenant ID [-name NAME] [-scopes LIST] | create-user -tenant ID -email E [-role ROLE]")
+	fmt.Fprintln(os.Stderr, "usage: ppctl create-tenant -name NAME | create-api-key -tenant ID [-name NAME] [-scopes LIST] | create-user -tenant ID -email E [-role ROLE] | reindex -tenant ID [-all]")
 	os.Exit(2)
 }
 

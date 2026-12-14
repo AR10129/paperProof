@@ -4,7 +4,7 @@ A self-hostable document-to-decision engine: messy business documents (PDFs, sca
 phone photos, DOCX) in; typed fields with evidence and calibrated confidence, risk
 flags, cited answers and a human review loop out.
 
-**Status: M7 (confidence and review).** Upload → preflight (encryption/repair checks, DOCX
+**Status: M8 (questions with quoted answers).** Upload → preflight (encryption/repair checks, DOCX
 and image conversion, per-page kind, orientation, deskew, phone-photo perspective) →
 parse into a layout-aware Document IR v1 (blocks with boxes, OCR confidence, tables
 merged across pages, running headers/footers, section numbers, language) → classify and split
@@ -13,13 +13,16 @@ merged across pages, running headers/footers, section numbers, language) → cla
 amendments override the agreement, and every value says which part and section it is from → score
 every field with a calibrated confidence → accept it or send it to a person, who sees the page with
 the source marked and accepts, edits or rejects the value with one key. A finished document is
-announced by a signed webhook.
+announced by a signed webhook. Questions about one document or all of them are answered with a quote
+and its place on the page, never with generated text.
 
 Extraction is done by rules and small linear models, without an LLM. On `test`, F1 is 88.0 for
 invoices, 74.4 for receipts and 80.1 for contract fields; for contract clauses, the right sentence is
 found with 69.6 F1. **No field is accepted without a person yet**: the bar is that at least 98% of accepted
 fields are right with 95% confidence, and invoices (97.6%), contracts (95.3%) and receipts (91.2%) are below
-it. See the reports for [confidence](evals/reports/m7-confidence-review/README.md),
+it. **Answers to questions need a look at the quote**: on `test`,
+86.3% of the given answers were right and 92.3% of the unanswerable questions were refused.
+See the reports for [questions](evals/reports/m8-questions/README.md), [confidence](evals/reports/m7-confidence-review/README.md),
 [contracts](evals/reports/m6-contracts/README.md) and
 [invoices and receipts](evals/reports/m5-invoices-receipts/README.md).
 
@@ -62,7 +65,14 @@ curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents
 curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_...      # status, jobs, pages
 curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../ir   # Document IR v1 (409 until parsed)
 curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../result  # fields, evidence, line items, flags
+curl -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' http://localhost:8000/v1/questions \
+  -d '{"question": "When does the agreement expire?", "document_ids": ["doc_..."]}'    # a quote and where it is printed
 ```
+
+Without `document_ids` a question goes to all documents; `doc_type`, `counterparty`, `date_from` and `date_to`
+narrow it down. The answer is quoted from a document, with page and box, or it is "Not found in the provided
+documents." After 20 s without an answer the API returns 202; ask `GET /v1/questions/{id}` again. Documents
+uploaded before M8 become searchable with `ppctl reindex -tenant ten_...`.
 
 Review works over the API too (`GET /v1/review/queue`, `POST /v1/extractions/{id}/review`), with a key that
 has the scope `review:write`.
@@ -86,6 +96,7 @@ make eval-parse SUBSET=small   # parse eval documents once (worker image; needs 
 make eval SUBSET=small         # score extraction on them, seconds
 make eval-diff A=<run> B=<run> # compare two runs
 cd worker && python -m ppeval confidence test/small   # calibration, accepted precision, review rate
+cd worker && python -m ppeval qa dev/calibration --limit 30 --out run.jsonl   # questions with known answers
 make eval-gate                 # the CI check; works from a fresh clone
 make lint
 make sqlc      # regenerate Go DB code after changing migrations/ or queries

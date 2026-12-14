@@ -104,6 +104,9 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /v1/documents/{id}/result", s.require(scopeRead, s.handleGetResult))
 	mux.Handle("GET /v1/documents/{id}/pages/{file}", s.require(scopeRead, s.handlePageImage))
 
+	mux.Handle("POST /v1/questions", s.require(scopeRead, s.handleAsk))
+	mux.Handle("GET /v1/questions/{id}", s.require(scopeRead, s.handleGetQuestion))
+
 	mux.HandleFunc("POST /v1/session", s.handleLogin)
 	mux.Handle("GET /v1/session", s.require("", s.handleMe))
 	mux.Handle("DELETE /v1/session", s.require("", s.handleLogout))

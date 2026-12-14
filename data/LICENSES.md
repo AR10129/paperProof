@@ -17,6 +17,17 @@ research-only stays out of commercial use and out of the public demo.
 | RVL-CDIP | — | — | skipped (size) | — |
 | Synthetic | ours (`ppdata synth`) | ours | dev/test/test_unseen_layout | none |
 
+## Models in the worker image (Q&A)
+
+Not in the repository: the image build downloads fixed revisions and checks their SHA-256
+(`worker/paperproof_worker/tools/fetch_qa_models.py`).
+
+| Model | Source | License | Use |
+|---|---|---|---|
+| bge-small-en-v1.5 | huggingface.co/BAAI/bge-small-en-v1.5 | MIT | embeddings |
+| ms-marco-MiniLM-L6-v2 | huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2 | Apache 2.0 | reranker |
+| minilm-uncased-squad2 | huggingface.co/deepset/minilm-uncased-squad2 | CC BY 4.0 (deepset) | reads the answer in a passage; attribution |
+
 ## Real holdout sources
 
 | Source | Access | Terms |

@@ -215,7 +215,7 @@ func (q *Queries) ListReviewQueue(ctx context.Context, arg ListReviewQueueParams
 }
 
 const lockDocumentOfExtraction = `-- name: LockDocumentOfExtraction :one
-SELECT d.id, d.tenant_id, d.sha256, d.original_filename, d.mime, d.size_bytes, d.page_count, d.raw_key, d.normalized_pdf_key, d.ir_key, d.ir_version, d.status, d.status_reason, d.language, d.cost_usd, d.trace_id, d.batch_id, d.created_at, d.updated_at, d.finalized_at, d.deleted_at FROM documents d
+SELECT d.id, d.tenant_id, d.sha256, d.original_filename, d.mime, d.size_bytes, d.page_count, d.raw_key, d.normalized_pdf_key, d.ir_key, d.ir_version, d.status, d.status_reason, d.language, d.cost_usd, d.trace_id, d.batch_id, d.created_at, d.updated_at, d.finalized_at, d.deleted_at, d.index_status, d.index_version FROM documents d
 WHERE d.tenant_id = $1 AND d.deleted_at IS NULL AND d.id = (
   SELECT s.document_id FROM sub_documents s JOIN extractions e ON e.sub_document_id = s.id WHERE e.id = $2)
 FOR UPDATE
@@ -252,12 +252,14 @@ func (q *Queries) LockDocumentOfExtraction(ctx context.Context, arg LockDocument
 		&i.UpdatedAt,
 		&i.FinalizedAt,
 		&i.DeletedAt,
+		&i.IndexStatus,
+		&i.IndexVersion,
 	)
 	return i, err
 }
 
 const lockDocumentOfSubDocument = `-- name: LockDocumentOfSubDocument :one
-SELECT d.id, d.tenant_id, d.sha256, d.original_filename, d.mime, d.size_bytes, d.page_count, d.raw_key, d.normalized_pdf_key, d.ir_key, d.ir_version, d.status, d.status_reason, d.language, d.cost_usd, d.trace_id, d.batch_id, d.created_at, d.updated_at, d.finalized_at, d.deleted_at FROM documents d
+SELECT d.id, d.tenant_id, d.sha256, d.original_filename, d.mime, d.size_bytes, d.page_count, d.raw_key, d.normalized_pdf_key, d.ir_key, d.ir_version, d.status, d.status_reason, d.language, d.cost_usd, d.trace_id, d.batch_id, d.created_at, d.updated_at, d.finalized_at, d.deleted_at, d.index_status, d.index_version FROM documents d
 WHERE d.tenant_id = $1 AND d.deleted_at IS NULL
   AND d.id = (SELECT s.document_id FROM sub_documents s WHERE s.id = $2)
 FOR UPDATE
@@ -293,6 +295,8 @@ func (q *Queries) LockDocumentOfSubDocument(ctx context.Context, arg LockDocumen
 		&i.UpdatedAt,
 		&i.FinalizedAt,
 		&i.DeletedAt,
+		&i.IndexStatus,
+		&i.IndexVersion,
 	)
 	return i, err
 }

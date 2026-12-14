@@ -172,6 +172,42 @@ export interface Delivery {
   created_at: string;
 }
 
+export interface Place {
+  block_id: string;
+  page: number;
+  bbox: [number, number, number, number];
+}
+
+export interface Citation {
+  document_id: string;
+  sub_document_id: string;
+  filename: string;
+  doc_type: string;
+  quote: string;
+  /** The short answer, a part of quote. */
+  highlight: string | null;
+  part: string;
+  section_path: string[];
+  places: Place[];
+  score: number;
+}
+
+export interface Answer {
+  id: string;
+  question: string;
+  status: "pending" | "answered" | "not_found" | "failed";
+  answer: string | null;
+  citations: Citation[];
+  unsearched_documents: number;
+}
+
+export interface Ask {
+  question: string;
+  document_ids?: string[];
+  doc_type?: string;
+  counterparty?: string;
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -230,6 +266,9 @@ export const reviewField = (f: Field, d: Decision) =>
   send<{ field: Field; finished: boolean }>("POST", `/v1/extractions/${id(f.id)}/review`, { ...d, version: f.version });
 export const signOff = (d: SubDocument) =>
   send<{ finished: boolean }>("POST", `/v1/sub-documents/${id(d.id)}/sign-off`, { version: d.version });
+
+export const ask = (a: Ask) => send<Answer>("POST", "/v1/questions", a);
+export const getQuestion = (q: string) => call<Answer>(`/v1/questions/${id(q)}`);
 
 export const getSettings = () => call<Settings>("/v1/settings");
 export const putSettings = (s: Pick<Settings, "review_threshold" | "max_cost_usd_per_doc" | "version">) =>

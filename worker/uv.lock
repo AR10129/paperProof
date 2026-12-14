@@ -1315,6 +1315,7 @@ dependencies = [
     { name = "jsonschema" },
     { name = "lingua-language-detector" },
     { name = "numpy" },
+    { name = "onnxruntime" },
     { name = "opencv-python-headless" },
     { name = "opentelemetry-exporter-otlp-proto-http" },
     { name = "opentelemetry-sdk" },
@@ -1325,6 +1326,7 @@ dependencies = [
     { name = "pytesseract" },
     { name = "python-ulid" },
     { name = "rapidfuzz" },
+    { name = "tokenizers" },
 ]
 
 [package.optional-dependencies]
@@ -1353,6 +1355,7 @@ requires-dist = [
     { name = "jsonschema", specifier = ">=4.23,<5" },
     { name = "lingua-language-detector", specifier = ">=2.0,<3" },
     { name = "numpy", specifier = ">=2.1,<3" },
+    { name = "onnxruntime", specifier = ">=1.20,<2" },
     { name = "opencv-python-headless", specifier = ">=4.10,<6" },
     { name = "opentelemetry-exporter-otlp-proto-http", specifier = ">=1.29,<2" },
     { name = "opentelemetry-sdk", specifier = ">=1.29,<2" },
@@ -1363,6 +1366,7 @@ requires-dist = [
     { name = "pytesseract", specifier = ">=0.3.13,<0.4" },
     { name = "python-ulid", specifier = ">=3.0,<4" },
     { name = "rapidfuzz", specifier = ">=3.10,<4" },
+    { name = "tokenizers", specifier = ">=0.21,<1" },
     { name = "torch", marker = "extra == 'docling'", specifier = ">=2.4", index = "https://download.pytorch.org/whl/cpu" },
     { name = "torchvision", marker = "extra == 'docling'", specifier = ">=0.19", index = "https://download.pytorch.org/whl/cpu" },
 ]

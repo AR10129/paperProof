@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ApiError, errorText, logout, Me, me } from "./api";
+import Ask from "./Ask";
 import Documents from "./Documents";
 import DocumentView from "./DocumentView";
 import Login from "./Login";
@@ -46,6 +47,7 @@ export default function App() {
         <nav>
           {tab("documents", "Documents")}
           {tab("review", "Review")}
+          {tab("ask", "Ask")}
           {can("admin") && tab("settings", "Settings")}
         </nav>
         <span className="user">
@@ -65,6 +67,8 @@ export default function App() {
       {error && <p className="reason">{error}</p>}
       {view === "document" && docId ? (
         <DocumentView key={`${docId}/${subId}`} docId={docId} subId={subId} canReview={can("review:write")} />
+      ) : view === "ask" ? (
+        <Ask key={docId} docId={docId || undefined} />
       ) : view === "review" ? (
         <Queue />
       ) : view === "settings" && can("admin") ? (

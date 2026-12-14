@@ -13,7 +13,7 @@ import (
 )
 
 const getDocument = `-- name: GetDocument :one
-SELECT id, tenant_id, sha256, original_filename, mime, size_bytes, page_count, raw_key, normalized_pdf_key, ir_key, ir_version, status, status_reason, language, cost_usd, trace_id, batch_id, created_at, updated_at, finalized_at, deleted_at FROM documents WHERE tenant_id = $1 AND id = $2 AND deleted_at IS NULL
+SELECT id, tenant_id, sha256, original_filename, mime, size_bytes, page_count, raw_key, normalized_pdf_key, ir_key, ir_version, status, status_reason, language, cost_usd, trace_id, batch_id, created_at, updated_at, finalized_at, deleted_at, index_status, index_version FROM documents WHERE tenant_id = $1 AND id = $2 AND deleted_at IS NULL
 `
 
 type GetDocumentParams struct {
@@ -46,12 +46,14 @@ func (q *Queries) GetDocument(ctx context.Context, arg GetDocumentParams) (Docum
 		&i.UpdatedAt,
 		&i.FinalizedAt,
 		&i.DeletedAt,
+		&i.IndexStatus,
+		&i.IndexVersion,
 	)
 	return i, err
 }
 
 const getDocumentBySHA = `-- name: GetDocumentBySHA :one
-SELECT id, tenant_id, sha256, original_filename, mime, size_bytes, page_count, raw_key, normalized_pdf_key, ir_key, ir_version, status, status_reason, language, cost_usd, trace_id, batch_id, created_at, updated_at, finalized_at, deleted_at FROM documents WHERE tenant_id = $1 AND sha256 = $2 AND deleted_at IS NULL
+SELECT id, tenant_id, sha256, original_filename, mime, size_bytes, page_count, raw_key, normalized_pdf_key, ir_key, ir_version, status, status_reason, language, cost_usd, trace_id, batch_id, created_at, updated_at, finalized_at, deleted_at, index_status, index_version FROM documents WHERE tenant_id = $1 AND sha256 = $2 AND deleted_at IS NULL
 `
 
 type GetDocumentBySHAParams struct {
@@ -84,6 +86,8 @@ func (q *Queries) GetDocumentBySHA(ctx context.Context, arg GetDocumentBySHAPara
 		&i.UpdatedAt,
 		&i.FinalizedAt,
 		&i.DeletedAt,
+		&i.IndexStatus,
+		&i.IndexVersion,
 	)
 	return i, err
 }
@@ -146,7 +150,7 @@ const insertDocument = `-- name: InsertDocument :one
 INSERT INTO documents (id, tenant_id, sha256, original_filename, mime, size_bytes, raw_key, trace_id, batch_id)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 ON CONFLICT (tenant_id, sha256) WHERE deleted_at IS NULL DO NOTHING
-RETURNING id, tenant_id, sha256, original_filename, mime, size_bytes, page_count, raw_key, normalized_pdf_key, ir_key, ir_version, status, status_reason, language, cost_usd, trace_id, batch_id, created_at, updated_at, finalized_at, deleted_at
+RETURNING id, tenant_id, sha256, original_filename, mime, size_bytes, page_count, raw_key, normalized_pdf_key, ir_key, ir_version, status, status_reason, language, cost_usd, trace_id, batch_id, created_at, updated_at, finalized_at, deleted_at, index_status, index_version
 `
 
 type InsertDocumentParams struct {
@@ -197,6 +201,8 @@ func (q *Queries) InsertDocument(ctx context.Context, arg InsertDocumentParams) 
 		&i.UpdatedAt,
 		&i.FinalizedAt,
 		&i.DeletedAt,
+		&i.IndexStatus,
+		&i.IndexVersion,
 	)
 	return i, err
 }
@@ -239,7 +245,7 @@ func (q *Queries) InsertJob(ctx context.Context, arg InsertJobParams) (string, e
 }
 
 const listDocuments = `-- name: ListDocuments :many
-SELECT id, tenant_id, sha256, original_filename, mime, size_bytes, page_count, raw_key, normalized_pdf_key, ir_key, ir_version, status, status_reason, language, cost_usd, trace_id, batch_id, created_at, updated_at, finalized_at, deleted_at FROM documents
+SELECT id, tenant_id, sha256, original_filename, mime, size_bytes, page_count, raw_key, normalized_pdf_key, ir_key, ir_version, status, status_reason, language, cost_usd, trace_id, batch_id, created_at, updated_at, finalized_at, deleted_at, index_status, index_version FROM documents
 WHERE tenant_id = $1 AND deleted_at IS NULL
 ORDER BY created_at DESC, id DESC
 LIMIT $2
@@ -281,6 +287,8 @@ func (q *Queries) ListDocuments(ctx context.Context, arg ListDocumentsParams) ([
 			&i.UpdatedAt,
 			&i.FinalizedAt,
 			&i.DeletedAt,
+			&i.IndexStatus,
+			&i.IndexVersion,
 		); err != nil {
 			return nil, err
 		}

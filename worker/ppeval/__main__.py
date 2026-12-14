@@ -231,6 +231,28 @@ def cmd_llm_import(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ask_fields(a: argparse.Namespace) -> int:
+    from paperproof_worker.qa.models import load_models
+    from ppeval import ask_fields
+
+    asked, models = ask_fields.with_document(ask_fields.load()), load_models()
+    print(f"{len(asked)} wordings")
+    print(json.dumps(ask_fields.check(asked, models), indent=1))
+    if a.train:
+        ask_fields.train(asked, models)
+    return 0
+
+
+def cmd_qa(a: argparse.Namespace) -> int:
+    from paperproof_worker.qa.models import load_models
+    from ppeval import qa
+
+    out = Path(a.out)
+    rows = qa.run(a.subsets, a.limit, out, _cached_ir(a.parser), load_models())
+    print(qa.markdown(rows))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to a legacy code page
@@ -287,6 +309,17 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     p = sub.add_parser("clauses", help="refit the clause finder (needs raw CUAD and scikit-learn)")
     p.set_defaults(fn=cmd_clauses)
+
+    p = sub.add_parser("qa", help="ask questions with known answers (needs Postgres and the Q&A models)")
+    p.add_argument("subsets", nargs="+", help="for example dev/calibration")
+    p.add_argument("--limit", type=int, default=0, help="at most this many invoices, and receipts")
+    p.add_argument("--out", required=True, help="JSONL with one line per question; continued if it exists")
+    p.add_argument("--parser", default="docling")
+    p.set_defaults(fn=cmd_qa)
+
+    p = sub.add_parser("ask-fields", help="check which field questions are matched to; --train refits it")
+    p.add_argument("--train", action="store_true", help="write the weights used by the worker")
+    p.set_defaults(fn=cmd_ask_fields)
 
     p = sub.add_parser("llm-export", parents=[common], help="write unanswered LLM requests to a JSONL file")
     p.add_argument("--model", required=True)

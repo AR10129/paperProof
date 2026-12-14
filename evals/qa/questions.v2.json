@@ -1,0 +1,593 @@
+{
+ "version": "questions.v2",
+ "note": "dev: as in questions.v1. test: written by gemini-4-hydrogen from descriptions of the topics, unseen by the author of the system until the run. The test wordings of v1 were used once, and their failures read.",
+ "contract": {
+  "Governing Law": {
+   "dev": [
+    "Which state's or country's law governs this agreement?",
+    "What law applies to this contract?"
+   ],
+   "test": [
+    "Which jurisdiction's substantive laws govern the interpretation and enforcement of this agreement?",
+    "Which state or country's law should I log as governing this contract?",
+    "If there is a legal fight over this paperwork, whose laws apply?",
+    "What is the governing law for this contract?"
+   ]
+  },
+  "Agreement Date": {
+   "dev": [
+    "On what date was this agreement signed?",
+    "When was the contract made?"
+   ],
+   "test": [
+    "On what date was this agreement formally executed by the parties?",
+    "What is the signing date I need to enter into our contract database?",
+    "When did everyone actually sign this deal?",
+    "When was this contract signed?"
+   ]
+  },
+  "Effective Date": {
+   "dev": [
+    "When does the agreement take effect?",
+    "What is the effective date?"
+   ],
+   "test": [
+    "When do the rights and obligations under this agreement officially take effect?",
+    "What effective start date should I record for tracking this contract?",
+    "From what day does this agreement actually start working?",
+    "When does this contract take effect?"
+   ]
+  },
+  "Expiration Date": {
+   "dev": [
+    "When does the agreement expire?",
+    "How long does the contract run?"
+   ],
+   "test": [
+    "When does the initial term of this agreement expire?",
+    "What end date should I put on our calendar for the first term of this contract?",
+    "When is this contract supposed to run out the first time around?",
+    "When does the initial term end?"
+   ]
+  },
+  "Renewal Term": {
+   "dev": [
+    "Does the agreement renew automatically, and for how long?",
+    "What is the renewal period after the initial term?"
+   ],
+   "test": [
+    "By what mechanism and for what duration does the agreement renew following the initial term?",
+    "How does this contract extend once it expires, and how long does each extension last?",
+    "Does this keep going automatically after it finishes, and for how much longer?",
+    "How is the contract renewed and for how long?"
+   ]
+  },
+  "Notice Period To Terminate Renewal": {
+   "dev": [
+    "How much notice must be given to stop the renewal?",
+    "By when must a party say that it does not want to renew?"
+   ],
+   "test": [
+    "What is the required advance notice period to prevent automatic renewal of the contract?",
+    "How far in advance must we send notice to stop this contract from renewing?",
+    "How soon before it renews do I have to tell them I want out?",
+    "What is the deadline to give notice against renewal?"
+   ]
+  },
+  "Termination For Convenience": {
+   "dev": [
+    "Can a party end the agreement without giving a reason?",
+    "Is termination without cause allowed?"
+   ],
+   "test": [
+    "Does either party possess the right to terminate this agreement for convenience without cause?",
+    "Can we cancel this contract whenever we want without needing to state a reason?",
+    "Am I allowed to walk away from this deal even if nobody did anything wrong?",
+    "Can either side end this contract at will?"
+   ]
+  },
+  "Anti-Assignment": {
+   "dev": [
+    "Can the agreement be assigned to someone else?",
+    "Is consent needed to transfer the contract to a third party?"
+   ],
+   "test": [
+    "What restrictions apply to assigning rights or delegating duties under this contract to a third party?",
+    "Are we allowed to transfer this contract to another company if needed?",
+    "Can someone else take over my side of this agreement?",
+    "Is assignment to a third party allowed?"
+   ]
+  },
+  "Change Of Control": {
+   "dev": [
+    "What happens if a party is sold or merges?",
+    "Is there a change of control clause?"
+   ],
+   "test": [
+    "What contractual provisions are triggered in the event of a merger, acquisition, or change of control?",
+    "What happens to this contract if one of the companies gets bought out or merges?",
+    "Does anything change in this deal if either business gets sold to someone new?",
+    "What are the change of control rules?"
+   ]
+  },
+  "Cap On Liability": {
+   "dev": [
+    "Is there a maximum amount of liability?",
+    "How is liability limited?"
+   ],
+   "test": [
+    "What is the maximum aggregate cap on liability established under this agreement?",
+    "What is the upper financial limit on how much a party can be held liable for?",
+    "What is the absolute most anyone would have to pay if something goes wrong?",
+    "What is the liability cap?"
+   ]
+  },
+  "Uncapped Liability": {
+   "dev": [
+    "Which obligations are excluded from the limitation of liability?",
+    "For what is liability unlimited?"
+   ],
+   "test": [
+    "Which specific claims or breaches are carved out from the limitation of liability?",
+    "In what situations is there no cap on how much a party might owe for damages?",
+    "When does that limit on paying for mistakes not apply?",
+    "Which liabilities are uncapped?"
+   ]
+  },
+  "Non-Compete": {
+   "dev": [
+    "Is a party forbidden to compete?",
+    "Is there a non-compete obligation?"
+   ],
+   "test": [
+    "What non-competition covenants restrict the parties from engaging in competing business activities?",
+    "Are there rules in here stopping either side from working with or becoming a competitor?",
+    "Does signing this stop me from doing similar business elsewhere?",
+    "Are there any non-compete restrictions?"
+   ]
+  },
+  "Exclusivity": {
+   "dev": [
+    "Is the arrangement exclusive?",
+    "Does one party have to deal only with the other?"
+   ],
+   "test": [
+    "Does this agreement impose an exclusivity obligation binding one party to deal solely with the other?",
+    "Do we have to buy from or sell to only this company under this agreement?",
+    "Am I forbidden from going to anyone else for this same thing?",
+    "Is this an exclusive arrangement?"
+   ]
+  },
+  "No-Solicit Of Employees": {
+   "dev": [
+    "May a party hire the other party's employees?",
+    "Is there a ban on recruiting staff of the other side?"
+   ],
+   "test": [
+    "Does the contract contain a non-solicitation clause prohibiting the recruitment or hiring of the counterparty's personnel?",
+    "Are we barred from trying to hire away the other company's staff?",
+    "Am I not allowed to offer jobs to people who work for them?",
+    "Is there a ban on poaching employees?"
+   ]
+  },
+  "Rofr/Rofo/Rofn": {
+   "dev": [
+    "Does a party have a right of first refusal?",
+    "Who must be offered the opportunity first?"
+   ],
+   "test": [
+    "Does either party hold a right of first refusal, right of first offer, or right of first negotiation under this contract?",
+    "Do we have to give the other party the first chance to buy or make a deal before talking to others?",
+    "Does someone get first dibs on making an offer or matching a deal here?",
+    "Is there a right of first refusal, offer, or negotiation?"
+   ]
+  },
+  "License Grant": {
+   "dev": [
+    "What license is granted?",
+    "Which rights of use does the licensee receive?"
+   ],
+   "test": [
+    "What specific license rights are granted by one party to the other under this agreement?",
+    "What permission or license is being given from one side to the other in this document?",
+    "What exactly are they letting us use, and under what license?",
+    "What license is granted in this contract?"
+   ]
+  },
+  "Ip Ownership Assignment": {
+   "dev": [
+    "Who owns the intellectual property that is created?",
+    "Is intellectual property assigned to the other party?"
+   ],
+   "test": [
+    "Does the agreement provide for the assignment of intellectual property rights created by one party to the other?",
+    "If one side creates new intellectual property under this contract, does ownership transfer to the other side?",
+    "If I invent or make something while doing this job, do they automatically own it?",
+    "Who gets ownership of newly created IP?"
+   ]
+  },
+  "Covenant Not To Sue": {
+   "dev": [
+    "Does a party promise not to sue or not to contest rights?",
+    "May a party challenge the other party's intellectual property?"
+   ],
+   "test": [
+    "Is there a covenant not to sue or a restriction against challenging the validity or ownership of the other party's intellectual property?",
+    "Does either side promise not to take legal action or dispute the other's intellectual property ownership?",
+    "Are we agreeing not to sue them or argue about whether their patents and copyrights are really theirs?",
+    "Is there a covenant not to sue over IP?"
+   ]
+  },
+  "Minimum Commitment": {
+   "dev": [
+    "Is there a minimum purchase or minimum payment?",
+    "How much must be bought at least?"
+   ],
+   "test": [
+    "What minimum purchase volume or payment commitment is mandated by this agreement?",
+    "Is there a minimum amount we are required to order or pay under this contract?",
+    "Am I forced to spend or buy at least a certain amount no matter what?",
+    "What is the minimum commitment required?"
+   ]
+  },
+  "Revenue/Profit Sharing": {
+   "dev": [
+    "Is revenue or profit shared between the parties?",
+    "Which royalty or commission is paid?"
+   ],
+   "test": [
+    "What terms govern the allocation or sharing of revenue or profits between the contracting parties?",
+    "How are earnings or profits supposed to be split between both companies?",
+    "Do we have to share the money we make with them, and how does that split work?",
+    "Are there any revenue or profit sharing terms?"
+   ]
+  },
+  "Audit Rights": {
+   "dev": [
+    "Can a party inspect the other party's books and records?",
+    "Are there audit rights?"
+   ],
+   "test": [
+    "What audit rights are granted to inspect the counterparty's financial records or facilities?",
+    "Can one party come in and check the other's accounting books or offices?",
+    "Are they allowed to show up and look through my records or workplace?",
+    "Does anyone have the right to audit books or premises?"
+   ]
+  },
+  "Insurance": {
+   "dev": [
+    "Which insurance must be kept?",
+    "Is a party required to have insurance coverage?"
+   ],
+   "test": [
+    "What types and levels of insurance coverage is a party contractually obligated to maintain?",
+    "What insurance policies do we need to keep active and on file for this contract?",
+    "Do I have to carry special insurance just to satisfy this agreement?",
+    "What are the insurance requirements?"
+   ]
+  },
+  "Warranty Duration": {
+   "dev": [
+    "How long is the warranty?",
+    "What is the warranty period?"
+   ],
+   "test": [
+    "What is the duration of the express warranty covering defects under this agreement?",
+    "How long does the defect warranty period stay valid according to this contract?",
+    "For how long will they fix or cover broken or faulty things?",
+    "How long does the warranty last?"
+   ]
+  },
+  "Liquidated Damages": {
+   "dev": [
+    "Are there liquidated damages or a contractual penalty?",
+    "What fixed amount is due on a breach or early termination?"
+   ],
+   "test": [
+    "Does the agreement stipulate a fixed sum as liquidated damages for breach or early termination?",
+    "Is there a preset penalty amount owed if someone breaks the contract or quits early?",
+    "Is there a set fee I get charged automatically if I break the rules or cancel early?",
+    "Are there any liquidated damages specified?"
+   ]
+  },
+  "Most Favored Nation": {
+   "dev": [
+    "Is there a most favored nation clause?",
+    "Must a party get terms as good as any other customer?"
+   ],
+   "test": [
+    "Does the contract include a most favored nation clause guaranteeing terms no less favorable than those offered to other customers?",
+    "Does the buyer get a guarantee that no other customer receives better pricing or terms?",
+    "Do they promise to give us at least as good a deal as anyone else gets?",
+    "Is there a most favored nation clause?"
+   ]
+  },
+  "Post-Termination Services": {
+   "dev": [
+    "What must the parties do after the agreement has ended?",
+    "Which obligations continue after termination?"
+   ],
+   "test": [
+    "What post-termination transition services or continuing obligations survive the expiration or termination of this agreement?",
+    "What tasks or duties still have to be handled after the contract officially ends?",
+    "Once this contract is over, do either of us still have to keep doing anything for the other?",
+    "What obligations remain after the contract ends?"
+   ]
+  },
+  "Non-Disparagement": {
+   "dev": [
+    "Are the parties forbidden to speak badly about each other?",
+    "Is there a non-disparagement clause?"
+   ],
+   "test": [
+    "Are the parties bound by a non-disparagement covenant prohibiting negative statements about one another?",
+    "Does the contract forbid either company from making bad remarks about the other?",
+    "Am I not allowed to say anything negative about them publicly?",
+    "Is there a non-disparagement clause?"
+   ]
+  },
+  "Third Party Beneficiary": {
+   "dev": [
+    "Can anyone who is not a party enforce the agreement?",
+    "Are there third-party beneficiaries?"
+   ],
+   "test": [
+    "Does this agreement confer enforceable rights upon any third-party beneficiary?",
+    "Is anyone outside the signing companies named as having the right to enforce this contract?",
+    "Can someone who did not sign this paperwork still use it to make demands on us?",
+    "Are there any third-party beneficiaries?"
+   ]
+  },
+  "Source Code Escrow": {
+   "dev": [
+    "Is source code deposited in escrow?",
+    "Is there a source code escrow?"
+   ],
+   "test": [
+    "Does the contract mandate depositing source code with an escrow agent?",
+    "Does the software source code have to be stored with a neutral escrow company?",
+    "Are they putting their computer code in safekeeping with a middleman?",
+    "Is source code escrow required?"
+   ]
+  },
+  "Price Restrictions": {
+   "dev": [
+    "Is a party limited in raising prices?",
+    "May prices be increased?"
+   ],
+   "test": [
+    "What contractual limitations govern price increases or reductions during the term?",
+    "Are there rules in here capping how much prices can go up or down?",
+    "Can they raise or lower the prices whenever they want, or is there a limit?",
+    "Are there any restrictions on changing prices?"
+   ]
+  }
+ },
+ "invoice": {
+  "invoice_number": {
+   "dev": [
+    "What is the invoice number?",
+    "Which number does this invoice have?"
+   ],
+   "test": [
+    "What is the unique identifying number assigned to this invoice for billing reference?",
+    "Which invoice number should I enter into our accounts payable system?",
+    "What is the reference number on this bill?",
+    "What is the invoice number?"
+   ]
+  },
+  "po_number": {
+   "dev": [
+    "What is the purchase order number?",
+    "Which PO does this belong to?"
+   ],
+   "test": [
+    "What purchase order number is referenced on this billing statement to authorize the charge?",
+    "Which PO number is listed so I can match this invoice to our original order?",
+    "Is there an order number on here from when we first asked to buy this?",
+    "What is the PO number on this invoice?"
+   ]
+  },
+  "invoice_date": {
+   "dev": [
+    "When was the invoice issued?",
+    "What is the invoice date?"
+   ],
+   "test": [
+    "On what date was this invoice formally issued?",
+    "What is the issue date printed on the invoice for my filing log?",
+    "When was this bill dated or sent out?",
+    "What is the date on this invoice?"
+   ]
+  },
+  "due_date": {
+   "dev": [
+    "When is the payment due?",
+    "What is the due date?"
+   ],
+   "test": [
+    "By what date is full payment legally due under this invoice?",
+    "What payment deadline do I need to schedule in our payout calendar?",
+    "By when do we actually have to pay this bill?",
+    "When is this invoice due?"
+   ]
+  },
+  "payment_terms": {
+   "dev": [
+    "What are the payment terms?",
+    "How many days do I have to pay?"
+   ],
+   "test": [
+    "What credit or payment terms govern the settlement period of this invoice?",
+    "What payment window or conditions are specified on this invoice?",
+    "How much time do they give us to pay after billing, or are there special payment rules?",
+    "What are the payment terms on this bill?"
+   ]
+  },
+  "vendor_name": {
+   "dev": [
+    "Who sent the invoice?",
+    "Which company is the supplier?"
+   ],
+   "test": [
+    "Which legal entity issued this invoice as the seller?",
+    "Who is the vendor on this invoice that we need to set up for payment?",
+    "What is the name of the business that sent us this bill?",
+    "Which company issued this invoice?"
+   ]
+  },
+  "customer_name": {
+   "dev": [
+    "Who is the invoice addressed to?",
+    "Which company is being billed?"
+   ],
+   "test": [
+    "Who is designated as the billed party or customer on this invoice?",
+    "Which customer name is listed in the bill-to section of the invoice?",
+    "Who is this bill actually made out to?",
+    "Who is the customer being billed?"
+   ]
+  },
+  "vendor_tax_id": {
+   "dev": [
+    "What is the supplier's tax number?",
+    "What is the seller's VAT ID?"
+   ],
+   "test": [
+    "What is the issuer's official tax identification or VAT registration number on the invoice?",
+    "What tax ID or VAT number did the vendor list on this invoice for our tax records?",
+    "Where is the seller's government tax number shown on this bill?",
+    "What is the vendor's tax or VAT ID?"
+   ]
+  },
+  "subtotal": {
+   "dev": [
+    "What is the amount before tax?",
+    "What is the subtotal?"
+   ],
+   "test": [
+    "What is the net pre-tax principal amount charged on this invoice?",
+    "What is the subtotal before taxes are added so I can code the expense?",
+    "How much does this stuff cost before all the taxes get tacked on?",
+    "What is the pre-tax subtotal on this invoice?"
+   ]
+  },
+  "tax_total": {
+   "dev": [
+    "How much tax is charged?",
+    "What is the VAT amount?"
+   ],
+   "test": [
+    "What is the total tax assessment charged on this invoice?",
+    "How much tax is itemized on this invoice for our tax ledger?",
+    "How much extra are they charging just for tax on this bill?",
+    "How much is the tax on this invoice?"
+   ]
+  },
+  "total_amount": {
+   "dev": [
+    "What is the total amount?",
+    "How much is the invoice in total?"
+   ],
+   "test": [
+    "What is the gross aggregate amount payable, inclusive of all applicable taxes?",
+    "What is the final balance due including tax that I need to pay?",
+    "Altogether, how much money do we have to pay in the end?",
+    "What is the grand total on this invoice?"
+   ]
+  }
+ },
+ "receipt": {
+  "merchant_name": {
+   "dev": [
+    "Which shop is this receipt from?",
+    "What is the name of the merchant?"
+   ],
+   "test": [
+    "Which retail establishment or merchant issued this receipt?",
+    "What is the store name on this receipt for our expense reimbursement log?",
+    "Which shop did this receipt come from?",
+    "What store is this receipt from?"
+   ]
+  },
+  "date": {
+   "dev": [
+    "When was the purchase made?",
+    "What is the date of the receipt?"
+   ],
+   "test": [
+    "On what date was this retail transaction executed according to the receipt?",
+    "What purchase date is stamped on this receipt so I can file the expense?",
+    "When did someone buy the items on this receipt?",
+    "What is the purchase date on this receipt?"
+   ]
+  },
+  "subtotal": {
+   "dev": [
+    "What is the subtotal?",
+    "How much is it before tax?"
+   ],
+   "test": [
+    "What is the pre-tax purchase price recorded on this receipt?",
+    "What was the amount before sales tax on this receipt?",
+    "How much did the items cost before tax was added at the register?",
+    "What is the subtotal before tax on this receipt?"
+   ]
+  },
+  "tax_total": {
+   "dev": [
+    "How much tax was paid?",
+    "What is the tax amount?"
+   ],
+   "test": [
+    "What amount of sales or value-added tax was collected on this receipt?",
+    "How much tax was charged on this receipt for my expense breakdown?",
+    "How much of what was paid at the shop went toward tax?",
+    "What is the tax amount on this receipt?"
+   ]
+  },
+  "total_amount": {
+   "dev": [
+    "What was the total?",
+    "How much was paid in total?"
+   ],
+   "test": [
+    "What is the total consideration paid as reflected at the bottom of the receipt?",
+    "What is the final amount paid on this receipt that needs to be reimbursed?",
+    "How much money did the shopper hand over in total?",
+    "What is the total paid on this receipt?"
+   ]
+  }
+ },
+ "outside": {
+  "dev": [
+   "Who won the football world cup?",
+   "What is the weather in Paris?",
+   "How do I reset my password?",
+   "What is the capital of Australia?"
+  ],
+  "test": [
+   "Why does the sky appear blue during a clear afternoon?",
+   "How long does it usually take to hard-boil a chicken egg?",
+   "What is the capital city of Australia?",
+   "Can you suggest a simple way to remove a coffee stain from a cotton shirt?",
+   "Which planet in our solar system is famous for its prominent rings?",
+   "At what temperature does water boil at standard sea-level pressure?",
+   "Why do leaves change color and fall off deciduous trees in autumn?",
+   "How many players are on the field for one soccer team during a standard match?"
+  ]
+ },
+ "wrong_document": {
+  "dev": [
+   "Which state's law governs the contract?",
+   "Is there a non-compete obligation?",
+   "What is the warranty period?"
+  ],
+  "test": [
+   "Which jurisdiction's substantive laws govern the interpretation and enforcement of this agreement?",
+   "What non-competition covenants restrict the parties from engaging in competing business activities?",
+   "What is the duration of the express warranty covering defects under this agreement?"
+  ]
+ },
+ "prompt": "People ask questions about a business document they have in front of them, such as a contract, an invoice or a receipt from a shop. For every topic below, write 4 questions in English that different people might ask to find out exactly that. Vary the people: a lawyer, an office clerk, somebody with no legal or accounting knowledge, somebody in a hurry. Vary the sentence and the words as real people do; do not just repeat the description. Each question must be understandable on its own, must ask about that topic only, and must contain no names, numbers or dates of a particular document.\nAlso write 8 questions under \"outside\" that have nothing to do with any business document (general knowledge, everyday life).\nAnswer with JSON: {\"contract\": {topic: [4 questions]}, \"invoice\": {...}, \"receipt\": {...}, \"outside\": [8 questions]}. Use the topic keys exactly as given.\n\nTopics:\n{\n \"contract\": {\n  \"Governing Law\": \"which law governs the contract\",\n  \"Agreement Date\": \"the date the contract was signed or concluded\",\n  \"Effective Date\": \"the date the contract takes effect\",\n  \"Expiration Date\": \"when the contract's initial term ends\",\n  \"Renewal Term\": \"how the term is extended after it ends and for how long\",\n  \"Notice Period To Terminate Renewal\": \"how early notice must be given so that the contract is not renewed\",\n  \"Termination For Convenience\": \"whether a party may end the contract without a reason\",\n  \"Anti-Assignment\": \"whether the contract may be assigned to a third party\",\n  \"Change Of Control\": \"what applies if a party is acquired or merges\",\n  \"Cap On Liability\": \"the limit on a party's liability\",\n  \"Uncapped Liability\": \"cases in which liability is not limited\",\n  \"Non-Compete\": \"a restriction on competing\",\n  \"Exclusivity\": \"an obligation to deal exclusively with the other party\",\n  \"No-Solicit Of Employees\": \"a ban on soliciting or hiring the other party's employees\",\n  \"Rofr/Rofo/Rofn\": \"a right of first refusal, first offer or first negotiation\",\n  \"License Grant\": \"a license that one party grants the other\",\n  \"Ip Ownership Assignment\": \"intellectual property created by one party becoming the property of the other\",\n  \"Covenant Not To Sue\": \"a promise not to sue or not to contest the other party's ownership of its intellectual property\",\n  \"Minimum Commitment\": \"a minimum amount that must be bought or paid\",\n  \"Revenue/Profit Sharing\": \"sharing of revenue or profit between the parties\",\n  \"Audit Rights\": \"a right to audit the other party's books or premises\",\n  \"Insurance\": \"insurance that a party must maintain\",\n  \"Warranty Duration\": \"how long a warranty against defects lasts\",\n  \"Liquidated Damages\": \"a fixed sum owed for a breach or for early termination\",\n  \"Most Favored Nation\": \"a promise that the buyer gets terms as good as any other customer\",\n  \"Post-Termination Services\": \"obligations that apply after the contract has ended\",\n  \"Non-Disparagement\": \"a duty not to disparage the other party\",\n  \"Third Party Beneficiary\": \"a person who is not a party but can enforce the contract\",\n  \"Source Code Escrow\": \"source code being deposited with an escrow agent\",\n  \"Price Restrictions\": \"limits on raising or lowering prices\"\n },\n \"invoice\": {\n  \"invoice_number\": \"the number of the invoice\",\n  \"po_number\": \"the purchase order number\",\n  \"invoice_date\": \"the date of the invoice\",\n  \"due_date\": \"the date by which it must be paid\",\n  \"payment_terms\": \"the payment terms, such as the number of days\",\n  \"vendor_name\": \"the name of the company that issued the invoice\",\n  \"customer_name\": \"the name of the customer who is invoiced\",\n  \"vendor_tax_id\": \"the tax or VAT number of the company that issued the invoice\",\n  \"subtotal\": \"the amount before tax\",\n  \"tax_total\": \"the amount of tax\",\n  \"total_amount\": \"the total amount including tax\"\n },\n \"receipt\": {\n  \"merchant_name\": \"the name of the shop\",\n  \"date\": \"the date of the purchase\",\n  \"subtotal\": \"the amount before tax\",\n  \"tax_total\": \"the amount of tax\",\n  \"total_amount\": \"the total that was paid\"\n }\n}"
+}

@@ -107,12 +107,15 @@ class Worker:
         ) as span:
             start = time.monotonic()
             try:
-                queue.set_document_status(conn, job, self.cfg.worker_id, stage.running_status)
+                if stage.running_status:
+                    queue.set_document_status(conn, job, self.cfg.worker_id, stage.running_status)
                 ctx = self.ctx
                 if job.type == "extract" and ctx.llm:
                     ctx = replace(ctx, llm_budget_usd=queue.llm_budget(conn, job))
                 if job.type == "score":
                     ctx = replace(ctx, review_threshold=queue.review_threshold(conn, job))
+                if job.type in ("index", "qa"):
+                    ctx = replace(ctx, db=lambda: queue.tenant_tx(conn, job.tenant_id))
                 with Heartbeat(self.cfg, job) as hb:
                     result = stage.run(job, ctx)
                 if hb.lost:

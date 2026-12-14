@@ -27,6 +27,7 @@ from paperproof_worker.extract.types import DOC_TYPES, Candidate, Evidence, Extr
 from paperproof_worker.isolate import IsolationCrash, IsolationTimeout
 from paperproof_worker.llm import LLMError
 from paperproof_worker.llm.metered import MeteredClient
+from paperproof_worker.qa.index import INDEX_VERSION
 from paperproof_worker.queue import Job, NextJob
 from paperproof_worker.stages.base import StageContext, StageResult, doc_prefix, idempotency_key
 from paperproof_worker.validate import RULE_VERSION, Flag, validate
@@ -35,8 +36,8 @@ Cursor = psycopg.Cursor[dict[str, Any]]
 TIMEOUT_BASE_S, TIMEOUT_PER_PAGE_S = 60.0, 2.0
 
 
-def _need(job: Job, *keys: str) -> list[Any]:
-    if not job.document_id:
+def need(job: Job, *keys: str) -> list[Any]:
+    if not job.document_id and job.type not in ("index", "qa"):  # side jobs have none
         raise StageError("bad_input", f"{job.type} job without document", retryable=False)
     try:
         return [job.input[k] for k in keys]
@@ -44,7 +45,7 @@ def _need(job: Job, *keys: str) -> list[Any]:
         raise StageError("bad_input", f"job input missing {e}", retryable=False) from e
 
 
-def _read_json(ctx: StageContext, key: str, sha: str) -> dict[str, Any]:
+def read_json(ctx: StageContext, key: str, sha: str) -> dict[str, Any]:
     try:
         body = ctx.blob.get(key, ctx.max_object_bytes)
     except Exception as e:
@@ -55,7 +56,7 @@ def _read_json(ctx: StageContext, key: str, sha: str) -> dict[str, Any]:
     return data
 
 
-def _isolated(ctx: StageContext, pages: int, fn: Callable[..., Any], *args: Any) -> Any:
+def isolated(ctx: StageContext, pages: int, fn: Callable[..., Any], *args: Any) -> Any:
     try:
         return ctx.isolated.run(fn, *args, timeout_s=TIMEOUT_BASE_S + TIMEOUT_PER_PAGE_S * pages)
     except IsolationTimeout as e:
@@ -90,15 +91,22 @@ def _short(*parts: str) -> str:
     return hashlib.sha256("\x00".join(parts).encode()).hexdigest()[:26]
 
 
+def index_job(doc: str, ir_key: str, ir_sha: str) -> NextJob:
+    """Makes the document searchable, beside the extraction."""
+    key = idempotency_key("index", INDEX_VERSION, doc, ir_sha, CLASSIFIER_VERSION)
+    inp = {"document_id": doc, "ir_key": ir_key, "ir_sha256": ir_sha}
+    return NextJob("index", key, inp, {"index": INDEX_VERSION}, side=True)
+
+
 class ClassifyStage:
     name = "classify"
     version = "1"
     running_status = "classifying"
 
     def run(self, job: Job, ctx: StageContext) -> StageResult:
-        ir_key, ir_sha = _need(job, "ir_key", "ir_sha256")
-        ir = _read_json(ctx, ir_key, ir_sha)
-        found = _isolated(ctx, len(ir["pages"]), _classify, ir)
+        ir_key, ir_sha = need(job, "ir_key", "ir_sha256")
+        ir = read_json(ctx, ir_key, ir_sha)
+        found = isolated(ctx, len(ir["pages"]), _classify, ir)
         doc, tenant = str(job.document_id), job.tenant_id
         parts = [
             # The same input gives the same ids, so a re-delivered job does not orphan the next one.
@@ -116,6 +124,9 @@ class ClassifyStage:
                        WHERE document_id = %s AND page_no = %s""",
                     (label, conf, doc, n),
                 )
+            cur.execute(
+                "UPDATE documents SET index_status = 'pending' WHERE id = %s AND index_status IS NULL", (doc,)
+            )
             ids = [p["id"] for p in parts]
             cur.execute("DELETE FROM sub_documents WHERE document_id = %s AND id <> ALL(%s)", (doc, ids))
             for p in parts:
@@ -148,7 +159,8 @@ class ClassifyStage:
             output={"parts": parts, "classifier": CLASSIFIER_VERSION},
             extra_writes=write,
             next_jobs=[
-                NextJob("extract", key, {"ir_key": ir_key, "ir_sha256": ir_sha, "parts": parts}, versions)
+                NextJob("extract", key, {"ir_key": ir_key, "ir_sha256": ir_sha, "parts": parts}, versions),
+                index_job(doc, ir_key, ir_sha),
             ],
         )
 
@@ -187,13 +199,13 @@ class ExtractStage:
     running_status = "extracting"
 
     def run(self, job: Job, ctx: StageContext) -> StageResult:
-        ir_key, ir_sha, parts = _need(job, "ir_key", "ir_sha256", "parts")
-        ir = _read_json(ctx, ir_key, ir_sha)
+        ir_key, ir_sha, parts = need(job, "ir_key", "ir_sha256", "parts")
+        ir = read_json(ctx, ir_key, ir_sha)
         todo = [p for p in parts if p["doc_type"] in DOC_TYPES]
         meter: MeteredClient | None = None
         over_budget: list[str] = []
         if ctx.proc.extractor == "rules":
-            results = _isolated(ctx, len(ir["pages"]), _extract_rules, ir, todo)
+            results = isolated(ctx, len(ir["pages"]), _extract_rules, ir, todo)
         else:
             meter = ctx.metered_llm()
             results, over_budget = _with_llm(job, ctx, meter, ir, todo)
@@ -301,11 +313,11 @@ class ValidateStage:
     running_status = "validating"
 
     def run(self, job: Job, ctx: StageContext) -> StageResult:
-        ir_key, ir_sha, parts, raw_key, raw_sha = _need(
+        ir_key, ir_sha, parts, raw_key, raw_sha = need(
             job, "ir_key", "ir_sha256", "parts", "raw_key", "raw_sha256"
         )
-        ir, raw = _read_json(ctx, ir_key, ir_sha), _read_json(ctx, raw_key, raw_sha)
-        results = _isolated(ctx, len(ir["pages"]), _validate, ir, raw, parts)
+        ir, raw = read_json(ctx, ir_key, ir_sha), read_json(ctx, raw_key, raw_sha)
+        results = isolated(ctx, len(ir["pages"]), _validate, ir, raw, parts)
         versions = {"classifier": CLASSIFIER_VERSION, "validate": RULE_VERSION, **raw["versions"]}
         doc = str(job.document_id)
         body = json.dumps({"versions": versions, "results": results}, ensure_ascii=False).encode()
@@ -332,7 +344,7 @@ class ValidateStage:
         )
 
 
-def _json(v: Any) -> Jsonb | None:
+def as_json(v: Any) -> Jsonb | None:
     return Jsonb(v) if v is not None else None
 
 
@@ -350,12 +362,12 @@ def _write_result(cur: Cursor, tenant: str, sub: str, r: dict[str, Any], version
                 tenant,
                 sub,
                 name,
-                _json(f["value"]),
-                _json(f["raw_value"]),
+                as_json(f["value"]),
+                as_json(f["raw_value"]),
                 f["status"],
                 f["problems"],
                 Jsonb(f["evidence"]),
-                _json(f["origin"]),
+                as_json(f["origin"]),
             ),
         )
     for item in r["line_items"]:
@@ -416,11 +428,11 @@ class ScoreStage:
     running_status = "scoring"
 
     def run(self, job: Job, ctx: StageContext) -> StageResult:
-        ir_key, ir_sha, parts, key, sha = _need(
+        ir_key, ir_sha, parts, key, sha = need(
             job, "ir_key", "ir_sha256", "parts", "result_key", "result_sha256"
         )
-        ir, validated = _read_json(ctx, ir_key, ir_sha), _read_json(ctx, key, sha)
-        results = _isolated(ctx, len(ir["pages"]), _score, ir, validated, parts, ctx.review_threshold)
+        ir, validated = read_json(ctx, ir_key, ir_sha), read_json(ctx, key, sha)
+        results = isolated(ctx, len(ir["pages"]), _score, ir, validated, parts, ctx.review_threshold)
         doc = str(job.document_id)
 
         def write(cur: Cursor) -> None:

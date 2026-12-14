@@ -204,6 +204,7 @@ export default function DocumentView({ docId, subId, canReview }: { docId: strin
       <div className="title">
         <h2>{detail.document.original_filename}</h2>
         <StatusBadge status={result.status} />
+        <a className="tab" href={`#/ask/${docId}`}>Ask this document</a>
         {result.documents.length > 1 &&
           result.documents.map((d) => (
             <a key={d.id} className={d.id === sub.id ? "tab on" : "tab"} href={`#/document/${docId}/${d.id}`}>
