@@ -4,7 +4,7 @@ A self-hostable document-to-decision engine: messy business documents (PDFs, sca
 phone photos, DOCX) in; typed fields with evidence and calibrated confidence, risk
 flags, cited answers and a human review loop out.
 
-**Status: M8 (questions with quoted answers).** Upload → preflight (encryption/repair checks, DOCX
+**Status: M9 (privacy and security).** Upload → preflight (encryption/repair checks, DOCX
 and image conversion, per-page kind, orientation, deskew, phone-photo perspective) →
 parse into a layout-aware Document IR v1 (blocks with boxes, OCR confidence, tables
 merged across pages, running headers/footers, section numbers, language) → classify and split
@@ -22,11 +22,39 @@ found with 69.6 F1. **No field is accepted without a person yet**: the bar is th
 fields are right with 95% confidence, and invoices (97.6%), contracts (95.3%) and receipts (91.2%) are below
 it. **Answers to questions need a look at the quote**: on `test`,
 86.3% of the given answers were right and 92.3% of the unanswerable questions were refused.
-See the reports for [questions](evals/reports/m8-questions/README.md), [confidence](evals/reports/m7-confidence-review/README.md),
+See the reports for [privacy and security](evals/reports/m9-privacy-security/README.md),
+[questions](evals/reports/m8-questions/README.md), [confidence](evals/reports/m7-confidence-review/README.md),
 [contracts](evals/reports/m6-contracts/README.md) and
 [invoices and receipts](evals/reports/m5-invoices-receipts/README.md).
 
-No document you upload is used for training any model.
+## Privacy
+
+**No document data is used for training.** With the default settings nothing leaves your machines: no language
+model is called at all. Per tenant, in the web UI under Settings (or `PUT /v1/settings`):
+
+- **Retention.** Documents are deleted after a number of days (30 by default), or at once with
+  `DELETE /v1/documents/{id}`: the files, all text read from them and the answers that quote them. What stays is that
+  there was a document, and who did what to it.
+- **Hide personal data** from language models: names, e-mail addresses, phone, account and card numbers become
+  placeholders before a text is sent. It finds about 95% of them, names less often than numbers, and makes the
+  answers somewhat worse.
+- **Only on our own machines.** Documents go to a model you host (Ollama, vLLM) or fail. They never fall back to the
+  hosted one.
+
+If you configure a hosted model, its provider's terms apply to what you send. Free tiers often allow training on it.
+
+Files are read in a process without passwords, internet or network. Encryption on disk is up to the disk: use an
+encrypted volume. Put a server with TLS in front before you open it to a network.
+
+To publish a document, for example in a demo, make a copy with black boxes burned into pictures of the pages:
+
+```bash
+docker run --rm -v "$PWD:/work" --user "$(id -u)" --entrypoint python paperproof-worker:dev \
+  -m paperproof_worker.tools.redact_pdf /work/in.pdf /work/out.pdf --hide "12 Elm Street"
+```
+
+It hides names, e-mail addresses, phone, account and card numbers. Name street addresses with `--hide`; it does not see
+them, nor signatures and faces. Look at every page before publishing.
 
 ## Run it
 
@@ -67,7 +95,12 @@ curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../
 curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../result  # fields, evidence, line items, flags
 curl -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' http://localhost:8000/v1/questions \
   -d '{"question": "When does the agreement expire?", "document_ids": ["doc_..."]}'    # a quote and where it is printed
+curl -X DELETE -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_...   # needs the scope admin
 ```
+
+`PP_EXTRACTOR=llm` with `--profile llm` extracts with a language model instead of the rules; `.env.example` explains how
+to connect one. The worker itself has no internet access, it reaches the model through a proxy that forwards to that
+one address.
 
 Without `document_ids` a question goes to all documents; `doc_type`, `counterparty`, `date_from` and `date_to`
 narrow it down. The answer is quoted from a document, with page and box, or it is "Not found in the provided
@@ -97,6 +130,8 @@ make eval SUBSET=small         # score extraction on them, seconds
 make eval-diff A=<run> B=<run> # compare two runs
 cd worker && python -m ppeval confidence test/small   # calibration, accepted precision, review rate
 cd worker && python -m ppeval qa dev/calibration --limit 30 --out run.jsonl   # questions with known answers
+cd worker && python -m ppeval privacy dev --subset medium     # how much personal data is hidden
+cd worker && python -m ppeval injection dev    # what text planted in a document can change
 make eval-gate                 # the CI check; works from a fresh clone
 make lint
 make sqlc      # regenerate Go DB code after changing migrations/ or queries

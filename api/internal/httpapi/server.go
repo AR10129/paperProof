@@ -100,6 +100,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /v1/documents", s.require(scopeWrite, s.handleUpload))
 	mux.Handle("GET /v1/documents", s.require(scopeRead, s.handleListDocuments))
 	mux.Handle("GET /v1/documents/{id}", s.require(scopeRead, s.handleGetDocument))
+	mux.Handle("DELETE /v1/documents/{id}", s.require(scopeAdmin, s.handleDeleteDocument))
 	mux.Handle("GET /v1/documents/{id}/ir", s.require(scopeRead, s.handleGetIR))
 	mux.Handle("GET /v1/documents/{id}/result", s.require(scopeRead, s.handleGetResult))
 	mux.Handle("GET /v1/documents/{id}/pages/{file}", s.require(scopeRead, s.handlePageImage))

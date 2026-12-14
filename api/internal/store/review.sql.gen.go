@@ -373,23 +373,32 @@ func (q *Queries) SignOffSubDocument(ctx context.Context, arg SignOffSubDocument
 }
 
 const updateTenantSettings = `-- name: UpdateTenantSettings :one
-UPDATE tenant_settings SET review_threshold = $2, max_cost_usd_per_doc = $3, version = version + 1
-WHERE tenant_id = $1 AND version = $4
+UPDATE tenant_settings SET review_threshold = $1, max_cost_usd_per_doc = $2,
+       retention_days = coalesce($3, retention_days),
+       redaction_enabled = coalesce($4, redaction_enabled),
+       llm_backend = coalesce($5, llm_backend), version = version + 1
+WHERE tenant_id = $6 AND version = $7
 RETURNING tenant_id, max_file_mb, max_pages, max_image_pixels, retention_days, redaction_enabled, review_threshold, llm_backend, max_cost_usd_per_doc, version
 `
 
 type UpdateTenantSettingsParams struct {
-	TenantID         string         `json:"tenant_id"`
 	ReviewThreshold  pgtype.Numeric `json:"review_threshold"`
 	MaxCostUsdPerDoc pgtype.Numeric `json:"max_cost_usd_per_doc"`
+	RetentionDays    pgtype.Int4    `json:"retention_days"`
+	RedactionEnabled pgtype.Bool    `json:"redaction_enabled"`
+	LlmBackend       pgtype.Text    `json:"llm_backend"`
+	TenantID         string         `json:"tenant_id"`
 	Version          int32          `json:"version"`
 }
 
 func (q *Queries) UpdateTenantSettings(ctx context.Context, arg UpdateTenantSettingsParams) (TenantSetting, error) {
 	row := q.db.QueryRow(ctx, updateTenantSettings,
-		arg.TenantID,
 		arg.ReviewThreshold,
 		arg.MaxCostUsdPerDoc,
+		arg.RetentionDays,
+		arg.RedactionEnabled,
+		arg.LlmBackend,
+		arg.TenantID,
 		arg.Version,
 	)
 	var i TenantSetting

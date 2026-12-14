@@ -115,7 +115,7 @@ func TestUploadCreatesDocumentJobAndAudit(t *testing.T) {
 		t.Fatalf("objects %v", len(e.blob.Objects))
 	}
 	for k := range e.blob.Objects {
-		want := fmt.Sprintf("tenant/%s/raw/%s", tenantID, doc["sha256"])
+		want := fmt.Sprintf("tenant/%s/documents/%s/raw", tenantID, id)
 		if k != want {
 			t.Fatalf("key %q want %q", k, want)
 		}
@@ -428,5 +428,68 @@ func TestDocumentResult(t *testing.T) {
 	_, stranger := e.tenant(t, 1000)
 	if resp, _ = e.get(t, stranger, path); resp.StatusCode != http.StatusNotFound {
 		t.Fatalf("cross-tenant result %d", resp.StatusCode)
+	}
+}
+
+func TestDeleteDocument(t *testing.T) {
+	e := newEnv(t)
+	tenant, key := e.tenant(t, 1000)
+	_, other := e.tenant(t, 1000)
+	_, body := e.upload(t, key, "a.pdf", pdf("delete me"))
+	id := body["document"].(map[string]any)["id"].(string)
+	del := func(key, id string) int {
+		req, _ := http.NewRequest(http.MethodDelete, e.srv.URL+"/v1/documents/"+id, nil)
+		req.Header.Set("Authorization", "Bearer "+key)
+		resp, _ := do(t, req)
+		return resp.StatusCode
+	}
+	for name, got := range map[string]int{
+		"another tenant": del(other, id) - 404,
+		"a reviewer":     del(e.key(t, tenant, 1000, roleScopes["reviewer"]...), id) - 403,
+		"a bad id":       del(key, "x") - 404,
+	} {
+		if got != 0 {
+			t.Errorf("%s: off by %d", name, got)
+		}
+	}
+	if got := del(key, id); got != 202 {
+		t.Fatalf("delete: %d", got)
+	}
+	if got := del(key, id); got != 404 {
+		t.Errorf("second delete: %d", got)
+	}
+	for _, path := range []string{"", "/ir", "/result"} {
+		if resp, _ := e.get(t, key, "/v1/documents/"+id+path); resp.StatusCode != 404 {
+			t.Errorf("%q still answers: %d", path, resp.StatusCode)
+		}
+	}
+	if got := e.scalar(t, "SELECT string_agg(type || ' ' || status, ', ' ORDER BY type) FROM jobs"); got != "preflight cancelled, retention queued" {
+		t.Errorf("jobs: %s", got)
+	}
+	if got := e.scalar(t, "SELECT actor_type FROM audit_log WHERE action = 'document.delete' AND target_id = $1", id); got != "api_key" {
+		t.Errorf("audit: %q", got)
+	}
+	// The same file is a new document with a file of its own.
+	resp, again := e.upload(t, key, "a.pdf", pdf("delete me"))
+	if resp.StatusCode != 201 || again["document"].(map[string]any)["id"] == id {
+		t.Errorf("upload after delete: %d %v", resp.StatusCode, again)
+	}
+	if n := len(e.blob.Objects); n != 2 {
+		t.Errorf("%d files", n)
+	}
+}
+
+func TestDuplicateUploadLeavesNoFile(t *testing.T) {
+	e := newEnv(t)
+	_, key := e.tenant(t, 1000)
+	done := make(chan struct{})
+	for range 8 { // the race is lost after the file is stored
+		go func() { e.upload(t, key, "a.pdf", pdf("same")); done <- struct{}{} }()
+	}
+	for range 8 {
+		<-done
+	}
+	if n := len(e.blob.Objects); n != 1 {
+		t.Errorf("%d files for one document", n)
 	}
 }

@@ -1,7 +1,7 @@
 """Run untrusted-document work in a child process with resource limits.
 
 PIPELINE_CONTRACTS: parsing runs in a subprocess with RLIMIT_AS and a timeout.
-The child only sees files in a scratch dir (no S3, no DB); the parent moves bytes.
+The child only sees files in a scratch dir (no S3, no DB, no sockets: lockdown.py); the parent moves bytes.
 One long-lived child keeps parser models warm; it is recycled after
 `max_tasks` jobs, and killed and replaced on timeout or crash.
 """
@@ -19,6 +19,8 @@ from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from concurrent.futures.process import BrokenProcessPool
 from typing import Any, TypeVar
+
+from paperproof_worker.lockdown import forbid_network
 
 log = logging.getLogger("paperproof.isolate")
 
@@ -58,6 +60,7 @@ def _child_init(rlimit_as_bytes: int) -> None:
         import resource
 
         resource.setrlimit(resource.RLIMIT_AS, (rlimit_as_bytes, rlimit_as_bytes))
+    forbid_network()
     # Native libs (Tesseract, torch) must not oversubscribe the container's CPUs.
     os.environ.setdefault("OMP_THREAD_LIMIT", "1")
 

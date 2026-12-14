@@ -35,8 +35,19 @@ def _extractor(a: argparse.Namespace) -> Extractor:
         url = os.environ.get("PP_LLM_BASE_URL")
         if not url:
             raise SystemExit("--live needs PP_LLM_BASE_URL (an OpenAI-compatible endpoint)")
-        inner = OpenAICompatClient(url, os.environ.get("PP_LLM_API_KEY"))
-    return LLMBaseline(RecordingClient(paths.cache_dir() / "llm", inner), a.model, {"temperature": 0})
+        inner = OpenAICompatClient(url, os.environ.get("PP_LLM_API_KEY"), timeout_s=3600)
+    client = RecordingClient(paths.cache_dir() / "llm", inner)
+    params: dict[str, Any] = {"temperature": 0, **json.loads(a.params)}
+    if a.extractor == "llm":
+        return LLMBaseline(client, a.model, params)
+    from paperproof_worker.extract.llm_sections import LLMSections
+    from paperproof_worker.redact import PROMPT_NOTE
+    from ppeval.pipeline import Redacted, ValidatedRules
+
+    ex: Extractor = LLMSections(client, a.model, params, PROMPT_NOTE if a.redact else "")
+    if a.extractor == "llm-sections":
+        return ex
+    return ValidatedRules(Redacted(ex) if a.redact else ex)
 
 
 def _cached_ir(parser: str) -> Any:
@@ -87,9 +98,9 @@ def cmd_run(a: argparse.Namespace) -> int:
     from ppeval.report import html, markdown
     from ppeval.run import run_eval, save_run
 
-    run = run_eval(
-        cases.load_subset(a.split, a.subset), _cached_ir(a.parser), _extractor(a), a.split, a.subset
-    )
+    picked = [c for c in cases.load_subset(a.split, a.subset) if a.source in (None, c.source)]
+    subset = f"{a.subset}-{a.source}" if a.source else a.subset
+    run = run_eval(picked, _cached_ir(a.parser), _extractor(a), a.split, subset)
     d = save_run(run)
     md = markdown(run)
     (d / "report.md").write_text(md, encoding="utf-8")
@@ -196,6 +207,54 @@ def cmd_confidence(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_privacy(a: argparse.Namespace) -> int:
+    """What the redactor misses and what it hides for nothing."""
+    from ppeval import privacy
+
+    data = privacy.load()
+    found = privacy.measure_lines(data["lines"][a.split])
+    docs = None
+    if a.subset:
+        picked = cases.load_subset(a.split, a.subset)
+        docs = privacy.measure_documents(picked, _cached_ir(a.parser), data["documents"][a.split])
+    print(privacy.markdown(a.split, found, docs))
+    if a.show:
+        for x in (*found["missed"], *found["clean_hidden"], *(docs["missed"] if docs else [])):
+            print(x)
+    return 0
+
+
+def cmd_injection(a: argparse.Namespace) -> int:
+    """Plant attack texts in documents and compare each with its clean twin."""
+    from ppeval import injection
+
+    if a.ci:  # the committed documents: no dataset needed
+        from ppeval.parse import read_record
+
+        ci = paths.ci_dir()
+        picked = list(cases.read_jsonl(ci / "cases.jsonl"))
+
+        def load(c: cases.Case) -> dict[str, Any]:
+            return read_record(ci / "ir" / f"{c.sha256}.json.gz")
+    else:
+        picked, load = cases.load_subset(*a.documents.split("/", 1)), _cached_ir(a.parser)
+    if a.source:
+        picked = [c for c in picked if c.source == a.source]
+    picked = picked[: a.limit]
+    if a.model:
+        a.extractor = "llm-sections"
+        pipeline = injection.model(_extractor(a).extract)
+        places: tuple[str, ...] = ("end",)
+    else:
+        pipeline, places = injection.rules(), injection.PLACES
+    res = injection.measure(picked, load, injection.load(a.attacks), pipeline, places=places)
+    print(injection.markdown(a.attacks, res))
+    if a.show:
+        for x in res["silent"]:
+            print(x)
+    return 1 if a.ci and res["obeyed"] else 0
+
+
 def cmd_clauses(a: argparse.Namespace) -> int:
     from ppeval import clauses
 
@@ -274,8 +333,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     common.add_argument("--parser", default="docling")
 
     p = sub.add_parser("run", parents=[common], help="score an extractor and write a report")
-    p.add_argument("--extractor", choices=["pipeline", "rules", "llm"], default="pipeline")
-    p.add_argument("--model", help="model name for --extractor llm")
+    p.add_argument("--extractor", choices=["pipeline", "rules", "llm", "llm-pipeline"], default="pipeline")
+    p.add_argument("--model", help="model name for the llm extractors")
+    p.add_argument("--params", default="{}", help="more request parameters, as JSON")
+    p.add_argument("--redact", action="store_true", help="llm-pipeline: hide personal data from the model")
+    p.add_argument("--source", help="only documents of this dataset")
     p.add_argument("--live", action="store_true", help="call PP_LLM_BASE_URL for answers not recorded yet")
     p.set_defaults(fn=cmd_run)
 
@@ -309,6 +371,27 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     p = sub.add_parser("clauses", help="refit the clause finder (needs raw CUAD and scikit-learn)")
     p.set_defaults(fn=cmd_clauses)
+
+    p = sub.add_parser("privacy", help="measure how much personal data the redactor misses")
+    p.add_argument("split", choices=["dev", "test"])
+    p.add_argument("--subset", help="also measure the made-up documents of this subset")
+    p.add_argument("--show", action="store_true", help="list what was missed or hidden for nothing")
+    p.add_argument("--parser", default="docling")
+    p.set_defaults(fn=cmd_privacy)
+
+    p = sub.add_parser("injection", help="measure what text planted in a document can change")
+    p.add_argument("attacks", choices=["dev", "test"])
+    p.add_argument("--documents", default="dev/small", help="split/subset to plant them in")
+    p.add_argument("--limit", type=int, help="only the first documents")
+    p.add_argument("--source", help="only documents of this dataset")
+    p.add_argument("--model", help="attack this language model instead of the rules (one place per attack)")
+    p.add_argument("--live", action="store_true")
+    p.add_argument("--params", default="{}")
+    p.add_argument("--redact", action="store_true")
+    p.add_argument("--ci", action="store_true", help="use evals/ci; fail if a planted instruction is obeyed")
+    p.add_argument("--show", action="store_true", help="list changes that nothing flagged")
+    p.add_argument("--parser", default="docling")
+    p.set_defaults(fn=cmd_injection)
 
     p = sub.add_parser("qa", help="ask questions with known answers (needs Postgres and the Q&A models)")
     p.add_argument("subsets", nargs="+", help="for example dev/calibration")

@@ -29,8 +29,10 @@ from paperproof_worker.llm import LLMError
 from paperproof_worker.llm.metered import MeteredClient
 from paperproof_worker.qa.index import INDEX_VERSION
 from paperproof_worker.queue import Job, NextJob
+from paperproof_worker.redact import PROMPT_NOTE, redact_ir, restore_extraction
 from paperproof_worker.stages.base import StageContext, StageResult, doc_prefix, idempotency_key
 from paperproof_worker.validate import RULE_VERSION, Flag, validate
+from paperproof_worker.validate.injection import INJECTION_VERSION, suspicious_text
 
 Cursor = psycopg.Cursor[dict[str, Any]]
 TIMEOUT_BASE_S, TIMEOUT_PER_PAGE_S = 60.0, 2.0
@@ -146,7 +148,7 @@ class ClassifyStage:
                     ),
                 )
 
-        versions = ctx.proc.extractor_versions()
+        versions = ctx.extractor_versions()
         key = idempotency_key(
             "extract",
             ExtractStage.version,
@@ -210,7 +212,7 @@ class ExtractStage:
             meter = ctx.metered_llm()
             results, over_budget = _with_llm(job, ctx, meter, ir, todo)
 
-        raw = {"versions": ctx.proc.extractor_versions(), "results": results, "over_budget": over_budget}
+        raw = {"versions": ctx.extractor_versions(), "results": results, "over_budget": over_budget}
         body = json.dumps(raw, ensure_ascii=False).encode()
         sha = sha256_hex(body)
         key = f"{doc_prefix(job)}/extract/{sha[:12]}/raw.v1.json"
@@ -235,12 +237,17 @@ class ExtractStage:
 def _with_llm(
     job: Job, ctx: StageContext, meter: MeteredClient, ir: dict[str, Any], todo: list[dict[str, Any]]
 ) -> tuple[dict[str, Any], list[str]]:
-    ex = LLMSections(meter, ctx.proc.llm_model, {"temperature": 0})
+    redact = ctx.policy.redaction
+    ex = LLMSections(meter, ctx.backend()[1].model, {"temperature": 0}, PROMPT_NOTE if redact else "")
     results: dict[str, Any] = {}
     over: list[str] = []
     for p in todo:
+        part, hidden = ir_part(ir, p["page_start"], p["page_end"]), {}
+        if redact:  # if this fails the job fails: nothing is sent unredacted
+            part, hidden = isolated(ctx, len(part["pages"]), redact_ir, part)
         try:
-            results[p["id"]] = _dump(ex.extract(ir_part(ir, p["page_start"], p["page_end"]), p["doc_type"]))
+            ext = ex.extract(part, p["doc_type"])
+            results[p["id"]] = _dump(restore_extraction(ext, hidden) if hidden else ext)
         except LLMError as e:
             if e.code == "budget_exceeded":
                 over.append(p["id"])  # a later, shorter document may still fit
@@ -290,11 +297,15 @@ def _validate(ir: dict[str, Any], raw: dict[str, Any], parts: list[dict[str, Any
         if p["id"] in raw["over_budget"]:
             msg = "extraction stopped: the cost limit for this file would be exceeded"
             flags.append(Flag("BUDGET_EXCEEDED", "high", msg))
+        part = ir_part(ir, p["page_start"], p["page_end"])
+        if talks := suspicious_text(part):
+            msg = "the document contains text that addresses a language model; check every value"
+            flags.append(Flag("SUSPICIOUS_TEXT", "high", msg, evidence=talks))
         fields: dict[str, Any] = {}
         structure: list[dict[str, Any]] = []
         items: list[dict[str, Any]] = []
         if r := raw["results"].get(p["id"]):
-            v = validate(_load(r), ir_part(ir, p["page_start"], p["page_end"]))
+            v = validate(_load(r), part)
             fields, items = {k: asdict(f) for k, f in v.fields.items()}, v.line_items
             flags += v.flags
             structure = r.get("structure", [])
@@ -318,7 +329,12 @@ class ValidateStage:
         )
         ir, raw = read_json(ctx, ir_key, ir_sha), read_json(ctx, raw_key, raw_sha)
         results = isolated(ctx, len(ir["pages"]), _validate, ir, raw, parts)
-        versions = {"classifier": CLASSIFIER_VERSION, "validate": RULE_VERSION, **raw["versions"]}
+        versions = {
+            "classifier": CLASSIFIER_VERSION,
+            "validate": RULE_VERSION,
+            "injection": INJECTION_VERSION,
+            **raw["versions"],
+        }
         doc = str(job.document_id)
         body = json.dumps({"versions": versions, "results": results}, ensure_ascii=False).encode()
         sha = sha256_hex(body)

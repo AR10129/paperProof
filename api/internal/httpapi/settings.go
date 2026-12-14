@@ -27,6 +27,9 @@ type settingsDTO struct {
 	MaxCostUSDPerDoc float64  `json:"max_cost_usd_per_doc"`
 	MaxFileMB        int32    `json:"max_file_mb"`
 	MaxPages         int32    `json:"max_pages"`
+	RetentionDays    int32    `json:"retention_days"`
+	RedactionEnabled bool     `json:"redaction_enabled"` // hide personal data from language models
+	LLMBackend       string   `json:"llm_backend"`       // hosted | selfhost
 	Version          int32    `json:"version"`
 }
 
@@ -38,6 +41,14 @@ func numericPtr(n pgtype.Numeric) *float64 {
 	return &f.Float64
 }
 
+// optional is SQL NULL for a value that was not sent.
+func optional[T, N any](v *T, some func(T) N) (n N) {
+	if v != nil {
+		n = some(*v)
+	}
+	return n
+}
+
 func toNumeric(f *float64) (n pgtype.Numeric, err error) {
 	if f == nil {
 		return n, nil
@@ -47,7 +58,8 @@ func toNumeric(f *float64) (n pgtype.Numeric, err error) {
 }
 
 func toSettings(t store.TenantSetting) settingsDTO {
-	d := settingsDTO{ReviewThreshold: numericPtr(t.ReviewThreshold), MaxFileMB: t.MaxFileMb, MaxPages: t.MaxPages, Version: t.Version}
+	d := settingsDTO{ReviewThreshold: numericPtr(t.ReviewThreshold), MaxFileMB: t.MaxFileMb, MaxPages: t.MaxPages,
+		RetentionDays: t.RetentionDays, RedactionEnabled: t.RedactionEnabled, LLMBackend: t.LlmBackend, Version: t.Version}
 	if c := numericPtr(t.MaxCostUsdPerDoc); c != nil {
 		d.MaxCostUSDPerDoc = *c
 	}
@@ -69,16 +81,29 @@ func (s *Server) handleGetSettings(w http.ResponseWriter, r *http.Request) {
 }
 
 // handlePutSettings changes what a tenant may decide: how sure is sure enough, and the cost limit.
-// It applies to documents scored from now on.
+// how long documents are kept, and where their text may go. It applies to documents read from now on,
+// except for the retention period, which applies to all.
 func (s *Server) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	p := principal(ctx)
 	var in struct {
 		ReviewThreshold  *float64 `json:"review_threshold"`
 		MaxCostUSDPerDoc *float64 `json:"max_cost_usd_per_doc"`
-		Version          int32    `json:"version"`
+		// Missing: not changed.
+		RetentionDays    *int32  `json:"retention_days"`
+		RedactionEnabled *bool   `json:"redaction_enabled"`
+		LLMBackend       *string `json:"llm_backend"`
+		Version          int32   `json:"version"`
 	}
 	if !readJSON(w, r, &in) {
+		return
+	}
+	if d := in.RetentionDays; d != nil && (*d < 1 || *d > 3650) {
+		writeError(w, r, http.StatusUnprocessableEntity, "bad_value", "retention_days must be between 1 and 3650")
+		return
+	}
+	if b := in.LLMBackend; b != nil && *b != "hosted" && *b != "selfhost" {
+		writeError(w, r, http.StatusUnprocessableEntity, "bad_value", "llm_backend must be hosted or selfhost")
 		return
 	}
 	if t := in.ReviewThreshold; t != nil && (*t < 0 || *t > 1) {
@@ -102,7 +127,10 @@ func (s *Server) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 			return err
 		}
 		if t, err = q.UpdateTenantSettings(ctx, store.UpdateTenantSettingsParams{TenantID: p.TenantID,
-			ReviewThreshold: threshold, MaxCostUsdPerDoc: cost, Version: in.Version}); err != nil {
+			ReviewThreshold: threshold, MaxCostUsdPerDoc: cost, Version: in.Version,
+			RetentionDays:    optional(in.RetentionDays, func(v int32) pgtype.Int4 { return pgtype.Int4{Int32: v, Valid: true} }),
+			RedactionEnabled: optional(in.RedactionEnabled, func(v bool) pgtype.Bool { return pgtype.Bool{Bool: v, Valid: true} }),
+			LlmBackend:       optional(in.LLMBackend, func(v string) pgtype.Text { return pgtype.Text{String: v, Valid: true} })}); err != nil {
 			return err
 		}
 		before, _ := json.Marshal(toSettings(old))

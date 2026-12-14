@@ -103,17 +103,28 @@ def heartbeat(conn: psycopg.Connection[Any], job: Job, worker_id: str) -> None:
             raise LostLease(job.id)
 
 
-def llm_budget(conn: psycopg.Connection[Any], job: Job) -> Decimal:
-    """What this document may still cost: the tenant's cap minus every call already paid for it."""
+def expire_documents(conn: psycopg.Connection[Any], limit: int = 200) -> int:
+    """Delete what is past its tenant's retention period. Each document gets a `retention` job."""
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute("SELECT expire_documents(%s)", (limit,))
+        row = cur.fetchone()
+    return int(row[0]) if row else 0
+
+
+def llm_policy(conn: psycopg.Connection[Any], job: Job) -> tuple[str, bool, Decimal]:
+    """Where the text may go, whether personal data is hidden first, and what the document may still
+    cost: the tenant's cap minus every call already paid for it."""
     with tenant_tx(conn, job.tenant_id) as cur:
         cur.execute(
-            """SELECT s.max_cost_usd_per_doc
+            """SELECT s.llm_backend, s.redaction_enabled, s.max_cost_usd_per_doc
                       - coalesce((SELECT sum(cost_usd) FROM llm_calls WHERE document_id = %s), 0) AS left_usd
                FROM tenant_settings s WHERE s.tenant_id = %s""",
             (job.document_id, job.tenant_id),
         )
         row = cur.fetchone()
-    return Decimal(row["left_usd"]) if row else Decimal(0)
+    if row is None:
+        raise RuntimeError("tenant has no settings")  # never guess what a tenant allows
+    return row["llm_backend"], row["redaction_enabled"], Decimal(row["left_usd"])
 
 
 def review_threshold(conn: psycopg.Connection[Any], job: Job) -> float | None:

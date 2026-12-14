@@ -20,8 +20,9 @@ from paperproof_worker.blob import BlobStore
 from paperproof_worker.config import Config
 from paperproof_worker.errors import LostLease, StageError
 from paperproof_worker.isolate import Isolated
+from paperproof_worker.lockdown import hide_secrets
 from paperproof_worker.stages import REGISTRY
-from paperproof_worker.stages.base import StageContext
+from paperproof_worker.stages.base import Policy, StageContext
 
 log = logging.getLogger("paperproof.worker")
 
@@ -77,8 +78,7 @@ class Worker:
             blob=blob,
             proc=cfg.proc,
             isolated=Isolated(rlimit_as_mb=cfg.rlimit_as_mb),
-            llm=cfg.llm_client(),
-            llm_price=cfg.llm_price,
+            backends=cfg.llm_backends(),
         )
         self.stopping = threading.Event()
         unknown = set(cfg.job_types) - set(REGISTRY)
@@ -110,11 +110,11 @@ class Worker:
                 if stage.running_status:
                     queue.set_document_status(conn, job, self.cfg.worker_id, stage.running_status)
                 ctx = self.ctx
-                if job.type == "extract" and ctx.llm:
-                    ctx = replace(ctx, llm_budget_usd=queue.llm_budget(conn, job))
+                if job.type in ("classify", "extract") and ctx.proc.extractor == "llm":
+                    ctx = replace(ctx, policy=Policy(*queue.llm_policy(conn, job)))
                 if job.type == "score":
                     ctx = replace(ctx, review_threshold=queue.review_threshold(conn, job))
-                if job.type in ("index", "qa"):
+                if job.type in ("index", "qa", "retention"):
                     ctx = replace(ctx, db=lambda: queue.tenant_tx(conn, job.tenant_id))
                 with Heartbeat(self.cfg, job) as hb:
                     result = stage.run(job, ctx)
@@ -163,7 +163,7 @@ class Worker:
             psycopg.connect(self.cfg.database_url, autocommit=True) as listen_conn,
         ):
             listen_conn.execute("LISTEN jobs_queued")
-            last_reap = 0.0
+            last_reap = last_expiry = float("-inf")
             log.info(
                 "worker started",
                 extra={"fields": {"worker_id": self.cfg.worker_id, "job_types": list(self.cfg.job_types)}},
@@ -174,6 +174,12 @@ class Worker:
                     if n:
                         log.warning("re-queued expired jobs", extra={"fields": {"count": n}})
                     last_reap = time.monotonic()
+                due = time.monotonic() - last_expiry > self.cfg.expiry_interval_s
+                if due and "retention" in self.cfg.job_types:
+                    n = queue.expire_documents(conn)
+                    if n:
+                        log.info("documents past their retention period", extra={"fields": {"count": n}})
+                    last_expiry = time.monotonic()
                 job = queue.claim(conn, self.cfg.worker_id, self.cfg.job_types)
                 if job:
                     self.process(conn, job)
@@ -189,6 +195,7 @@ def main() -> None:
     handler.setFormatter(JsonFormatter())
     logging.basicConfig(level=logging.INFO, handlers=[handler])
     cfg = Config.from_env()
+    hide_secrets()
     provider = telemetry.setup(export=cfg.otlp_enabled)
     worker = Worker(cfg, BlobStore(cfg.s3_endpoint, cfg.s3_access_key, cfg.s3_secret_key, cfg.s3_bucket))
 

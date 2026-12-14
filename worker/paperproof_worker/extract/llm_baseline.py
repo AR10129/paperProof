@@ -42,8 +42,9 @@ def render_document(ir: dict[str, Any]) -> str:
 class LLMBaseline:
     name = "llm-baseline"
 
-    def __init__(self, client: LLMClient, model: str, params: dict[str, Any] | None = None):
-        self.client, self.model, self.params = client, model, params or {}
+    def __init__(self, client: LLMClient, model: str, params: dict[str, Any] | None = None, note: str = ""):
+        """`note` is added to the rules of every prompt."""
+        self.client, self.model, self.params, self.note = client, model, params or {}, note
         self._prompt = (prompts_dir() / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
 
     def versions(self) -> dict[str, str]:
@@ -54,12 +55,15 @@ class LLMBaseline:
             "schema": SCHEMAS,
         }
 
+    def _system(self, prompt: str) -> str:
+        return prompt.rstrip() + self.note if self.note else prompt
+
     def request(self, ir: dict[str, Any], doc_type: str) -> LLMRequest:
         schema = {k: v for k, v in extraction_schema(doc_type).items() if not k.startswith("$")}
         return LLMRequest(
             purpose="extract",
             model=self.model,
-            system=self._prompt.replace("{doc_type}", doc_type),
+            system=self._system(self._prompt.replace("{doc_type}", doc_type)),
             user=render_document(ir),
             schema=schema,
             schema_version=f"{doc_type}.{SCHEMA_VERSIONS[doc_type]}",

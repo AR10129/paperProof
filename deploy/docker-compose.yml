@@ -14,8 +14,7 @@ networks:
     ipam:
       config: [{subnet: 172.29.0.0/24}]
   # The worker parses hostile files: it gets no route to the internet, only to
-  # Postgres, object storage and the collector. (M4 adds an egress proxy that
-  # allow-lists the LLM endpoint.)
+  # Postgres, object storage, the collector and, with a language model, `llm-egress`.
   sandbox:
     internal: true
 
@@ -151,6 +150,11 @@ services:
       PP_LLM_API_KEY: ${PP_LLM_API_KEY:-}
       PP_LLM_USD_PER_MTOK_IN: ${PP_LLM_USD_PER_MTOK_IN:-}
       PP_LLM_USD_PER_MTOK_OUT: ${PP_LLM_USD_PER_MTOK_OUT:-}
+      # A model on our own machines. Tenants set to `selfhost` use this one or none.
+      PP_SELFHOST_LLM_BASE_URL: ${PP_SELFHOST_LLM_BASE_URL:-}
+      PP_SELFHOST_LLM_MODEL: ${PP_SELFHOST_LLM_MODEL:-}
+      PP_SELFHOST_LLM_API_KEY: ${PP_SELFHOST_LLM_API_KEY:-}
+      PP_SELFHOST_LLM_TIMEOUT_S: ${PP_SELFHOST_LLM_TIMEOUT_S:-}
       # ADR-0019 (bake-off) picks the default parser; override per deployment.
       PP_PARSER: ${PP_PARSER:-docling}
       # TableFormer mode for docling (ADR-0019 FCC follow-up): fast | accurate.
@@ -195,7 +199,7 @@ services:
       <<: *s3-env
       PP_DATABASE_URL: postgresql://pp_worker:${PP_WORKER_DB_PASSWORD}@postgres:5432/paperproof
       PP_S3_ENDPOINT_URL: http://s3:8333
-      PP_JOB_TYPES: index,qa
+      PP_JOB_TYPES: index,qa,retention
       PP_CHILD_RLIMIT_AS_MB: "1024"
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     networks: [sandbox]
@@ -209,6 +213,24 @@ services:
     mem_limit: 2g
     cpus: 2
     stop_grace_period: 30s
+    restart: unless-stopped
+
+  # With a language model only (`--profile llm`): forwards to that one server and nothing else.
+  # The worker then uses http://llm-egress:8081/... (hosted) or :8082 (our own machines).
+  llm-egress:
+    image: paperproof-web:dev # the same Caddy, with another configuration
+    profiles: [llm]
+    environment:
+      PP_LLM_UPSTREAM: ${PP_LLM_UPSTREAM:-http://127.0.0.1:1}
+      PP_SELFHOST_LLM_UPSTREAM: ${PP_SELFHOST_LLM_UPSTREAM:-http://127.0.0.1:1}
+    volumes: ["./egress/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    extra_hosts: ["host.docker.internal:host-gateway"] # for a model server on this machine
+    networks: [default, sandbox]
+    read_only: true
+    tmpfs: ["/data", "/config"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE] # the caddy binary carries it and does not start without
     restart: unless-stopped
 
   web:

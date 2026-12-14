@@ -27,6 +27,7 @@ from paperproof_worker.isolate import Isolated
 from paperproof_worker.llm import LLMClient
 from paperproof_worker.llm.metered import MeteredClient, Price
 from paperproof_worker.queue import Job, NextJob
+from paperproof_worker.redact import REDACTOR_VERSION
 
 
 @dataclass(frozen=True)
@@ -40,17 +41,22 @@ class ProcessingConfig:
     supported_languages: tuple[str, ...] = ("en",)
     scratch_dir: str | None = None  # None: system temp (the /tmp tmpfs in the container)
     extractor: str = "rules"  # rules | llm
-    llm_model: str = ""
 
-    def extractor_versions(self) -> dict[str, str]:
-        if self.extractor == "rules":
-            return RulesExtractor().versions()
-        return {
-            "extractor": LLMSections.name,
-            "model": self.llm_model,
-            "prompt": f"{PROMPT_VERSION}, {SECTION_PROMPT_VERSION}",
-            "schema": SCHEMAS,
-        }
+
+@dataclass(frozen=True)
+class LLMBackend:
+    client: LLMClient
+    model: str
+    price: Price
+
+
+@dataclass(frozen=True)
+class Policy:
+    """What a tenant allows. The defaults are for jobs that call no model."""
+
+    llm_backend: str = "hosted"  # hosted | selfhost
+    redaction: bool = False
+    budget_usd: Decimal = Decimal(0)  # what this document may still cost
 
 
 @dataclass
@@ -59,17 +65,39 @@ class StageContext:
     max_object_bytes: int = 200 * 1024 * 1024
     proc: ProcessingConfig = field(default_factory=ProcessingConfig)
     isolated: Isolated = field(default_factory=Isolated)
-    llm: LLMClient | None = None
-    llm_price: Price | None = None
-    llm_budget_usd: Decimal = Decimal(0)  # set per job, from the tenant's settings
+    backends: dict[str, LLMBackend] = field(default_factory=dict)  # by name: hosted, selfhost
+    policy: Policy = Policy()  # set per job, from the tenant's settings
     review_threshold: float | None = None  # set per job; None: the calibrated one
     # Reads for the job's tenant, under row-level security. Set per job; only search needs it.
     db: Callable[[], AbstractContextManager[psycopg.Cursor[dict[str, Any]]]] | None = None
 
+    def backend(self) -> tuple[str, LLMBackend]:
+        """`hosted` allows a hosted model, so a local one will do as well. `selfhost` is a promise that
+        the text stays here: without a local model the document fails, it is never sent elsewhere."""
+        allowed = ("selfhost",) if self.policy.llm_backend == "selfhost" else ("hosted", "selfhost")
+        for name in allowed:
+            if name in self.backends:
+                return name, self.backends[name]
+        raise StageError(
+            "llm_not_configured", f"no language model is set up for {' or '.join(allowed)}", retryable=False
+        )
+
     def metered_llm(self) -> MeteredClient:
-        if self.llm is None or self.llm_price is None:
-            raise StageError("llm_not_configured", "PP_EXTRACTOR=llm without a client", retryable=False)
-        return MeteredClient(self.llm, self.llm_price, self.llm_budget_usd)
+        _, b = self.backend()
+        return MeteredClient(b.client, b.price, self.policy.budget_usd)
+
+    def extractor_versions(self) -> dict[str, str]:
+        if self.proc.extractor == "rules":
+            return RulesExtractor().versions()
+        name, b = self.backend()
+        versions = {
+            "extractor": LLMSections.name,
+            "model": b.model,
+            "llm_backend": name,
+            "prompt": f"{PROMPT_VERSION}, {SECTION_PROMPT_VERSION}",
+            "schema": SCHEMAS,
+        }
+        return {**versions, "redaction": REDACTOR_VERSION} if self.policy.redaction else versions
 
 
 ExtraWrites = Callable[[psycopg.Cursor[dict[str, Any]]], None]

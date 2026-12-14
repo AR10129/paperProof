@@ -43,4 +43,11 @@ func (m *Memory) Get(_ context.Context, key string) (io.ReadCloser, int64, error
 	return io.NopCloser(bytes.NewReader(b)), int64(len(b)), nil
 }
 
+func (m *Memory) Delete(_ context.Context, key string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	delete(m.Objects, key)
+	return nil
+}
+
 func (m *Memory) Ping(context.Context) error { return nil }

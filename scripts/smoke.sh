@@ -232,6 +232,41 @@ for _ in $(seq 1 30); do
 done
 [ "$ATTEMPTS" -ge 1 ] || fail "no webhook attempt was recorded"
 
+echo "→ delete a document"
+CODE=$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE "${SESSION[@]}" "$BASE/v1/documents/$CONTRACT")
+[ "$CODE" = 202 ] || fail "delete got $CODE"
+CODE=$(curl -sS -o /dev/null -w '%{http_code}' "${SESSION[@]}" "$BASE/v1/documents/$CONTRACT/result")
+[ "$CODE" = 404 ] || fail "a deleted document still answers: $CODE"
+sql() { "${COMPOSE[@]}" exec -T postgres psql -U postgres -d paperproof -tAc "$1" < /dev/null | tr -d '\r'; }
+PURGED=""
+for _ in $(seq 1 60); do
+  PURGED=$(sql "SELECT status || ' ' || (output->>'files') FROM jobs WHERE type = 'retention' AND input->>'document_id' = '$CONTRACT'")
+  case "$PURGED" in succeeded*) break;; dead*) fail "deletion failed";; esac
+  sleep 1
+done
+case "$PURGED" in "succeeded "[1-9]*) ;; *) fail "files were not deleted: $PURGED";; esac
+LEFT=$(sql "SELECT (SELECT count(*) FROM chunks WHERE document_id = '$CONTRACT') + (SELECT count(*) FROM sub_documents WHERE document_id = '$CONTRACT')")
+[ "$LEFT" = 0 ] || fail "$LEFT rows of the deleted document are left"
+# In the worker: what the storage lists, and whether it can be read without a key.
+"${COMPOSE[@]}" exec -T worker python - "$TENANT" "$CONTRACT" "$DOC" <<'PYEOF' || fail "storage"
+import socket, sys
+from paperproof_worker.blob import BlobStore
+from paperproof_worker.config import Config
+
+c = Config.from_env()
+store = BlobStore(c.s3_endpoint, c.s3_access_key, c.s3_secret_key, c.s3_bucket)
+tenant, deleted, other = sys.argv[1:]
+assert store.list(f"tenant/{tenant}/documents/{deleted}/") == [], "files of the deleted document are left"
+assert store.list(f"tenant/{tenant}/documents/{other}/"), "the other document lost its files"
+for port in (8888, 9333, 8080, 18888):
+    try:
+        socket.create_connection(("s3", port), 2).close()
+    except OSError:
+        continue
+    raise SystemExit(f"storage answers without a key on port {port}")
+PYEOF
+echo "  ${PURGED#succeeded } files and all text removed; the other document is untouched"
+
 echo "→ rejections"
 printf 'MZ\x90\x00 not a pdf' > "$TMP/evil.pdf"
 CODE=$(curl -sS -o /dev/null -w '%{http_code}' "${AUTH[@]}" -F "file=@$TMP/evil.pdf" "$BASE/v1/documents")
@@ -249,4 +284,4 @@ for _ in $(seq 1 30); do
 done
 [ "$SERVICES" = "api,worker" ] || fail "trace $TRACE services=[$SERVICES], want api,worker"
 
-echo "PASS: upload → preflight → parse → classify → extract → validate → score → review → final, IR, result, amendment, questions, pages, dedupe, webhook, rejections, cross-service trace"
+echo "PASS: upload → preflight → parse → classify → extract → validate → score → review → final, IR, result, amendment, questions, pages, dedupe, deletion, webhook, rejections, cross-service trace"

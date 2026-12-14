@@ -37,6 +37,11 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 ON CONFLICT (idempotency_key) DO NOTHING
 RETURNING id;
 
+-- name: DeleteDocument :one
+-- False when there is no such document. Files and text go in a `retention` job.
+SELECT delete_document(sqlc.arg(id)::text, 'requested', sqlc.arg(actor_type)::text, sqlc.arg(actor_id)::text,
+                       sqlc.narg(ip)::inet)::boolean AS deleted;
+
 -- name: InsertAudit :exec
 INSERT INTO audit_log (tenant_id, actor_type, actor_id, action, target_type, target_id, before, after, ip)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);

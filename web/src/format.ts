@@ -37,6 +37,7 @@ const REASONS: Record<string, string> = {
   TOTAL_MISMATCH: "subtotal plus tax is not the total",
   UNGROUNDED: "the quoted text does not contain the value",
   UNREADABLE_VALUE: "something was found, but it is not a readable value",
+  SUSPICIOUS_TEXT: "the document contains text written for an AI, not for a reader",
   DOC_TYPE_UNCERTAIN: "the kind of document is uncertain",
   BUDGET_EXCEEDED: "extraction stopped at the cost limit",
   MIXED_CURRENCY: "the amounts are in different currencies",

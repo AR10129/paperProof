@@ -74,7 +74,7 @@ export default function App() {
       ) : view === "settings" && can("admin") ? (
         <SettingsView />
       ) : (
-        <Documents canUpload={can("documents:write")} />
+        <Documents canUpload={can("documents:write")} canDelete={can("admin")} />
       )}
     </main>
   );

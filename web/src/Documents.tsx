@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DocumentDetail, DocumentSummary, errorText, getDocument, irUrl, listDocuments, uploadDocument } from "./api";
+import { deleteDocument, DocumentDetail, DocumentSummary, errorText, getDocument, irUrl, listDocuments, uploadDocument } from "./api";
 import StatusBadge from "./StatusBadge";
 
 const HAS_RESULT = new Set(["validated", "needs_review", "finalized"]);
 
-export default function Documents({ canUpload }: { canUpload: boolean }) {
+export default function Documents({ canUpload, canDelete }: { canUpload: boolean; canDelete: boolean }) {
   const [docs, setDocs] = useState<DocumentSummary[]>([]);
   const [selected, setSelected] = useState<DocumentDetail | null>(null);
   const [message, setMessage] = useState("");
@@ -43,6 +43,20 @@ export default function Documents({ canUpload }: { canUpload: boolean }) {
     selectedId.current = id;
     try {
       setSelected(await getDocument(id));
+    } catch (e) {
+      setMessage(errorText(e));
+    }
+  }
+
+  async function remove(d: DocumentSummary) {
+    const sure = `Delete “${d.original_filename}” for good? The file, its pages and everything read from it are removed. This cannot be undone.`;
+    if (!window.confirm(sure)) return;
+    try {
+      await deleteDocument(d.id);
+      selectedId.current = null;
+      setSelected(null);
+      setMessage(`${d.original_filename}: deleted`);
+      await refresh();
     } catch (e) {
       setMessage(errorText(e));
     }
@@ -120,6 +134,7 @@ export default function Documents({ canUpload }: { canUpload: boolean }) {
                 </a>
               </p>
             )}
+            {canDelete && <button className="danger" onClick={() => remove(doc)}>Delete</button>}
             <dl>
               <dt>ID</dt>
               <dd>{doc.id}</dd>

@@ -12,6 +12,31 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const deleteDocument = `-- name: DeleteDocument :one
+SELECT delete_document($1::text, 'requested', $2::text, $3::text,
+                       $4::inet)::boolean AS deleted
+`
+
+type DeleteDocumentParams struct {
+	ID        string      `json:"id"`
+	ActorType string      `json:"actor_type"`
+	ActorID   string      `json:"actor_id"`
+	Ip        *netip.Addr `json:"ip"`
+}
+
+// False when there is no such document. Files and text go in a `retention` job.
+func (q *Queries) DeleteDocument(ctx context.Context, arg DeleteDocumentParams) (bool, error) {
+	row := q.db.QueryRow(ctx, deleteDocument,
+		arg.ID,
+		arg.ActorType,
+		arg.ActorID,
+		arg.Ip,
+	)
+	var deleted bool
+	err := row.Scan(&deleted)
+	return deleted, err
+}
+
 const getDocument = `-- name: GetDocument :one
 SELECT id, tenant_id, sha256, original_filename, mime, size_bytes, page_count, raw_key, normalized_pdf_key, ir_key, ir_version, status, status_reason, language, cost_usd, trace_id, batch_id, created_at, updated_at, finalized_at, deleted_at, index_status, index_version FROM documents WHERE tenant_id = $1 AND id = $2 AND deleted_at IS NULL
 `

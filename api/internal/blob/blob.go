@@ -16,6 +16,8 @@ type Store interface {
 	Exists(ctx context.Context, key string) (bool, error)
 	// Get streams an object; ErrNotFound when it does not exist. Caller closes.
 	Get(ctx context.Context, key string) (io.ReadCloser, int64, error)
+	// Delete removes an object; deleting what is not there is not an error.
+	Delete(ctx context.Context, key string) error
 	Ping(ctx context.Context) error
 }
 
@@ -69,6 +71,10 @@ func (s *S3) Get(ctx context.Context, key string) (io.ReadCloser, int64, error) 
 		return nil, 0, err
 	}
 	return obj, st.Size, nil
+}
+
+func (s *S3) Delete(ctx context.Context, key string) error {
+	return s.client.RemoveObject(ctx, s.bucket, key, minio.RemoveObjectOptions{})
 }
 
 func (s *S3) Ping(ctx context.Context) error {

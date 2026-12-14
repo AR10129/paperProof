@@ -53,6 +53,9 @@ SELECT finish_document(sqlc.arg(document_id)::text)::boolean AS finished;
 SELECT image_key FROM pages WHERE tenant_id = $1 AND document_id = $2 AND page_no = $3;
 
 -- name: UpdateTenantSettings :one
-UPDATE tenant_settings SET review_threshold = $2, max_cost_usd_per_doc = $3, version = version + 1
-WHERE tenant_id = $1 AND version = $4
+UPDATE tenant_settings SET review_threshold = sqlc.narg(review_threshold), max_cost_usd_per_doc = sqlc.arg(max_cost_usd_per_doc),
+       retention_days = coalesce(sqlc.narg(retention_days), retention_days),
+       redaction_enabled = coalesce(sqlc.narg(redaction_enabled), redaction_enabled),
+       llm_backend = coalesce(sqlc.narg(llm_backend), llm_backend), version = version + 1
+WHERE tenant_id = sqlc.arg(tenant_id) AND version = sqlc.arg(version)
 RETURNING *;

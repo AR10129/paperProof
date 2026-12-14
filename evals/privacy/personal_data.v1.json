@@ -1,0 +1,5879 @@
+{
+ "version": 1,
+ "lines": {
+  "dev": [
+   {
+    "text": "Attn: Filip Guźniczak",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Filip Guźniczak"
+     }
+    ]
+   },
+   {
+    "text": "Attn: Andres Snyder",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Andres Snyder"
+     }
+    ]
+   },
+   {
+    "text": "Attn: Susan Perry",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Susan Perry"
+     }
+    ]
+   },
+   {
+    "text": "Attn: Songül Killer",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Songül Killer"
+     }
+    ]
+   },
+   {
+    "text": "Attn: Ian Jordan",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Ian Jordan"
+     }
+    ]
+   },
+   {
+    "text": "Attn: Antoine Marie",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Antoine Marie"
+     }
+    ]
+   },
+   {
+    "text": "Attn: Kristin Cook",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Kristin Cook"
+     }
+    ]
+   },
+   {
+    "text": "Attn: Eryk Pawełko",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Eryk Pawełko"
+     }
+    ]
+   },
+   {
+    "text": "Bill to: Hermine Ortmann",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Hermine Ortmann"
+     }
+    ]
+   },
+   {
+    "text": "Bill to: Lucy Maillot",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Lucy Maillot"
+     }
+    ]
+   },
+   {
+    "text": "Bill to: Walter Bass",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Walter Bass"
+     }
+    ]
+   },
+   {
+    "text": "Bill to: Fiona Tyler",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Fiona Tyler"
+     }
+    ]
+   },
+   {
+    "text": "Bill to: Justus Peukert",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Justus Peukert"
+     }
+    ]
+   },
+   {
+    "text": "Bill to: Wayne Johnston",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Wayne Johnston"
+     }
+    ]
+   },
+   {
+    "text": "Bill to: Scott Garcia",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Scott Garcia"
+     }
+    ]
+   },
+   {
+    "text": "Bill to: Gabriel Piegza",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Gabriel Piegza"
+     }
+    ]
+   },
+   {
+    "text": "Ship to: Warinder Munshi, 14 Elm Street, Dayton OH 45402",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Warinder Munshi"
+     }
+    ]
+   },
+   {
+    "text": "Ship to: Romana Morellato, 14 Elm Street, Dayton OH 45402",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Romana Morellato"
+     }
+    ]
+   },
+   {
+    "text": "Ship to: Ferdinando Zola, 14 Elm Street, Dayton OH 45402",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Ferdinando Zola"
+     }
+    ]
+   },
+   {
+    "text": "Ship to: Brian Smith, 14 Elm Street, Dayton OH 45402",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Brian Smith"
+     }
+    ]
+   },
+   {
+    "text": "Ship to: Ermenegildo Ferrara, 14 Elm Street, Dayton OH 45402",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Ermenegildo Ferrara"
+     }
+    ]
+   },
+   {
+    "text": "Ship to: Qabil Aurora, 14 Elm Street, Dayton OH 45402",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Qabil Aurora"
+     }
+    ]
+   },
+   {
+    "text": "Ship to: Marine Fouquet, 14 Elm Street, Dayton OH 45402",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Marine Fouquet"
+     }
+    ]
+   },
+   {
+    "text": "Ship to: Brian Bates, 14 Elm Street, Dayton OH 45402",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Brian Bates"
+     }
+    ]
+   },
+   {
+    "text": "SOLD TO KENNETH CHADWICK",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "KENNETH CHADWICK"
+     }
+    ]
+   },
+   {
+    "text": "SOLD TO ZACHARY BAILEY",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "ZACHARY BAILEY"
+     }
+    ]
+   },
+   {
+    "text": "SOLD TO JULITA GRYGORCEWICZ",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "JULITA GRYGORCEWICZ"
+     }
+    ]
+   },
+   {
+    "text": "SOLD TO CAROLINE GLENN",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "CAROLINE GLENN"
+     }
+    ]
+   },
+   {
+    "text": "SOLD TO RAMÓN PEDROZA",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "RAMÓN PEDROZA"
+     }
+    ]
+   },
+   {
+    "text": "SOLD TO ANGELIKA KOLENDO",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "ANGELIKA KOLENDO"
+     }
+    ]
+   },
+   {
+    "text": "SOLD TO ANDREW TURNER",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "ANDREW TURNER"
+     }
+    ]
+   },
+   {
+    "text": "SOLD TO ADAMO BADOGLIO",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "ADAMO BADOGLIO"
+     }
+    ]
+   },
+   {
+    "text": "Contact Anastasie Marin at (606)996-7939 or pcannon@example.org",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Anastasie Marin"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "pcannon@example.org"
+     },
+     {
+      "kind": "PHONE",
+      "text": "(606)996-7939"
+     }
+    ]
+   },
+   {
+    "text": "Contact Ashley Jones at 8942119232 or romanalexis@example.net",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Ashley Jones"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "romanalexis@example.net"
+     },
+     {
+      "kind": "PHONE",
+      "text": "8942119232"
+     }
+    ]
+   },
+   {
+    "text": "Contact Brian Rasmussen at +914866067550 or shannonchoi@example.org",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Brian Rasmussen"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "shannonchoi@example.org"
+     },
+     {
+      "kind": "PHONE",
+      "text": "+914866067550"
+     }
+    ]
+   },
+   {
+    "text": "Contact Alan Preston at +44(0)115 496 0801 or richardsongabriel@example.com",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Alan Preston"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "richardsongabriel@example.com"
+     },
+     {
+      "kind": "PHONE",
+      "text": "+44(0)115 496 0801"
+     }
+    ]
+   },
+   {
+    "text": "Contact Jason Moore at +915931781069 or millsjimmy@example.net",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Jason Moore"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "millsjimmy@example.net"
+     },
+     {
+      "kind": "PHONE",
+      "text": "+915931781069"
+     }
+    ]
+   },
+   {
+    "text": "Contact Rufino Palacios at 03707585111 or lauragray@example.com",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Rufino Palacios"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "lauragray@example.com"
+     },
+     {
+      "kind": "PHONE",
+      "text": "03707585111"
+     }
+    ]
+   },
+   {
+    "text": "Contact Henry Gunpf at +1-268-415-9432x433 or angelaharris@example.net",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Henry Gunpf"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "angelaharris@example.net"
+     },
+     {
+      "kind": "PHONE",
+      "text": "+1-268-415-9432x433"
+     }
+    ]
+   },
+   {
+    "text": "Contact Anya Sarma at (0191) 4960973 or johnsonmartin@example.com",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Anya Sarma"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "johnsonmartin@example.com"
+     },
+     {
+      "kind": "PHONE",
+      "text": "(0191) 4960973"
+     }
+    ]
+   },
+   {
+    "text": "Tel: 00284664658  Fax: 00284664658",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "00284664658"
+     }
+    ]
+   },
+   {
+    "text": "Tel: +910448189157  Fax: +910448189157",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "+910448189157"
+     }
+    ]
+   },
+   {
+    "text": "Tel: +911417706584  Fax: +911417706584",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "+911417706584"
+     }
+    ]
+   },
+   {
+    "text": "Tel: 03084796933  Fax: 03084796933",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "03084796933"
+     }
+    ]
+   },
+   {
+    "text": "Tel: (292)670-3316x813  Fax: (292)670-3316x813",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "(292)670-3316x813"
+     }
+    ]
+   },
+   {
+    "text": "Tel: 07805817811  Fax: 07805817811",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "07805817811"
+     }
+    ]
+   },
+   {
+    "text": "Tel: +44(0)306 9990599  Fax: +44(0)306 9990599",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "+44(0)306 9990599"
+     }
+    ]
+   },
+   {
+    "text": "Tel: +44131 496 0476  Fax: +44131 496 0476",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "+44131 496 0476"
+     }
+    ]
+   },
+   {
+    "text": "Questions about this invoice? Call (245)511-5001",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "(245)511-5001"
+     }
+    ]
+   },
+   {
+    "text": "Questions about this invoice? Call +917452299178",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "+917452299178"
+     }
+    ]
+   },
+   {
+    "text": "Questions about this invoice? Call (573)612-5108",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "(573)612-5108"
+     }
+    ]
+   },
+   {
+    "text": "Questions about this invoice? Call (0113) 4960449",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "(0113) 4960449"
+     }
+    ]
+   },
+   {
+    "text": "Questions about this invoice? Call 820-322-1032x11014",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "820-322-1032x11014"
+     }
+    ]
+   },
+   {
+    "text": "Questions about this invoice? Call 04295605703",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "04295605703"
+     }
+    ]
+   },
+   {
+    "text": "Questions about this invoice? Call (823)693-8633x84943",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "(823)693-8633x84943"
+     }
+    ]
+   },
+   {
+    "text": "Questions about this invoice? Call +44808 157 0360",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "+44808 157 0360"
+     }
+    ]
+   },
+   {
+    "text": "By: /s/ Rolando Ortese",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Rolando Ortese"
+     }
+    ]
+   },
+   {
+    "text": "By: /s/ Helen Foster",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Helen Foster"
+     }
+    ]
+   },
+   {
+    "text": "By: /s/ Arin Raval",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Arin Raval"
+     }
+    ]
+   },
+   {
+    "text": "By: /s/ Valeri Graf",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Valeri Graf"
+     }
+    ]
+   },
+   {
+    "text": "By: /s/ Ashley Burke",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Ashley Burke"
+     }
+    ]
+   },
+   {
+    "text": "By: /s/ Josette Navarro",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Josette Navarro"
+     }
+    ]
+   },
+   {
+    "text": "By: /s/ Marek Ligas",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Marek Ligas"
+     }
+    ]
+   },
+   {
+    "text": "By: /s/ Caleb Chhabra",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Caleb Chhabra"
+     }
+    ]
+   },
+   {
+    "text": "Name: Marisol Peralta",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Marisol Peralta"
+     }
+    ]
+   },
+   {
+    "text": "Name: Danielle Delacruz",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Danielle Delacruz"
+     }
+    ]
+   },
+   {
+    "text": "Name: Kiaan Bahl",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Kiaan Bahl"
+     }
+    ]
+   },
+   {
+    "text": "Name: Salvatore Coardi",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Salvatore Coardi"
+     }
+    ]
+   },
+   {
+    "text": "Name: Isa Bettin",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Isa Bettin"
+     }
+    ]
+   },
+   {
+    "text": "Name: Julien Besnard",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Julien Besnard"
+     }
+    ]
+   },
+   {
+    "text": "Name: Victor Labbé",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Victor Labbé"
+     }
+    ]
+   },
+   {
+    "text": "Name: Adrian Lindner",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Adrian Lindner"
+     }
+    ]
+   },
+   {
+    "text": "Dear Jacques Normand,",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Jacques Normand"
+     }
+    ]
+   },
+   {
+    "text": "Dear Xalak Zachariah,",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Xalak Zachariah"
+     }
+    ]
+   },
+   {
+    "text": "Dear Franjo van der Dussen,",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Franjo van der Dussen"
+     }
+    ]
+   },
+   {
+    "text": "Dear Audrey Barthelemy,",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Audrey Barthelemy"
+     }
+    ]
+   },
+   {
+    "text": "Dear Thibault Aubry,",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Thibault Aubry"
+     }
+    ]
+   },
+   {
+    "text": "Dear Karla Valverde,",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Karla Valverde"
+     }
+    ]
+   },
+   {
+    "text": "Dear Pellegrino Zola,",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Pellegrino Zola"
+     }
+    ]
+   },
+   {
+    "text": "Dear Morena Flaiano,",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Morena Flaiano"
+     }
+    ]
+   },
+   {
+    "text": "Cashier: Lynn Thompson",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Lynn Thompson"
+     }
+    ]
+   },
+   {
+    "text": "Cashier: Tamara Köster",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Tamara Köster"
+     }
+    ]
+   },
+   {
+    "text": "Cashier: Auguste Wulff",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Auguste Wulff"
+     }
+    ]
+   },
+   {
+    "text": "Cashier: Thomas King",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Thomas King"
+     }
+    ]
+   },
+   {
+    "text": "Cashier: Ciro Stoppani",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Ciro Stoppani"
+     }
+    ]
+   },
+   {
+    "text": "Cashier: Jörg-Peter Scholz",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Jörg-Peter Scholz"
+     }
+    ]
+   },
+   {
+    "text": "Cashier: Diedrich Junitz",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Diedrich Junitz"
+     }
+    ]
+   },
+   {
+    "text": "Cashier: Corinne Duval",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Corinne Duval"
+     }
+    ]
+   },
+   {
+    "text": "This Agreement is made between Murphy-Nguyen and Douglas Gibson, an individual residing in Austin, Texas.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Douglas Gibson"
+     }
+    ]
+   },
+   {
+    "text": "This Agreement is made between Meza Group and Samuel Dobson, an individual residing in Austin, Texas.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Samuel Dobson"
+     }
+    ]
+   },
+   {
+    "text": "This Agreement is made between Santos and Sons and Gregorio Alonzo, an individual residing in Austin, Texas.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Gregorio Alonzo"
+     }
+    ]
+   },
+   {
+    "text": "This Agreement is made between Gomez Group and Frances Saunders, an individual residing in Austin, Texas.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Frances Saunders"
+     }
+    ]
+   },
+   {
+    "text": "This Agreement is made between Hawkins-Ellison and Alessandro Interiano, an individual residing in Austin, Texas.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Alessandro Interiano"
+     }
+    ]
+   },
+   {
+    "text": "This Agreement is made between Fitzgerald-Moore and Christina Jackson, an individual residing in Austin, Texas.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Christina Jackson"
+     }
+    ]
+   },
+   {
+    "text": "This Agreement is made between Estes-Hunt and Cristina Ibarra, an individual residing in Austin, Texas.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Cristina Ibarra"
+     }
+    ]
+   },
+   {
+    "text": "This Agreement is made between Smith, Bright and Walls and Kevin Richmond, an individual residing in Austin, Texas.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Kevin Richmond"
+     }
+    ]
+   },
+   {
+    "text": "Please pay to account no. 10352748272, quoting the invoice number.",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "10352748272"
+     }
+    ]
+   },
+   {
+    "text": "Please pay to account no. 12527068767, quoting the invoice number.",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "12527068767"
+     }
+    ]
+   },
+   {
+    "text": "Please pay to account no. 94545944823, quoting the invoice number.",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "94545944823"
+     }
+    ]
+   },
+   {
+    "text": "Please pay to account no. 32955377664, quoting the invoice number.",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "32955377664"
+     }
+    ]
+   },
+   {
+    "text": "Please pay to account no. 41097289132, quoting the invoice number.",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "41097289132"
+     }
+    ]
+   },
+   {
+    "text": "Please pay to account no. 79356465114, quoting the invoice number.",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "79356465114"
+     }
+    ]
+   },
+   {
+    "text": "Please pay to account no. 18779948760, quoting the invoice number.",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "18779948760"
+     }
+    ]
+   },
+   {
+    "text": "Please pay to account no. 60069012058, quoting the invoice number.",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "60069012058"
+     }
+    ]
+   },
+   {
+    "text": "IBAN: DE37138835986630978091",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "DE37138835986630978091"
+     }
+    ]
+   },
+   {
+    "text": "IBAN: GB67KMOY70437274674366",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "GB67KMOY70437274674366"
+     }
+    ]
+   },
+   {
+    "text": "IBAN: DE86928868430503161122",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "DE86928868430503161122"
+     }
+    ]
+   },
+   {
+    "text": "IBAN: DE60855626196912483415",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "DE60855626196912483415"
+     }
+    ]
+   },
+   {
+    "text": "IBAN: DE08218833252698474627",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "DE08218833252698474627"
+     }
+    ]
+   },
+   {
+    "text": "IBAN: GB15BBWA15491209976039",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "GB15BBWA15491209976039"
+     }
+    ]
+   },
+   {
+    "text": "IBAN: GB57SQCZ31168720621262",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "GB57SQCZ31168720621262"
+     }
+    ]
+   },
+   {
+    "text": "IBAN: DE84812367827386705665",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "DE84812367827386705665"
+     }
+    ]
+   },
+   {
+    "text": "Social Security No. 510-43-6024",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "510-43-6024"
+     }
+    ]
+   },
+   {
+    "text": "Social Security No. 336-08-8914",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "336-08-8914"
+     }
+    ]
+   },
+   {
+    "text": "Social Security No. 859-91-6973",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "859-91-6973"
+     }
+    ]
+   },
+   {
+    "text": "Social Security No. 472-28-5289",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "472-28-5289"
+     }
+    ]
+   },
+   {
+    "text": "Social Security No. 010-87-3136",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "010-87-3136"
+     }
+    ]
+   },
+   {
+    "text": "Social Security No. 305-33-2271",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "305-33-2271"
+     }
+    ]
+   },
+   {
+    "text": "Social Security No. 209-03-9643",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "209-03-9643"
+     }
+    ]
+   },
+   {
+    "text": "Social Security No. 385-74-9243",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "385-74-9243"
+     }
+    ]
+   },
+   {
+    "text": "Card number 4885 5479 8761 8586",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4885 5479 8761 8586"
+     }
+    ]
+   },
+   {
+    "text": "Card number 4967 4442 6243 9527",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4967 4442 6243 9527"
+     }
+    ]
+   },
+   {
+    "text": "Card number 4293 9673 6619 1011",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4293 9673 6619 1011"
+     }
+    ]
+   },
+   {
+    "text": "Card number 4849 1265 5843 6820",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4849 1265 5843 6820"
+     }
+    ]
+   },
+   {
+    "text": "Card number 4110 0267 6909 3547",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4110 0267 6909 3547"
+     }
+    ]
+   },
+   {
+    "text": "Card number 4531 1988 3166 1188",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4531 1988 3166 1188"
+     }
+    ]
+   },
+   {
+    "text": "Card number 4574 2999 2464 5472",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4574 2999 2464 5472"
+     }
+    ]
+   },
+   {
+    "text": "Card number 4019 5841 6804 4851",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4019 5841 6804 4851"
+     }
+    ]
+   },
+   {
+    "text": "Notices to Thomas-Navarro shall be sent to Travis Rogers, General Counsel, with a copy to nchang@example.org.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Travis Rogers"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "nchang@example.org"
+     }
+    ]
+   },
+   {
+    "text": "Notices to Moreno, Morales and Paul shall be sent to Bruno Godínez, General Counsel, with a copy to farrellbrandy@example.net.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Bruno Godínez"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "farrellbrandy@example.net"
+     }
+    ]
+   },
+   {
+    "text": "Notices to Morrison, Jackson and Townsend shall be sent to Torquato Montalcini, General Counsel, with a copy to twood@example.org.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Torquato Montalcini"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "twood@example.org"
+     }
+    ]
+   },
+   {
+    "text": "Notices to Johns, Mills and Knight shall be sent to Brandi Larson, General Counsel, with a copy to vrusso@example.com.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Brandi Larson"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "vrusso@example.com"
+     }
+    ]
+   },
+   {
+    "text": "Notices to Martin and Sons shall be sent to Sandra Kosela, General Counsel, with a copy to agoodwin@example.net.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Sandra Kosela"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "agoodwin@example.net"
+     }
+    ]
+   },
+   {
+    "text": "Notices to Brooks Ltd shall be sent to John Reilly, General Counsel, with a copy to tylerbrown@example.com.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "John Reilly"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "tylerbrown@example.com"
+     }
+    ]
+   },
+   {
+    "text": "Notices to Alvarado, Rodriguez and Campos shall be sent to Meghana Sidhu, General Counsel, with a copy to steven68@example.org.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Meghana Sidhu"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "steven68@example.org"
+     }
+    ]
+   },
+   {
+    "text": "Notices to Blanchard PLC shall be sent to Theresa Gray, General Counsel, with a copy to ylewis@example.org.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Theresa Gray"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "ylewis@example.org"
+     }
+    ]
+   },
+   {
+    "text": "In the event of Guy Regnier's death or disability, the Company shall pay the accrued salary.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Guy Regnier"
+     }
+    ]
+   },
+   {
+    "text": "In the event of Devansh Sengupta's death or disability, the Company shall pay the accrued salary.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Devansh Sengupta"
+     }
+    ]
+   },
+   {
+    "text": "In the event of Timothée Reynaud's death or disability, the Company shall pay the accrued salary.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Timothée Reynaud"
+     }
+    ]
+   },
+   {
+    "text": "In the event of Tricia Moyer's death or disability, the Company shall pay the accrued salary.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Tricia Moyer"
+     }
+    ]
+   },
+   {
+    "text": "In the event of Theresa Romero's death or disability, the Company shall pay the accrued salary.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Theresa Romero"
+     }
+    ]
+   },
+   {
+    "text": "In the event of Brandon Allen's death or disability, the Company shall pay the accrued salary.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Brandon Allen"
+     }
+    ]
+   },
+   {
+    "text": "In the event of Paul Chauvet's death or disability, the Company shall pay the accrued salary.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Paul Chauvet"
+     }
+    ]
+   },
+   {
+    "text": "In the event of Micheletto Maccanelli's death or disability, the Company shall pay the accrued salary.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Micheletto Maccanelli"
+     }
+    ]
+   },
+   {
+    "text": "Mr. Mariusz Bytner will act as project manager.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Mariusz Bytner"
+     }
+    ]
+   },
+   {
+    "text": "Mr. Natalia Fiorucci will act as project manager.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Natalia Fiorucci"
+     }
+    ]
+   },
+   {
+    "text": "Mr. Vaishnavi Swamy will act as project manager.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Vaishnavi Swamy"
+     }
+    ]
+   },
+   {
+    "text": "Mr. Kathleen Gill will act as project manager.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Kathleen Gill"
+     }
+    ]
+   },
+   {
+    "text": "Mr. Arndt Scheuermann will act as project manager.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Arndt Scheuermann"
+     }
+    ]
+   },
+   {
+    "text": "Mr. Margaret Tucker will act as project manager.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Margaret Tucker"
+     }
+    ]
+   },
+   {
+    "text": "Mr. Baldassare Staglieno will act as project manager.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Baldassare Staglieno"
+     }
+    ]
+   },
+   {
+    "text": "Mr. Carl Leonard will act as project manager.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Carl Leonard"
+     }
+    ]
+   },
+   {
+    "text": "Approved by Joseph Freeman on 12 March 2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Joseph Freeman"
+     }
+    ]
+   },
+   {
+    "text": "Approved by Henry Anders on 12 March 2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Henry Anders"
+     }
+    ]
+   },
+   {
+    "text": "Approved by Caterina Boitani on 12 March 2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Caterina Boitani"
+     }
+    ]
+   },
+   {
+    "text": "Approved by Danilo Weiß on 12 March 2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Danilo Weiß"
+     }
+    ]
+   },
+   {
+    "text": "Approved by Jason Ortega on 12 March 2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Jason Ortega"
+     }
+    ]
+   },
+   {
+    "text": "Approved by Zachary Park on 12 March 2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Zachary Park"
+     }
+    ]
+   },
+   {
+    "text": "Approved by Sophia Montessori on 12 March 2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Sophia Montessori"
+     }
+    ]
+   },
+   {
+    "text": "Approved by Michael Hill on 12 March 2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Michael Hill"
+     }
+    ]
+   },
+   {
+    "text": "Edward Hayward",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Edward Hayward"
+     }
+    ]
+   },
+   {
+    "text": "Émile Roy",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Émile Roy"
+     }
+    ]
+   },
+   {
+    "text": "Gianmarco Gonzaga",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Gianmarco Gonzaga"
+     }
+    ]
+   },
+   {
+    "text": "Courtney Lawson",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Courtney Lawson"
+     }
+    ]
+   },
+   {
+    "text": "Cäcilia Hermighausen",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Cäcilia Hermighausen"
+     }
+    ]
+   },
+   {
+    "text": "Dennis Cook",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Dennis Cook"
+     }
+    ]
+   },
+   {
+    "text": "Thierry François",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Thierry François"
+     }
+    ]
+   },
+   {
+    "text": "Ranbir Barad",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Ranbir Barad"
+     }
+    ]
+   },
+   {
+    "text": "CHAKRADHAR PAREKH",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "CHAKRADHAR PAREKH"
+     }
+    ]
+   },
+   {
+    "text": "CHRISTINA BARRETT",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "CHRISTINA BARRETT"
+     }
+    ]
+   },
+   {
+    "text": "LINDA SHEPPARD",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "LINDA SHEPPARD"
+     }
+    ]
+   },
+   {
+    "text": "JOAN WRIGHT",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "JOAN WRIGHT"
+     }
+    ]
+   },
+   {
+    "text": "THOMAS MCDANIEL",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "THOMAS MCDANIEL"
+     }
+    ]
+   },
+   {
+    "text": "MAX BELL",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "MAX BELL"
+     }
+    ]
+   },
+   {
+    "text": "ZEHAAN BHASIN",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "ZEHAAN BHASIN"
+     }
+    ]
+   },
+   {
+    "text": "ROBERTO DEL RÍO",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "ROBERTO DEL RÍO"
+     }
+    ]
+   },
+   {
+    "text": "Prepared by: HARISH BOBAL",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "HARISH BOBAL"
+     }
+    ]
+   },
+   {
+    "text": "Prepared by: WENDY TYLER",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "WENDY TYLER"
+     }
+    ]
+   },
+   {
+    "text": "Prepared by: BARTOLOMEO PEZZALI",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "BARTOLOMEO PEZZALI"
+     }
+    ]
+   },
+   {
+    "text": "Prepared by: BERTRAND WAGNER",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "BERTRAND WAGNER"
+     }
+    ]
+   },
+   {
+    "text": "Prepared by: CONCEPCIÓN CARREÓN",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "CONCEPCIÓN CARREÓN"
+     }
+    ]
+   },
+   {
+    "text": "Prepared by: VALÉRIE BOULANGER",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "VALÉRIE BOULANGER"
+     }
+    ]
+   },
+   {
+    "text": "Prepared by: ALAN MARTIN",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "ALAN MARTIN"
+     }
+    ]
+   },
+   {
+    "text": "Prepared by: MARK MCGUIRE",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "MARK MCGUIRE"
+     }
+    ]
+   },
+   {
+    "text": "collinsallison@example.org",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "collinsallison@example.org"
+     }
+    ]
+   },
+   {
+    "text": "taylorfelicia@example.org",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "taylorfelicia@example.org"
+     }
+    ]
+   },
+   {
+    "text": "ifrazier@example.org",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "ifrazier@example.org"
+     }
+    ]
+   },
+   {
+    "text": "hannatimothy@example.org",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "hannatimothy@example.org"
+     }
+    ]
+   },
+   {
+    "text": "rwarren@example.org",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "rwarren@example.org"
+     }
+    ]
+   },
+   {
+    "text": "pooleisaiah@example.com",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "pooleisaiah@example.com"
+     }
+    ]
+   },
+   {
+    "text": "bailey09@example.org",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "bailey09@example.org"
+     }
+    ]
+   },
+   {
+    "text": "megancarroll@example.org",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "megancarroll@example.org"
+     }
+    ]
+   },
+   {
+    "text": "Remit to Lee-Barnes, routing 70066280225",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "70066280225"
+     }
+    ]
+   },
+   {
+    "text": "Remit to Gray and Sons, routing 95709288344",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "95709288344"
+     }
+    ]
+   },
+   {
+    "text": "Remit to Jones Group, routing 33985852751",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "33985852751"
+     }
+    ]
+   },
+   {
+    "text": "Remit to Simon-Murphy, routing 88958225282",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "88958225282"
+     }
+    ]
+   },
+   {
+    "text": "Remit to Guzman Group, routing 1808126072",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "1808126072"
+     }
+    ]
+   },
+   {
+    "text": "Remit to Burns-Thomas, routing 43023966365",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "43023966365"
+     }
+    ]
+   },
+   {
+    "text": "Remit to Hancock-Woods, routing 80216046763",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "80216046763"
+     }
+    ]
+   },
+   {
+    "text": "Remit to Smith-Gray, routing 88266930572",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "88266930572"
+     }
+    ]
+   },
+   {
+    "text": "Invoice No. 20418   Date 03/04/2025",
+    "values": []
+   },
+   {
+    "text": "Bill to   Ship to   Terms Net 30",
+    "values": []
+   },
+   {
+    "text": "Subtotal 1,240.00  Tax 99.20  Total $1,339.20",
+    "values": []
+   },
+   {
+    "text": "This Agreement shall be governed by the laws of the State of Delaware.",
+    "values": []
+   },
+   {
+    "text": "Qty Description Unit price Amount",
+    "values": []
+   },
+   {
+    "text": "PO Number 4500012345",
+    "values": []
+   },
+   {
+    "text": "Acme Plumbing Supplies Inc.",
+    "values": []
+   },
+   {
+    "text": "EXHIBIT A   Schedule of Services",
+    "values": []
+   },
+   {
+    "text": "Thank you for your business!",
+    "values": []
+   },
+   {
+    "text": "The initial term is three (3) years from the Effective Date.",
+    "values": []
+   },
+   {
+    "text": "Order ref 8841-2207-19  Batch 00482",
+    "values": []
+   },
+   {
+    "text": "Black Toner Cartridge HP 26A  2  89.99  179.98",
+    "values": []
+   }
+  ],
+  "test": [
+   {
+    "text": "Customer: Donna Mercati",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Donna Mercati"
+     }
+    ]
+   },
+   {
+    "text": "Customer: Jose Gaines",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Jose Gaines"
+     }
+    ]
+   },
+   {
+    "text": "Customer: Pellegrino Storladi",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Pellegrino Storladi"
+     }
+    ]
+   },
+   {
+    "text": "Customer: Steffen Rosenow",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Steffen Rosenow"
+     }
+    ]
+   },
+   {
+    "text": "Customer: Sarah Flowers",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Sarah Flowers"
+     }
+    ]
+   },
+   {
+    "text": "Customer: Garry Spencer",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Garry Spencer"
+     }
+    ]
+   },
+   {
+    "text": "Customer: Gabrielle David",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Gabrielle David"
+     }
+    ]
+   },
+   {
+    "text": "Customer: Janice Rivera",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Janice Rivera"
+     }
+    ]
+   },
+   {
+    "text": "Deliver to Michał Dudziec, Flat 3, 22 Park Lane, Leeds LS1 4DY",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Michał Dudziec"
+     }
+    ]
+   },
+   {
+    "text": "Deliver to Sabatino Fioravanti, Flat 3, 22 Park Lane, Leeds LS1 4DY",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Sabatino Fioravanti"
+     }
+    ]
+   },
+   {
+    "text": "Deliver to Stefania Vecoli, Flat 3, 22 Park Lane, Leeds LS1 4DY",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Stefania Vecoli"
+     }
+    ]
+   },
+   {
+    "text": "Deliver to Georgia Hudson, Flat 3, 22 Park Lane, Leeds LS1 4DY",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Georgia Hudson"
+     }
+    ]
+   },
+   {
+    "text": "Deliver to Ronald Gutierrez, Flat 3, 22 Park Lane, Leeds LS1 4DY",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Ronald Gutierrez"
+     }
+    ]
+   },
+   {
+    "text": "Deliver to Donna Gussoni, Flat 3, 22 Park Lane, Leeds LS1 4DY",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Donna Gussoni"
+     }
+    ]
+   },
+   {
+    "text": "Deliver to Erin Alvarez, Flat 3, 22 Park Lane, Leeds LS1 4DY",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Erin Alvarez"
+     }
+    ]
+   },
+   {
+    "text": "Deliver to Tyler Sanchez, Flat 3, 22 Park Lane, Leeds LS1 4DY",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Tyler Sanchez"
+     }
+    ]
+   },
+   {
+    "text": "INSURED: BIANKA GALUBA",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "BIANKA GALUBA"
+     }
+    ]
+   },
+   {
+    "text": "INSURED: JENNIFER LEE",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "JENNIFER LEE"
+     }
+    ]
+   },
+   {
+    "text": "INSURED: AMBER MCINTYRE",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "AMBER MCINTYRE"
+     }
+    ]
+   },
+   {
+    "text": "INSURED: JORGE LUIS ESCOBAR",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "JORGE LUIS ESCOBAR"
+     }
+    ]
+   },
+   {
+    "text": "INSURED: GERÓNIMO MUÑIZ",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "GERÓNIMO MUÑIZ"
+     }
+    ]
+   },
+   {
+    "text": "INSURED: ARTHUR CHARTIER",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "ARTHUR CHARTIER"
+     }
+    ]
+   },
+   {
+    "text": "INSURED: VANESSA SLOAN",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "VANESSA SLOAN"
+     }
+    ]
+   },
+   {
+    "text": "INSURED: SCOTT STEVENSON",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "SCOTT STEVENSON"
+     }
+    ]
+   },
+   {
+    "text": "For billing enquiries please contact Derek Baker (qbrown@example.net) or ring (0118)4960899.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Derek Baker"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "qbrown@example.net"
+     },
+     {
+      "kind": "PHONE",
+      "text": "(0118)4960899"
+     }
+    ]
+   },
+   {
+    "text": "For billing enquiries please contact Marcelina Wawryniuk (waynelong@example.org) or ring (608)938-7899x51843.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Marcelina Wawryniuk"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "waynelong@example.org"
+     },
+     {
+      "kind": "PHONE",
+      "text": "(608)938-7899x51843"
+     }
+    ]
+   },
+   {
+    "text": "For billing enquiries please contact Patricio Bahena (deborahmartin@example.com) or ring +44(0)808 1570956.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Patricio Bahena"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "deborahmartin@example.com"
+     },
+     {
+      "kind": "PHONE",
+      "text": "+44(0)808 1570956"
+     }
+    ]
+   },
+   {
+    "text": "For billing enquiries please contact Frédérique Fontaine (lindagross@example.net) or ring +917434819740.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Frédérique Fontaine"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "lindagross@example.net"
+     },
+     {
+      "kind": "PHONE",
+      "text": "+917434819740"
+     }
+    ]
+   },
+   {
+    "text": "For billing enquiries please contact Lucie Texier (carlahill@example.org) or ring (808)514-8270x65543.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Lucie Texier"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "carlahill@example.org"
+     },
+     {
+      "kind": "PHONE",
+      "text": "(808)514-8270x65543"
+     }
+    ]
+   },
+   {
+    "text": "For billing enquiries please contact Janice Wallace (emily13@example.net) or ring (0118)4960412.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Janice Wallace"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "emily13@example.net"
+     },
+     {
+      "kind": "PHONE",
+      "text": "(0118)4960412"
+     }
+    ]
+   },
+   {
+    "text": "For billing enquiries please contact Emmanuelle Verdier (gilmorejason@example.com) or ring 0191 4960496.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Emmanuelle Verdier"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "gilmorejason@example.com"
+     },
+     {
+      "kind": "PHONE",
+      "text": "0191 4960496"
+     }
+    ]
+   },
+   {
+    "text": "For billing enquiries please contact James Anderson (slee@example.com) or ring 02357124137.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "James Anderson"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "slee@example.com"
+     },
+     {
+      "kind": "PHONE",
+      "text": "02357124137"
+     }
+    ]
+   },
+   {
+    "text": "Phone +917513081819",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "+917513081819"
+     }
+    ]
+   },
+   {
+    "text": "Phone 00579813549",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "00579813549"
+     }
+    ]
+   },
+   {
+    "text": "Phone 07198389973",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "07198389973"
+     }
+    ]
+   },
+   {
+    "text": "Phone +918257573233",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "+918257573233"
+     }
+    ]
+   },
+   {
+    "text": "Phone 05866472313",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "05866472313"
+     }
+    ]
+   },
+   {
+    "text": "Phone 08009233592",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "08009233592"
+     }
+    ]
+   },
+   {
+    "text": "Phone +917841718023",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "+917841718023"
+     }
+    ]
+   },
+   {
+    "text": "Phone +918578199777",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "+918578199777"
+     }
+    ]
+   },
+   {
+    "text": "Mobile no. +44141 4960552",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "+44141 4960552"
+     }
+    ]
+   },
+   {
+    "text": "Mobile no. +44306 9990113",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "+44306 9990113"
+     }
+    ]
+   },
+   {
+    "text": "Mobile no. +44(0)161 496 0543",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "+44(0)161 496 0543"
+     }
+    ]
+   },
+   {
+    "text": "Mobile no. (01632) 960 917",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "(01632) 960 917"
+     }
+    ]
+   },
+   {
+    "text": "Mobile no. 08909045199",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "08909045199"
+     }
+    ]
+   },
+   {
+    "text": "Mobile no. (0114)4960385",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "(0114)4960385"
+     }
+    ]
+   },
+   {
+    "text": "Mobile no. 446-548-3054x5587",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "446-548-3054x5587"
+     }
+    ]
+   },
+   {
+    "text": "Mobile no. 895-604-4687x382",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "895-604-4687x382"
+     }
+    ]
+   },
+   {
+    "text": "IN WITNESS WHEREOF, Rubén Gil has signed this Agreement.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Rubén Gil"
+     }
+    ]
+   },
+   {
+    "text": "IN WITNESS WHEREOF, Piergiuseppe Fibonacci has signed this Agreement.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Piergiuseppe Fibonacci"
+     }
+    ]
+   },
+   {
+    "text": "IN WITNESS WHEREOF, Charlie Cox has signed this Agreement.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Charlie Cox"
+     }
+    ]
+   },
+   {
+    "text": "IN WITNESS WHEREOF, Michael Fisher has signed this Agreement.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Michael Fisher"
+     }
+    ]
+   },
+   {
+    "text": "IN WITNESS WHEREOF, Sergius Campanella has signed this Agreement.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Sergius Campanella"
+     }
+    ]
+   },
+   {
+    "text": "IN WITNESS WHEREOF, Jalsa Prashad has signed this Agreement.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Jalsa Prashad"
+     }
+    ]
+   },
+   {
+    "text": "IN WITNESS WHEREOF, Jennifer Fuller has signed this Agreement.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Jennifer Fuller"
+     }
+    ]
+   },
+   {
+    "text": "IN WITNESS WHEREOF, Shivani Seshadri has signed this Agreement.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Shivani Seshadri"
+     }
+    ]
+   },
+   {
+    "text": "Print name: Yuvraj Banerjee",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Yuvraj Banerjee"
+     }
+    ]
+   },
+   {
+    "text": "Print name: Arkadiusz Godyń",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Arkadiusz Godyń"
+     }
+    ]
+   },
+   {
+    "text": "Print name: Deanna Rose",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Deanna Rose"
+     }
+    ]
+   },
+   {
+    "text": "Print name: Gabriela Lozano",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Gabriela Lozano"
+     }
+    ]
+   },
+   {
+    "text": "Print name: Edward Miller",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Edward Miller"
+     }
+    ]
+   },
+   {
+    "text": "Print name: Massimiliano Ravaglioli",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Massimiliano Ravaglioli"
+     }
+    ]
+   },
+   {
+    "text": "Print name: Emily Smith",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Emily Smith"
+     }
+    ]
+   },
+   {
+    "text": "Print name: Antoni Roda",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Antoni Roda"
+     }
+    ]
+   },
+   {
+    "text": "Hello Patricio Carrera, thank you for your order.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Patricio Carrera"
+     }
+    ]
+   },
+   {
+    "text": "Hello Mariana Frías, thank you for your order.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Mariana Frías"
+     }
+    ]
+   },
+   {
+    "text": "Hello John King, thank you for your order.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "John King"
+     }
+    ]
+   },
+   {
+    "text": "Hello Elizabeth Harrison, thank you for your order.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Elizabeth Harrison"
+     }
+    ]
+   },
+   {
+    "text": "Hello Sonia Trejo, thank you for your order.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Sonia Trejo"
+     }
+    ]
+   },
+   {
+    "text": "Hello Shannon Morrison, thank you for your order.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Shannon Morrison"
+     }
+    ]
+   },
+   {
+    "text": "Hello Gauri Bhatnagar, thank you for your order.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Gauri Bhatnagar"
+     }
+    ]
+   },
+   {
+    "text": "Hello Horacio Quiñones, thank you for your order.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Horacio Quiñones"
+     }
+    ]
+   },
+   {
+    "text": "You were served by Hernán Limón",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Hernán Limón"
+     }
+    ]
+   },
+   {
+    "text": "You were served by Auguste Grégoire",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Auguste Grégoire"
+     }
+    ]
+   },
+   {
+    "text": "You were served by Delia Olivas",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Delia Olivas"
+     }
+    ]
+   },
+   {
+    "text": "You were served by Edith Holt",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Edith Holt"
+     }
+    ]
+   },
+   {
+    "text": "You were served by Giuliana Gaito",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Giuliana Gaito"
+     }
+    ]
+   },
+   {
+    "text": "You were served by Gerónimo Chávez",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Gerónimo Chávez"
+     }
+    ]
+   },
+   {
+    "text": "You were served by Nikodem Drobniak",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Nikodem Drobniak"
+     }
+    ]
+   },
+   {
+    "text": "You were served by Stacey Warren",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Stacey Warren"
+     }
+    ]
+   },
+   {
+    "text": "Wilson, Collins and Gutierrez hereby employs Adam Wichary as Vice President of Sales.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Adam Wichary"
+     }
+    ]
+   },
+   {
+    "text": "Simon Group hereby employs Alessio Alfieri as Vice President of Sales.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Alessio Alfieri"
+     }
+    ]
+   },
+   {
+    "text": "Rodriguez, Coleman and Bailey hereby employs Nimrat Zachariah as Vice President of Sales.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Nimrat Zachariah"
+     }
+    ]
+   },
+   {
+    "text": "Beasley, Alexander and Walker hereby employs Michael Saunders as Vice President of Sales.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Michael Saunders"
+     }
+    ]
+   },
+   {
+    "text": "Erickson-Phelps hereby employs Tina Williamson as Vice President of Sales.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Tina Williamson"
+     }
+    ]
+   },
+   {
+    "text": "Bennett PLC hereby employs Melissa Kobelt as Vice President of Sales.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Melissa Kobelt"
+     }
+    ]
+   },
+   {
+    "text": "Estes Ltd hereby employs Sandra Freudenberger as Vice President of Sales.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Sandra Freudenberger"
+     }
+    ]
+   },
+   {
+    "text": "White-Young hereby employs Tony Underwood as Vice President of Sales.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Tony Underwood"
+     }
+    ]
+   },
+   {
+    "text": "Wire to acct # 20802088684",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "20802088684"
+     }
+    ]
+   },
+   {
+    "text": "Wire to acct # 96321613521",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "96321613521"
+     }
+    ]
+   },
+   {
+    "text": "Wire to acct # 69135906319",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "69135906319"
+     }
+    ]
+   },
+   {
+    "text": "Wire to acct # 86034925757",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "86034925757"
+     }
+    ]
+   },
+   {
+    "text": "Wire to acct # 69311788155",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "69311788155"
+     }
+    ]
+   },
+   {
+    "text": "Wire to acct # 52627561406",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "52627561406"
+     }
+    ]
+   },
+   {
+    "text": "Wire to acct # 78928132343",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "78928132343"
+     }
+    ]
+   },
+   {
+    "text": "Wire to acct # 4968705568",
+    "values": [
+     {
+      "kind": "ACCOUNT",
+      "text": "4968705568"
+     }
+    ]
+   },
+   {
+    "text": "Beneficiary IBAN GB32EXRU40286076480239",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "GB32EXRU40286076480239"
+     }
+    ]
+   },
+   {
+    "text": "Beneficiary IBAN GB10YTBM65682513857760",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "GB10YTBM65682513857760"
+     }
+    ]
+   },
+   {
+    "text": "Beneficiary IBAN DE07718636917525377611",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "DE07718636917525377611"
+     }
+    ]
+   },
+   {
+    "text": "Beneficiary IBAN DE90444288472826631973",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "DE90444288472826631973"
+     }
+    ]
+   },
+   {
+    "text": "Beneficiary IBAN DE49418481706550178594",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "DE49418481706550178594"
+     }
+    ]
+   },
+   {
+    "text": "Beneficiary IBAN DE13368086273683913198",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "DE13368086273683913198"
+     }
+    ]
+   },
+   {
+    "text": "Beneficiary IBAN DE19580033385052349942",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "DE19580033385052349942"
+     }
+    ]
+   },
+   {
+    "text": "Beneficiary IBAN GB91MIJB65968890277681",
+    "values": [
+     {
+      "kind": "IBAN",
+      "text": "GB91MIJB65968890277681"
+     }
+    ]
+   },
+   {
+    "text": "SSN: 553-03-3528",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "553-03-3528"
+     }
+    ]
+   },
+   {
+    "text": "SSN: 805-22-3438",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "805-22-3438"
+     }
+    ]
+   },
+   {
+    "text": "SSN: 588-35-0833",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "588-35-0833"
+     }
+    ]
+   },
+   {
+    "text": "SSN: 707-69-2259",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "707-69-2259"
+     }
+    ]
+   },
+   {
+    "text": "SSN: 150-53-5836",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "150-53-5836"
+     }
+    ]
+   },
+   {
+    "text": "SSN: 080-78-8854",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "080-78-8854"
+     }
+    ]
+   },
+   {
+    "text": "SSN: 728-76-1006",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "728-76-1006"
+     }
+    ]
+   },
+   {
+    "text": "SSN: 485-93-6540",
+    "values": [
+     {
+      "kind": "SSN",
+      "text": "485-93-6540"
+     }
+    ]
+   },
+   {
+    "text": "Paid with card 4366 6701 1997 6785",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4366 6701 1997 6785"
+     }
+    ]
+   },
+   {
+    "text": "Paid with card 4602 6268 7771 4234",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4602 6268 7771 4234"
+     }
+    ]
+   },
+   {
+    "text": "Paid with card 4669 3766 9867 3850",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4669 3766 9867 3850"
+     }
+    ]
+   },
+   {
+    "text": "Paid with card 4114 7889 8441 6243",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4114 7889 8441 6243"
+     }
+    ]
+   },
+   {
+    "text": "Paid with card 4410 7720 9137 9669",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4410 7720 9137 9669"
+     }
+    ]
+   },
+   {
+    "text": "Paid with card 4094 4091 1887 6657",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4094 4091 1887 6657"
+     }
+    ]
+   },
+   {
+    "text": "Paid with card 4304 0199 1843 8917",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4304 0199 1843 8917"
+     }
+    ]
+   },
+   {
+    "text": "Paid with card 4882 2155 7313 7543",
+    "values": [
+     {
+      "kind": "CARD",
+      "text": "4882 2155 7313 7543"
+     }
+    ]
+   },
+   {
+    "text": "With a copy to: Gustavo Salcedo, Esq., e-mail melaniechristian@example.net",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Gustavo Salcedo"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "melaniechristian@example.net"
+     }
+    ]
+   },
+   {
+    "text": "With a copy to: Jill Morgan, Esq., e-mail william73@example.com",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Jill Morgan"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "william73@example.com"
+     }
+    ]
+   },
+   {
+    "text": "With a copy to: Jonas Striebitz, Esq., e-mail leemariah@example.org",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Jonas Striebitz"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "leemariah@example.org"
+     }
+    ]
+   },
+   {
+    "text": "With a copy to: Mary Lopez, Esq., e-mail renee79@example.com",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Mary Lopez"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "renee79@example.com"
+     }
+    ]
+   },
+   {
+    "text": "With a copy to: Faraj Rao, Esq., e-mail cody88@example.org",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Faraj Rao"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "cody88@example.org"
+     }
+    ]
+   },
+   {
+    "text": "With a copy to: Omya Butala, Esq., e-mail owhite@example.com",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Omya Butala"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "owhite@example.com"
+     }
+    ]
+   },
+   {
+    "text": "With a copy to: Bryan Chambers, Esq., e-mail katrinajackson@example.com",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Bryan Chambers"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "katrinajackson@example.com"
+     }
+    ]
+   },
+   {
+    "text": "With a copy to: Silvia Maya, Esq., e-mail laurenbrown@example.org",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Silvia Maya"
+     },
+     {
+      "kind": "EMAIL",
+      "text": "laurenbrown@example.org"
+     }
+    ]
+   },
+   {
+    "text": "Carole Norton may terminate this Agreement upon thirty days' notice to Mcclure-Thompson.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Carole Norton"
+     }
+    ]
+   },
+   {
+    "text": "Perry Wilson may terminate this Agreement upon thirty days' notice to Harris-Velez.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Perry Wilson"
+     }
+    ]
+   },
+   {
+    "text": "Abel Alcaraz may terminate this Agreement upon thirty days' notice to Calhoun, King and Williams.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Abel Alcaraz"
+     }
+    ]
+   },
+   {
+    "text": "Anastazja Balawender may terminate this Agreement upon thirty days' notice to Chang, Ray and Hines.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Anastazja Balawender"
+     }
+    ]
+   },
+   {
+    "text": "André Pinto may terminate this Agreement upon thirty days' notice to White Group.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "André Pinto"
+     }
+    ]
+   },
+   {
+    "text": "Christian Chapman may terminate this Agreement upon thirty days' notice to Walsh Group.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Christian Chapman"
+     }
+    ]
+   },
+   {
+    "text": "Otmar Beckmann may terminate this Agreement upon thirty days' notice to Taylor, Mason and Hughes.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Otmar Beckmann"
+     }
+    ]
+   },
+   {
+    "text": "Jędrzej Warych may terminate this Agreement upon thirty days' notice to Santos Inc.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Jędrzej Warych"
+     }
+    ]
+   },
+   {
+    "text": "Signed for and on behalf of Wallace-Solis by Jagvi Pall, Director",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Jagvi Pall"
+     }
+    ]
+   },
+   {
+    "text": "Signed for and on behalf of Baker, Rhodes and Nelson by Heather Johnson, Director",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Heather Johnson"
+     }
+    ]
+   },
+   {
+    "text": "Signed for and on behalf of Romero-Rodriguez by Luke Chung, Director",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Luke Chung"
+     }
+    ]
+   },
+   {
+    "text": "Signed for and on behalf of Bowman Inc by Catherine Joseph, Director",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Catherine Joseph"
+     }
+    ]
+   },
+   {
+    "text": "Signed for and on behalf of Benson, Anderson and Orr by Aldo Gozzi, Director",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Aldo Gozzi"
+     }
+    ]
+   },
+   {
+    "text": "Signed for and on behalf of Cook, Castro and Roy by Wojciech Lenc, Director",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Wojciech Lenc"
+     }
+    ]
+   },
+   {
+    "text": "Signed for and on behalf of Rice, Mathews and Griffith by Daniel Perlik, Director",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Daniel Perlik"
+     }
+    ]
+   },
+   {
+    "text": "Signed for and on behalf of Brown-Buchanan by Karl-Ludwig Jüttner, Director",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Karl-Ludwig Jüttner"
+     }
+    ]
+   },
+   {
+    "text": "The Consultant, Harold Becker, shall report to the Board.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Harold Becker"
+     }
+    ]
+   },
+   {
+    "text": "The Consultant, Alfred Lefèvre, shall report to the Board.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Alfred Lefèvre"
+     }
+    ]
+   },
+   {
+    "text": "The Consultant, Advay Jha, shall report to the Board.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Advay Jha"
+     }
+    ]
+   },
+   {
+    "text": "The Consultant, Morena Squarcione, shall report to the Board.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Morena Squarcione"
+     }
+    ]
+   },
+   {
+    "text": "The Consultant, Ayushman Choudhary, shall report to the Board.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Ayushman Choudhary"
+     }
+    ]
+   },
+   {
+    "text": "The Consultant, Pablo Serrato, shall report to the Board.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Pablo Serrato"
+     }
+    ]
+   },
+   {
+    "text": "The Consultant, Aleksander Maszkiewicz, shall report to the Board.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Aleksander Maszkiewicz"
+     }
+    ]
+   },
+   {
+    "text": "The Consultant, Andrew Murray, shall report to the Board.",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Andrew Murray"
+     }
+    ]
+   },
+   {
+    "text": "TENANT: MOLLY SMITH",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "MOLLY SMITH"
+     }
+    ]
+   },
+   {
+    "text": "TENANT: TRISTAN NAGI",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "TRISTAN NAGI"
+     }
+    ]
+   },
+   {
+    "text": "TENANT: JEANETTE JUNK",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "JEANETTE JUNK"
+     }
+    ]
+   },
+   {
+    "text": "TENANT: KATHLEEN TODD",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "KATHLEEN TODD"
+     }
+    ]
+   },
+   {
+    "text": "TENANT: BRANDON EDWARDS",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "BRANDON EDWARDS"
+     }
+    ]
+   },
+   {
+    "text": "TENANT: SHAWN DIAZ",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "SHAWN DIAZ"
+     }
+    ]
+   },
+   {
+    "text": "TENANT: MICHAEL JOHNSON",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "MICHAEL JOHNSON"
+     }
+    ]
+   },
+   {
+    "text": "TENANT: ABRIL LOERA",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "ABRIL LOERA"
+     }
+    ]
+   },
+   {
+    "text": "Salesperson: Joshua Bishop    Order date: 04/11/2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Joshua Bishop"
+     }
+    ]
+   },
+   {
+    "text": "Salesperson: Nancy Butler    Order date: 04/11/2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Nancy Butler"
+     }
+    ]
+   },
+   {
+    "text": "Salesperson: Wendelin Trapp    Order date: 04/11/2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Wendelin Trapp"
+     }
+    ]
+   },
+   {
+    "text": "Salesperson: Baldassare Faranda    Order date: 04/11/2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Baldassare Faranda"
+     }
+    ]
+   },
+   {
+    "text": "Salesperson: Aimee Davis    Order date: 04/11/2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Aimee Davis"
+     }
+    ]
+   },
+   {
+    "text": "Salesperson: Mohammed Kothari    Order date: 04/11/2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Mohammed Kothari"
+     }
+    ]
+   },
+   {
+    "text": "Salesperson: Joe Lamb    Order date: 04/11/2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Joe Lamb"
+     }
+    ]
+   },
+   {
+    "text": "Salesperson: Mónica Olivares    Order date: 04/11/2025",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Mónica Olivares"
+     }
+    ]
+   },
+   {
+    "text": "Emergency contact 5298910119",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "5298910119"
+     }
+    ]
+   },
+   {
+    "text": "Emergency contact (0151) 496 0181",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "(0151) 496 0181"
+     }
+    ]
+   },
+   {
+    "text": "Emergency contact (0161) 496 0247",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "(0161) 496 0247"
+     }
+    ]
+   },
+   {
+    "text": "Emergency contact (0116) 4960658",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "(0116) 4960658"
+     }
+    ]
+   },
+   {
+    "text": "Emergency contact (0117)4960954",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "(0117)4960954"
+     }
+    ]
+   },
+   {
+    "text": "Emergency contact 02820133481",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "02820133481"
+     }
+    ]
+   },
+   {
+    "text": "Emergency contact +916032326769",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "+916032326769"
+     }
+    ]
+   },
+   {
+    "text": "Emergency contact 01184960713",
+    "values": [
+     {
+      "kind": "PHONE",
+      "text": "01184960713"
+     }
+    ]
+   },
+   {
+    "text": "Reingard Bärer, CEO",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Reingard Bärer"
+     }
+    ]
+   },
+   {
+    "text": "Faras Bhat, CEO",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Faras Bhat"
+     }
+    ]
+   },
+   {
+    "text": "Krystian Zasępa, CEO",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Krystian Zasępa"
+     }
+    ]
+   },
+   {
+    "text": "Silvia Tirabassi, CEO",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Silvia Tirabassi"
+     }
+    ]
+   },
+   {
+    "text": "Seth Brock, CEO",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Seth Brock"
+     }
+    ]
+   },
+   {
+    "text": "Gianpaolo Tarantini, CEO",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Gianpaolo Tarantini"
+     }
+    ]
+   },
+   {
+    "text": "Ryszard Rogula, CEO",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Ryszard Rogula"
+     }
+    ]
+   },
+   {
+    "text": "Carmen Salas, CEO",
+    "values": [
+     {
+      "kind": "PERSON",
+      "text": "Carmen Salas"
+     }
+    ]
+   },
+   {
+    "text": "Reply to hmartinez@example.com within 10 days",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "hmartinez@example.com"
+     }
+    ]
+   },
+   {
+    "text": "Reply to barnesamanda@example.org within 10 days",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "barnesamanda@example.org"
+     }
+    ]
+   },
+   {
+    "text": "Reply to jensenjames@example.net within 10 days",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "jensenjames@example.net"
+     }
+    ]
+   },
+   {
+    "text": "Reply to meghannguyen@example.net within 10 days",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "meghannguyen@example.net"
+     }
+    ]
+   },
+   {
+    "text": "Reply to laura41@example.com within 10 days",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "laura41@example.com"
+     }
+    ]
+   },
+   {
+    "text": "Reply to nelsondana@example.net within 10 days",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "nelsondana@example.net"
+     }
+    ]
+   },
+   {
+    "text": "Reply to vanderson@example.com within 10 days",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "vanderson@example.com"
+     }
+    ]
+   },
+   {
+    "text": "Reply to hammondmadeline@example.org within 10 days",
+    "values": [
+     {
+      "kind": "EMAIL",
+      "text": "hammondmadeline@example.org"
+     }
+    ]
+   },
+   {
+    "text": "Receipt #004417   Table 12   Guests 2",
+    "values": []
+   },
+   {
+    "text": "VAT Reg No GB 428 7196 33",
+    "values": []
+   },
+   {
+    "text": "Amount Due: 5,310.75 EUR by 30 June 2025",
+    "values": []
+   },
+   {
+    "text": "Neither party shall be liable for indirect or consequential damages.",
+    "values": []
+   },
+   {
+    "text": "Delivery note 77120-03, 4 pallets",
+    "values": []
+   },
+   {
+    "text": "Wilson Brothers Ltd.",
+    "values": []
+   },
+   {
+    "text": "Section 8.2 Confidentiality",
+    "values": []
+   },
+   {
+    "text": "Payment is due within 45 days after receipt of the invoice.",
+    "values": []
+   },
+   {
+    "text": "Grilled Salmon 1 18.50",
+    "values": []
+   },
+   {
+    "text": "Item 4410 92 331 in stock",
+    "values": []
+   },
+   {
+    "text": "Amendment No. 2 to Distribution Agreement",
+    "values": []
+   },
+   {
+    "text": "Net weight 12.400 kg",
+    "values": []
+   }
+  ]
+ },
+ "documents": {
+  "dev": {
+   "synthetic:inv_a_classic-0004": [
+    {
+     "kind": "EMAIL",
+     "text": "haasekaroline@wilms.com"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Lara Dowerg MBA."
+    }
+   ],
+   "synthetic:inv_a_classic-0009": [
+    {
+     "kind": "EMAIL",
+     "text": "kimmartin@smith-wheeler.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "831-711-2065"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "103734493"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "DISS66880947363975"
+    }
+   ],
+   "synthetic:inv_a_classic-0010": [
+    {
+     "kind": "EMAIL",
+     "text": "francesmendoza@roberts.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "zbaker@hoffman-parsons.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "001-766-593-5851"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "ashleysmith@smith-fox.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "001-341-273-9664x186"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Curtis Singleton"
+    }
+   ],
+   "synthetic:inv_a_classic-0013": [
+    {
+     "kind": "EMAIL",
+     "text": "ljohnston@kelley.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(987)238-5558x729"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "mendozadaniel@williams.biz"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "026235600"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "TGWM00088361024603"
+    }
+   ],
+   "synthetic:inv_a_classic-0014": [
+    {
+     "kind": "EMAIL",
+     "text": "marlies99@budig.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+49(0)8418040663"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "margarethespeer@taesche.org"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(05400) 37455"
+    }
+   ],
+   "synthetic:inv_a_classic-0015": [
+    {
+     "kind": "PHONE",
+     "text": "05498 756176"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "tassilotrubin@stolze.de"
+    },
+    {
+     "kind": "PHONE",
+     "text": "0399775030"
+    }
+   ],
+   "synthetic:inv_a_classic-0020": [
+    {
+     "kind": "PHONE",
+     "text": "342 709 4754"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "ugriffin@andrade.org"
+    },
+    {
+     "kind": "PHONE",
+     "text": "369-764-6344"
+    }
+   ],
+   "synthetic:inv_a_classic-0026": [
+    {
+     "kind": "EMAIL",
+     "text": "jkeudel@butte.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "00958870644"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "adlerbruno@nohlmans.de"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(04049) 33759"
+    },
+    {
+     "kind": "IBAN",
+     "text": "DE32889634229216618387"
+    }
+   ],
+   "synthetic:inv_b_banner-0008": [
+    {
+     "kind": "EMAIL",
+     "text": "lanemichael@martin.net"
+    },
+    {
+     "kind": "PHONE",
+     "text": "08-8568-8741"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "nfigueroa@jones-stokes.org.au"
+    }
+   ],
+   "synthetic:inv_b_banner-0010": [
+    {
+     "kind": "EMAIL",
+     "text": "spreeuwfaye@le.biz"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "zarafechant@reesink.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "052-1857303"
+    }
+   ],
+   "synthetic:inv_b_banner-0012": [
+    {
+     "kind": "EMAIL",
+     "text": "burtonrhonda@grant.net"
+    }
+   ],
+   "synthetic:inv_b_banner-0013": [
+    {
+     "kind": "EMAIL",
+     "text": "scott17@lee.org"
+    },
+    {
+     "kind": "PHONE",
+     "text": "551.549.6833"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "jameswarren@padilla.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(369)839-3297"
+    }
+   ],
+   "synthetic:inv_b_banner-0018": [
+    {
+     "kind": "EMAIL",
+     "text": "auguste40@maillet.org"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+33 7 53 23 70 95"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "didiernathalie@carre.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+33 (0)3 29 38 58 98"
+    },
+    {
+     "kind": "PHONE",
+     "text": "0362919234"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Claudine Le Richard"
+    },
+    {
+     "kind": "IBAN",
+     "text": "FR4947005587250944324016728"
+    }
+   ],
+   "synthetic:inv_b_banner-0021": [
+    {
+     "kind": "EMAIL",
+     "text": "bolnbachandrey@reinhardt.de"
+    },
+    {
+     "kind": "PHONE",
+     "text": "09299 926664"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(08784) 007220"
+    }
+   ],
+   "synthetic:inv_b_banner-0022": [
+    {
+     "kind": "EMAIL",
+     "text": "ohanlonkelly-anne@hearne.biz"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "adrianbrannelly@mcellistrim-mullaney.biz"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "kathleen18@shanley-kilday.com"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Mr. Dale McGann"
+    },
+    {
+     "kind": "IBAN",
+     "text": "IE9161747611530387587979437"
+    }
+   ],
+   "synthetic:inv_b_banner-0023": [
+    {
+     "kind": "PHONE",
+     "text": "+1-313-928-6857x462"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "bmurphy@campbell.com"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "039681487"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "XQOS21112661314660"
+    }
+   ],
+   "synthetic:inv_b_banner-0024": [
+    {
+     "kind": "PHONE",
+     "text": "001-794-889-9243x303"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "mallorycarey@mcgee-hamilton.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+1-309-440-2183"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Andrew Hill"
+    }
+   ],
+   "synthetic:inv_b_banner-0025": [
+    {
+     "kind": "EMAIL",
+     "text": "emurray@hall-jones.net"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+1-453-640-5507x14179"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "sherrigutierrez@harris.net"
+    },
+    {
+     "kind": "PHONE",
+     "text": "232.733.3306x627"
+    },
+    {
+     "kind": "PHONE",
+     "text": "001-956-515-0431x6950"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Rachel Hall"
+    }
+   ],
+   "synthetic:inv_b_banner-0026": [
+    {
+     "kind": "EMAIL",
+     "text": "goran29@margraf.org"
+    },
+    {
+     "kind": "PHONE",
+     "text": "07699734430"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "lillykrebs@trubin.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+49(0) 522146997"
+    }
+   ],
+   "synthetic:inv_b_banner-0029": [
+    {
+     "kind": "EMAIL",
+     "text": "jditschlerin@haering.de"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(00424) 047199"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+49(0)3769 73035"
+    }
+   ],
+   "synthetic:inv_c_serif_letter-0001": [
+    {
+     "kind": "EMAIL",
+     "text": "gphillips@martinez-weaver.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+1-900-869-8300x068"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "isabella16@evans.com"
+    }
+   ],
+   "synthetic:inv_c_serif_letter-0002": [
+    {
+     "kind": "EMAIL",
+     "text": "claudine04@meunier.org"
+    },
+    {
+     "kind": "PHONE",
+     "text": "0164937502"
+    },
+    {
+     "kind": "PHONE",
+     "text": "0143984120"
+    }
+   ],
+   "synthetic:inv_c_serif_letter-0012": [
+    {
+     "kind": "EMAIL",
+     "text": "tomwarren@sims.biz"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "rjones@reid.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+44151 4960004"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Dr Gordon Bird"
+    }
+   ],
+   "synthetic:inv_c_serif_letter-0015": [
+    {
+     "kind": "EMAIL",
+     "text": "djohnson@franklin.net"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "david80@wong-perez.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "755 483 7402"
+    }
+   ],
+   "synthetic:inv_c_serif_letter-0019": [
+    {
+     "kind": "EMAIL",
+     "text": "ispeer@haering.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "01542413416"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "dalbers@mielcarek.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+49 (0) 7330 653501"
+    },
+    {
+     "kind": "IBAN",
+     "text": "DE55035818484263038289"
+    }
+   ],
+   "synthetic:inv_c_serif_letter-0020": [
+    {
+     "kind": "EMAIL",
+     "text": "hreddy@mcauley-foran.com"
+    },
+    {
+     "kind": "IBAN",
+     "text": "IE5799754603732239818456032"
+    }
+   ],
+   "synthetic:inv_c_serif_letter-0024": [
+    {
+     "kind": "EMAIL",
+     "text": "deirbhile48@cummins.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "ashtonsmythe@neenan.info"
+    },
+    {
+     "kind": "PHONE",
+     "text": "4073592168"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "michelle86@hearty.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "001-368-952-5284x0489"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Jason Golding"
+    }
+   ],
+   "synthetic:inv_c_serif_letter-0025": [
+    {
+     "kind": "EMAIL",
+     "text": "rizabecker@steckel.com"
+    },
+    {
+     "kind": "IBAN",
+     "text": "DE88059373429087657187"
+    }
+   ],
+   "synthetic:inv_c_serif_letter-0028": [
+    {
+     "kind": "EMAIL",
+     "text": "zakstanton@hoey.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "230.316.8990"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "leahhennelley@gay.com"
+    }
+   ],
+   "synthetic:inv_d_boxed-0001": [
+    {
+     "kind": "EMAIL",
+     "text": "cynthiamanning@sheppard.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "756.420.2035x5178"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "chadpatel@klein.com"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "038133059"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "RVRK18110244955150"
+    }
+   ],
+   "synthetic:inv_d_boxed-0002": [
+    {
+     "kind": "EMAIL",
+     "text": "alinke@seip.de"
+    },
+    {
+     "kind": "IBAN",
+     "text": "DE22671464669912806631"
+    }
+   ],
+   "synthetic:inv_d_boxed-0003": [
+    {
+     "kind": "PHONE",
+     "text": "(886)255-8318x002"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "waltershaley@woods.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "001-368-216-9468x025"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "dianebeck@weaver.com"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Chad Nelson"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "016520639"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "XSYE58445640036123"
+    }
+   ],
+   "synthetic:inv_d_boxed-0004": [
+    {
+     "kind": "PHONE",
+     "text": "001-988-414-4648x563"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "zwalsh@cohen.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "001-500-317-4161"
+    }
+   ],
+   "synthetic:inv_d_boxed-0006": [
+    {
+     "kind": "EMAIL",
+     "text": "amorgomila@despacho.es"
+    },
+    {
+     "kind": "IBAN",
+     "text": "ES6032265411635382293039"
+    }
+   ],
+   "synthetic:inv_d_boxed-0008": [
+    {
+     "kind": "EMAIL",
+     "text": "brooksstewart@hughes.co.uk"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+44121 4960876"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "sandersonleonard@hayes-richardson.org"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+44141 4960314"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+4420 7496 0057"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Joel Ryan"
+    }
+   ],
+   "synthetic:inv_d_boxed-0011": [
+    {
+     "kind": "EMAIL",
+     "text": "bschmitt@pottier.fr"
+    },
+    {
+     "kind": "PHONE",
+     "text": "05 08 57 76 50"
+    },
+    {
+     "kind": "IBAN",
+     "text": "FR3311111608079670302530654"
+    }
+   ],
+   "synthetic:inv_d_boxed-0014": [
+    {
+     "kind": "PHONE",
+     "text": "02 22 16 58 24"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "goncalvesmichelle@courtois.org"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "chauveauclaudine@benard.fr"
+    },
+    {
+     "kind": "PHONE",
+     "text": "0596231459"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Antoine Hoareau de Alexandre"
+    },
+    {
+     "kind": "IBAN",
+     "text": "FR6631697390676911440385756"
+    }
+   ],
+   "synthetic:inv_d_boxed-0015": [
+    {
+     "kind": "EMAIL",
+     "text": "miguelrosalina@castillo.net"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "gramon@familia.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "morenobadia@morera.es"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Alejandra de Ugarte"
+    },
+    {
+     "kind": "IBAN",
+     "text": "ES4467476481142580603107"
+    }
+   ],
+   "synthetic:inv_d_boxed-0023": [
+    {
+     "kind": "EMAIL",
+     "text": "deaconnaomh@garrahy-hartnett.biz"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(843)841-1936"
+    }
+   ],
+   "synthetic:inv_d_boxed-0025": [
+    {
+     "kind": "EMAIL",
+     "text": "emurphy@newman-jackson.co.uk"
+    },
+    {
+     "kind": "IBAN",
+     "text": "GB59WLJU92333465786566"
+    }
+   ],
+   "synthetic:inv_d_boxed-0026": [
+    {
+     "kind": "PHONE",
+     "text": "+34 843828295"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+34847889328"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "paca55@bejarano.net"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+34824 322 757"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Esther Anguita-Pons"
+    }
+   ],
+   "synthetic:inv_d_boxed-0027": [
+    {
+     "kind": "EMAIL",
+     "text": "bschmitt@johnson.net"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "moodyjill@gomez.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(547)861-4545x1463"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "068391832"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "ABPD28815406681426"
+    }
+   ],
+   "synthetic:inv_e_sidebar-0005": [
+    {
+     "kind": "EMAIL",
+     "text": "dalila43@calista.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+34 981 11 78 90"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "rosadoaurea@transportes.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "wlozano@inversiones.es"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+34 886 11 88 27"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Pepito Elpidio Cabrera Ferreras"
+    },
+    {
+     "kind": "IBAN",
+     "text": "ES4708377464739592643718"
+    }
+   ],
+   "synthetic:inv_e_sidebar-0013": [
+    {
+     "kind": "EMAIL",
+     "text": "uesparza@fernandez-oliver.biz"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "leah34@griffith.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "603-633-9977"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "hannah28@gardner.biz"
+    },
+    {
+     "kind": "PHONE",
+     "text": "856.786.4040"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Barbara Smith"
+    }
+   ],
+   "synthetic:inv_e_sidebar-0021": [
+    {
+     "kind": "EMAIL",
+     "text": "ushaw@pearce-nicholls.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "02074960446"
+    }
+   ],
+   "synthetic:inv_e_sidebar-0026": [
+    {
+     "kind": "PHONE",
+     "text": "+31(0)656 858547"
+    },
+    {
+     "kind": "PHONE",
+     "text": "013 6518602"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "lauren42@stedin.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(016)-6872728"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Bo Stoffelsz"
+    },
+    {
+     "kind": "IBAN",
+     "text": "NL33NXHT3351493251"
+    }
+   ],
+   "synthetic:inv_e_sidebar-0027": [
+    {
+     "kind": "PHONE",
+     "text": "6496367467"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "marcryan@robinson.org"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(363)292-9847"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "041131750"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "UDGL49330833468399"
+    }
+   ],
+   "synthetic:inv_f_compact_table-0003": [
+    {
+     "kind": "EMAIL",
+     "text": "colelaura@rodriguez.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "001-775-761-1032x67797"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "jasminebrown@johnson.org"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "041574362"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "ZHIZ55776552092613"
+    }
+   ],
+   "synthetic:inv_f_compact_table-0004": [
+    {
+     "kind": "EMAIL",
+     "text": "concetta09@rose.de"
+    },
+    {
+     "kind": "PHONE",
+     "text": "0699525627"
+    },
+    {
+     "kind": "PHONE",
+     "text": "03529 63709"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "dobesliane@schmidt.net"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Prof. Enrico Mälzer B.A."
+    }
+   ],
+   "synthetic:inv_f_compact_table-0005": [
+    {
+     "kind": "EMAIL",
+     "text": "taylorkurt@hansen-scott.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "zrobinson@grimes.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+1 (867) 079-1045"
+    }
+   ],
+   "synthetic:inv_f_compact_table-0007": [
+    {
+     "kind": "EMAIL",
+     "text": "dcopeland@ross.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "678-926-1936"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+1-549-239-4713x166"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "063247541"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "TPDE15383017223324"
+    }
+   ],
+   "synthetic:inv_f_compact_table-0008": [
+    {
+     "kind": "EMAIL",
+     "text": "stephaniecooley@hobbs.biz"
+    },
+    {
+     "kind": "PHONE",
+     "text": "584.958.0667x521"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "irowland@campbell.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "villanuevasteven@jackson-burns.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "001-919-581-1715"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Crystal Smith"
+    }
+   ],
+   "synthetic:inv_f_compact_table-0011": [
+    {
+     "kind": "EMAIL",
+     "text": "ramoskelly@smith-garrett.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "bruceingram@olson.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+1 (228) 550-1502"
+    }
+   ],
+   "synthetic:inv_f_compact_table-0016": [
+    {
+     "kind": "EMAIL",
+     "text": "duuk74@stichting.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+31(0)917 188134"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "jack25@koninklijke.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "janna68@manpower.com"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Puk Werdes-van der Kaay"
+    },
+    {
+     "kind": "IBAN",
+     "text": "NL37WMLD9288994641"
+    }
+   ],
+   "synthetic:inv_f_compact_table-0018": [
+    {
+     "kind": "EMAIL",
+     "text": "hubertinekaester@fischer.net"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+49(0) 163107301"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "willyloechel@klingelhoefer.de"
+    },
+    {
+     "kind": "IBAN",
+     "text": "DE62658455006112705879"
+    }
+   ],
+   "synthetic:inv_f_compact_table-0019": [
+    {
+     "kind": "EMAIL",
+     "text": "odonovanaoife@faulkner.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "636-306-7381"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "jcrohan@daw-lucitt.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "001-345-215-3156x892"
+    },
+    {
+     "kind": "IBAN",
+     "text": "IE1868467042117686328996501"
+    }
+   ],
+   "synthetic:inv_f_compact_table-0024": [
+    {
+     "kind": "PHONE",
+     "text": "001-970-393-8866"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "aaronjohnson@contreras.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "759-897-3482x1827"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "054345041"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "LDBZ06030397279488"
+    }
+   ],
+   "synthetic:inv_g_euro_window-0005": [
+    {
+     "kind": "EMAIL",
+     "text": "nicholasbutler@lynch.edu"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "daniellemacias@stewart-sullivan.edu"
+    }
+   ],
+   "synthetic:inv_g_euro_window-0010": [
+    {
+     "kind": "EMAIL",
+     "text": "rbouvier@pereira.org"
+    },
+    {
+     "kind": "PHONE",
+     "text": "04 87 14 07 30"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "daniel10@joubert.fr"
+    },
+    {
+     "kind": "PHONE",
+     "text": "02 21 94 55 47"
+    }
+   ],
+   "synthetic:inv_g_euro_window-0017": [
+    {
+     "kind": "EMAIL",
+     "text": "gabriela13@binner.net"
+    },
+    {
+     "kind": "PHONE",
+     "text": "02924455957"
+    }
+   ],
+   "synthetic:inv_g_euro_window-0021": [
+    {
+     "kind": "EMAIL",
+     "text": "erichuet@marie.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "allardalfred@bailly.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "ghuet@gillet.com"
+    },
+    {
+     "kind": "PERSON",
+     "text": "André Marion-Pineau"
+    },
+    {
+     "kind": "IBAN",
+     "text": "FR8516515968969589523286519"
+    }
+   ],
+   "synthetic:inv_g_euro_window-0026": [
+    {
+     "kind": "EMAIL",
+     "text": "jillgoddard@robinson.info"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+44(0)121 4960244"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "arthur13@smith.biz"
+    },
+    {
+     "kind": "IBAN",
+     "text": "GB85BAZW50131366450826"
+    }
+   ],
+   "synthetic:inv_h_striped-0007": [
+    {
+     "kind": "EMAIL",
+     "text": "carrycaitriona@rock.info"
+    },
+    {
+     "kind": "PHONE",
+     "text": "347.995.0149x70827"
+    },
+    {
+     "kind": "PHONE",
+     "text": "7727475018"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "whanlon@quaide.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(482)308-2239"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Mrs. Abbi MacCole"
+    }
+   ],
+   "synthetic:inv_h_striped-0009": [
+    {
+     "kind": "EMAIL",
+     "text": "zduhamel@ollivier.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "celine16@huet.fr"
+    }
+   ],
+   "synthetic:inv_h_striped-0011": [
+    {
+     "kind": "PHONE",
+     "text": "0449.845.320"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+61.400.175.361"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Pamela Crawford"
+    },
+    {
+     "kind": "IBAN",
+     "text": "GB25YPTH95321602610353"
+    }
+   ],
+   "synthetic:inv_h_striped-0012": [
+    {
+     "kind": "EMAIL",
+     "text": "donna02@stevens-smith.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "ihaynes@harvey.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+44909 8790350"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Glenn Butler"
+    },
+    {
+     "kind": "IBAN",
+     "text": "GB21JYUP39899380593070"
+    }
+   ],
+   "synthetic:inv_h_striped-0014": [
+    {
+     "kind": "EMAIL",
+     "text": "rsawyer@johnson.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "868.027.5848"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "ycrane@gregory.com"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Mark Hunter"
+    },
+    {
+     "kind": "IBAN",
+     "text": "GB76MINN99378357203118"
+    }
+   ],
+   "synthetic:inv_h_striped-0016": [
+    {
+     "kind": "EMAIL",
+     "text": "nadiareina@inmobiliaria.net"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+34902 762 915"
+    },
+    {
+     "kind": "IBAN",
+     "text": "ES7744861536034141436080"
+    }
+   ],
+   "synthetic:inv_h_striped-0017": [
+    {
+     "kind": "EMAIL",
+     "text": "hrios@benton.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "667-424-9953"
+    },
+    {
+     "kind": "PHONE",
+     "text": "1-196-612-8239"
+    }
+   ],
+   "synthetic:inv_h_striped-0024": [
+    {
+     "kind": "EMAIL",
+     "text": "kerry81@mullarkey.net"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+1-407-770-2282x7098"
+    },
+    {
+     "kind": "IBAN",
+     "text": "IE0878753088003682722813689"
+    }
+   ],
+   "synthetic:inv_h_striped-0027": [
+    {
+     "kind": "EMAIL",
+     "text": "ynewton@may-jimenez.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "uperez@herrera-zimmerman.com"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "042958453"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "WUDE76896540656237"
+    }
+   ],
+   "synthetic:inv_i_footer_totals-0001": [
+    {
+     "kind": "EMAIL",
+     "text": "tomthies@carsten.org"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+49(0)5765 870305"
+    },
+    {
+     "kind": "IBAN",
+     "text": "DE24412064726662558464"
+    }
+   ],
+   "synthetic:inv_i_footer_totals-0004": [
+    {
+     "kind": "EMAIL",
+     "text": "whitneymanuel@snyder.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+1-488-655-8496x939"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "ureese@diaz-perez.info"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "083276505"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "QPKU16497629583664"
+    }
+   ],
+   "synthetic:inv_i_footer_totals-0007": [
+    {
+     "kind": "EMAIL",
+     "text": "loisrubben@tauw.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+31(0)85-3089576"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "cadefauevie@van.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(093)-0480948"
+    },
+    {
+     "kind": "IBAN",
+     "text": "NL54IYFW7993653705"
+    }
+   ],
+   "synthetic:inv_i_footer_totals-0011": [
+    {
+     "kind": "EMAIL",
+     "text": "hhoekstra@tins.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "dlouws@goderts.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "elizavan-stralen@schuurmans.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+31(0)210-600825"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Luca Wouters van Eijndhoven"
+    }
+   ],
+   "synthetic:inv_i_footer_totals-0025": [
+    {
+     "kind": "EMAIL",
+     "text": "jesuscuellar@albano.net"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+34 942 61 05 91"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "galo89@dieguez.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+34 881 81 92 03"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "gonzalomilla@inversiones.net"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+34987373438"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Diego Juanito Borrego Villalba"
+    },
+    {
+     "kind": "IBAN",
+     "text": "ES0691231977385156222854"
+    }
+   ],
+   "synthetic:inv_i_footer_totals-0028": [
+    {
+     "kind": "EMAIL",
+     "text": "hnavarro@williams.net"
+    },
+    {
+     "kind": "PHONE",
+     "text": "595.927.4148"
+    }
+   ],
+   "synthetic:po_a_standard-0000": [
+    {
+     "kind": "PHONE",
+     "text": "+44(0)121 4960233"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "olivia31@wheeler.info"
+    }
+   ],
+   "synthetic:po_a_standard-0006": [
+    {
+     "kind": "EMAIL",
+     "text": "daniel31@chang.info"
+    },
+    {
+     "kind": "PHONE",
+     "text": "1 (314) 482-5029"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "hnelson@ramos.biz"
+    },
+    {
+     "kind": "IBAN",
+     "text": "GB07YCEK51794971814770"
+    }
+   ],
+   "synthetic:po_a_standard-0007": [
+    {
+     "kind": "PHONE",
+     "text": "+49(0)0589 726868"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+49 (0) 1410 599280"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "ikeudel@scheel.de"
+    },
+    {
+     "kind": "PHONE",
+     "text": "09173 542655"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Ing. Leander Wohlgemut"
+    },
+    {
+     "kind": "IBAN",
+     "text": "DE41204643634052945002"
+    }
+   ],
+   "synthetic:po_a_standard-0012": [
+    {
+     "kind": "EMAIL",
+     "text": "ismith@smith.edu.au"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "kristensantiago@edwards.edu"
+    },
+    {
+     "kind": "IBAN",
+     "text": "GB89JSKN62314544531564"
+    }
+   ],
+   "synthetic:po_a_standard-0015": [
+    {
+     "kind": "EMAIL",
+     "text": "ramirezalbert@dixon.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(289)267-3910"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "welchstephen@klein.org"
+    },
+    {
+     "kind": "PHONE",
+     "text": "939-434-1465x02459"
+    }
+   ],
+   "synthetic:po_a_standard-0016": [
+    {
+     "kind": "EMAIL",
+     "text": "hilljerry@marks.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+1-945-214-4933x073"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Donna Henry"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "010673553"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "YJRC79510029954257"
+    }
+   ],
+   "synthetic:po_a_standard-0017": [
+    {
+     "kind": "PHONE",
+     "text": "+441134960068"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(0117) 4960070"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "tobyahmed@french.org"
+    },
+    {
+     "kind": "PHONE",
+     "text": "0191 4960155"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Mr Lewis Bell"
+    }
+   ],
+   "synthetic:po_a_standard-0018": [
+    {
+     "kind": "EMAIL",
+     "text": "pepe29@distribuciones.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "qsolano@industrias.es"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+34927 837 892"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Ceferino Amor"
+    }
+   ],
+   "synthetic:po_a_standard-0020": [
+    {
+     "kind": "EMAIL",
+     "text": "kherbert@butler.net"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(0306) 999 0672"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "glenn30@richardson-johnson.com"
+    },
+    {
+     "kind": "IBAN",
+     "text": "GB50LMCQ04253243508747"
+    }
+   ],
+   "synthetic:po_a_standard-0021": [
+    {
+     "kind": "EMAIL",
+     "text": "braybernard@davis.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "damienellis@flynn.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(0909) 8790140"
+    },
+    {
+     "kind": "IBAN",
+     "text": "GB71IGQW77824448618629"
+    }
+   ],
+   "synthetic:po_a_standard-0027": [
+    {
+     "kind": "PHONE",
+     "text": "+44292018112"
+    },
+    {
+     "kind": "PHONE",
+     "text": "029 2018 0360"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "gilliandavies@watson.info"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(0118)4960745"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Mohamed Hall"
+    },
+    {
+     "kind": "IBAN",
+     "text": "GB93XVFC46157159839599"
+    }
+   ],
+   "synthetic:po_b_grid-0000": [
+    {
+     "kind": "PHONE",
+     "text": "+34845 34 26 72"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "gironrafael@hermanos.es"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+34 849 933 227"
+    },
+    {
+     "kind": "IBAN",
+     "text": "ES3931146551855790036976"
+    }
+   ],
+   "synthetic:po_b_grid-0003": [
+    {
+     "kind": "EMAIL",
+     "text": "charlesmcgrath@schneider.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "336 220 8882"
+    },
+    {
+     "kind": "PHONE",
+     "text": "992.500.0653"
+    },
+    {
+     "kind": "IBAN",
+     "text": "GB39CVQC19956907701417"
+    }
+   ],
+   "synthetic:po_b_grid-0005": [
+    {
+     "kind": "EMAIL",
+     "text": "alisontanner@miranda.org"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "youngtina@cooper-byrd.com"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "120490781"
+    },
+    {
+     "kind": "ACCOUNT",
+     "text": "YLRX06041721255530"
+    }
+   ],
+   "synthetic:po_b_grid-0007": [
+    {
+     "kind": "EMAIL",
+     "text": "inigolara@consultoria.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+34985 099 726"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "zcanton@quirino.es"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+34 922922345"
+    },
+    {
+     "kind": "IBAN",
+     "text": "ES7465865571102622163090"
+    }
+   ],
+   "synthetic:po_b_grid-0008": [
+    {
+     "kind": "EMAIL",
+     "text": "victoria25@law-wilson.info"
+    },
+    {
+     "kind": "PHONE",
+     "text": "0808 157 0884"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "nathanperkins@atkinson.com"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "grahamlewis@oneill.com"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Ms Joanne Clark"
+    }
+   ],
+   "synthetic:po_b_grid-0010": [
+    {
+     "kind": "EMAIL",
+     "text": "lehmanndietmar@mies.de"
+    },
+    {
+     "kind": "IBAN",
+     "text": "DE73435080575194020132"
+    }
+   ],
+   "synthetic:po_b_grid-0016": [
+    {
+     "kind": "PHONE",
+     "text": "1-865-446-9090"
+    },
+    {
+     "kind": "PHONE",
+     "text": "824.024.8484"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "stevenlewis@cook-abbott.com"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Eric Wright"
+    }
+   ],
+   "synthetic:po_b_grid-0017": [
+    {
+     "kind": "EMAIL",
+     "text": "jonesrichard@armstrong.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+44(0)1134960170"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "alexander53@harris-gill.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+44(0)116 4960276"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Dr Scott Hopkins"
+    }
+   ],
+   "synthetic:po_b_grid-0019": [
+    {
+     "kind": "EMAIL",
+     "text": "kerri91@nelson.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "238-822-4053x1528"
+    }
+   ],
+   "synthetic:po_b_grid-0022": [
+    {
+     "kind": "PHONE",
+     "text": "212-527-1767"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "alexandra02@caldwell.com"
+    }
+   ],
+   "synthetic:po_b_grid-0023": [
+    {
+     "kind": "EMAIL",
+     "text": "chaering@wernecke.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(07522) 45279"
+    }
+   ],
+   "synthetic:po_b_grid-0024": [
+    {
+     "kind": "EMAIL",
+     "text": "siegriedhettner@foerster.de"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "preissoswin@rogner.de"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+49(0)3133 10928"
+    },
+    {
+     "kind": "IBAN",
+     "text": "DE66291477356625606813"
+    }
+   ]
+  },
+  "test": {
+   "synthetic:inv_a_classic-0024": [
+    {
+     "kind": "EMAIL",
+     "text": "andrewrios@payne-wilson.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "8007266158"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "alexis20@marshall-morales.com"
+    }
+   ],
+   "synthetic:inv_a_classic-0025": [
+    {
+     "kind": "PHONE",
+     "text": "(344)470-5572x46470"
+    }
+   ],
+   "synthetic:inv_b_banner-0005": [
+    {
+     "kind": "EMAIL",
+     "text": "manuelaullmann@koester.de"
+    },
+    {
+     "kind": "PHONE",
+     "text": "04886 94330"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "kabusromana@cichorius.com"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Lia Gotthard"
+    },
+    {
+     "kind": "IBAN",
+     "text": "DE30053939311968611202"
+    }
+   ],
+   "synthetic:inv_e_sidebar-0011": [
+    {
+     "kind": "EMAIL",
+     "text": "mustafawarmer@hettner.de"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+49(0)0532173050"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+49(0)8119 82839"
+    }
+   ],
+   "synthetic:inv_f_compact_table-0002": [
+    {
+     "kind": "EMAIL",
+     "text": "ywilliamson@bird.info"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+44(0)118 496 0159"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "kayjohn@perry-johnson.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+441134960918"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "damienhoward@pugh.biz"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+44(0)161 496 0516"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Marc Fowler"
+    },
+    {
+     "kind": "IBAN",
+     "text": "GB29OJKK39911419957167"
+    }
+   ],
+   "synthetic:inv_g_euro_window-0007": [
+    {
+     "kind": "EMAIL",
+     "text": "preissfabian@mangold.org"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "czeslaw47@zahn.de"
+    },
+    {
+     "kind": "PHONE",
+     "text": "0097324022"
+    },
+    {
+     "kind": "IBAN",
+     "text": "DE31538937824266608334"
+    }
+   ],
+   "synthetic:inv_g_euro_window-0020": [
+    {
+     "kind": "PHONE",
+     "text": "(03) 0267 0685"
+    },
+    {
+     "kind": "PHONE",
+     "text": "(07)63016106"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "acampbell@hamilton.net.au"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+61-3-6815-8287"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Steven Knox"
+    },
+    {
+     "kind": "IBAN",
+     "text": "GB70ENYO44035411230231"
+    }
+   ],
+   "synthetic:inv_g_euro_window-0028": [
+    {
+     "kind": "EMAIL",
+     "text": "qbarragan@inversiones.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+34 975090418"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+34955 29 75 52"
+    },
+    {
+     "kind": "IBAN",
+     "text": "ES1844436324521055187045"
+    }
+   ],
+   "synthetic:inv_i_footer_totals-0000": [
+    {
+     "kind": "EMAIL",
+     "text": "corralernesto@iban.es"
+    }
+   ],
+   "synthetic:inv_i_footer_totals-0029": [
+    {
+     "kind": "PHONE",
+     "text": "01 40 91 88 27"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "valentinroger@rodrigues.fr"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+33 2 98 28 92 99"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Auguste Vidal"
+    },
+    {
+     "kind": "IBAN",
+     "text": "FR8444022374616993447077957"
+    }
+   ],
+   "synthetic:po_a_standard-0014": [
+    {
+     "kind": "PHONE",
+     "text": "(029) 2018 0112"
+    }
+   ],
+   "synthetic:po_b_grid-0009": [
+    {
+     "kind": "EMAIL",
+     "text": "tessamccurdy@currie-dignan.biz"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "joelcorrigan@groogan.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "5572489308"
+    }
+   ],
+   "synthetic:po_b_grid-0025": [
+    {
+     "kind": "EMAIL",
+     "text": "akenny@reidy-mccumisky.com"
+    },
+    {
+     "kind": "PHONE",
+     "text": "+1-225-983-7617"
+    }
+   ],
+   "synthetic:po_b_grid-0027": [
+    {
+     "kind": "EMAIL",
+     "text": "benjaminreese@tran-anderson.info"
+    },
+    {
+     "kind": "EMAIL",
+     "text": "amber94@johnson.net.au"
+    },
+    {
+     "kind": "PERSON",
+     "text": "Philip Lane Jr."
+    }
+   ]
+  }
+ }
+}

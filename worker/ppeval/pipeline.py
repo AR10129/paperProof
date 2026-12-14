@@ -5,15 +5,32 @@ from __future__ import annotations
 from typing import Any
 
 from paperproof_worker.extract.rules import RulesExtractor
-from paperproof_worker.extract.types import Candidate, Extraction
+from paperproof_worker.extract.types import Candidate, Extraction, Extractor
+from paperproof_worker.redact import REDACTOR_VERSION, redact_ir, restore_extraction
 from paperproof_worker.validate import RULE_VERSION, Validated, validate
+
+
+class Redacted:
+    """Hides personal data from the extractor inside and restores it, as the extract stage does."""
+
+    def __init__(self, inner: Extractor):
+        self.inner, self.name = inner, inner.name
+
+    def versions(self) -> dict[str, str]:
+        return {**self.inner.versions(), "redaction": REDACTOR_VERSION}
+
+    def extract(self, ir: dict[str, Any], doc_type: str) -> Extraction:
+        hidden_ir, values = redact_ir(ir)
+        return restore_extraction(self.inner.extract(hidden_ir, doc_type), values)
 
 
 class ValidatedRules:
     name = "pipeline"
 
-    def __init__(self) -> None:
-        self.inner = RulesExtractor()
+    def __init__(self, inner: Extractor | None = None) -> None:
+        self.inner = inner or RulesExtractor()
+        if inner:
+            self.name = f"pipeline-{inner.name}"
 
     def versions(self) -> dict[str, str]:
         return {**self.inner.versions(), "extractor": self.name, "validate": RULE_VERSION}
@@ -41,5 +58,5 @@ class ValidatedRules:
             # A value that cannot be normalized stays as printed: it is wrong, not missing.
             fields[name] = Candidate(value if value is not None else c.value, f.status, c.evidence)
         flags = [{"code": x.code, "fields": list(x.fields), "message": x.message} for x in v.flags]
-        info = {**ext.info, "flags": flags, "cost_usd": 0.0}
+        info = {"cost_usd": 0.0, **ext.info, "flags": flags}
         return Extraction(ext.doc_type, fields, ext.line_items, info), v

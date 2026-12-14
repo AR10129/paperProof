@@ -1,0 +1,28 @@
+# The only way out of the sandbox network: each port forwards to exactly one model server, whatever
+# the caller asks for. Started only with a model: --profile llm.
+{
+	admin off
+}
+
+(only) {
+	request_body {
+		max_size 5MB
+	}
+	@chat path */chat/completions
+	handle @chat {
+		reverse_proxy {args[0]} {
+			header_up Host {upstream_hostport}
+		}
+	}
+	handle {
+		respond 403
+	}
+}
+
+:8081 {
+	import only {$PP_LLM_UPSTREAM:http://127.0.0.1:1}
+}
+
+:8082 {
+	import only {$PP_SELFHOST_LLM_UPSTREAM:http://127.0.0.1:1}
+}

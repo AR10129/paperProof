@@ -151,6 +151,9 @@ export interface Settings {
   max_file_mb: number;
   max_pages: number;
   version: number;
+  retention_days: number;
+  redaction_enabled: boolean;
+  llm_backend: "hosted" | "selfhost";
 }
 
 export interface Webhook {
@@ -271,7 +274,8 @@ export const ask = (a: Ask) => send<Answer>("POST", "/v1/questions", a);
 export const getQuestion = (q: string) => call<Answer>(`/v1/questions/${id(q)}`);
 
 export const getSettings = () => call<Settings>("/v1/settings");
-export const putSettings = (s: Pick<Settings, "review_threshold" | "max_cost_usd_per_doc" | "version">) =>
+export const deleteDocument = (id: string) => send<void>("DELETE", `/v1/documents/${id}`);
+export const putSettings = (s: Omit<Settings, "max_file_mb" | "max_pages">) =>
   send<Settings>("PUT", "/v1/settings", s);
 export const listWebhooks = () => call<{ webhooks: Webhook[] }>("/v1/webhooks").then((r) => r.webhooks);
 export const createWebhook = (url: string) => send<Webhook>("POST", "/v1/webhooks", { url });

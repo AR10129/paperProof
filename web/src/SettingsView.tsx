@@ -41,6 +41,9 @@ export default function SettingsView() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [threshold, setThreshold] = useState("");
   const [cost, setCost] = useState("");
+  const [days, setDays] = useState("");
+  const [redact, setRedact] = useState(false);
+  const [backend, setBackend] = useState<Settings["llm_backend"]>("hosted");
   const [hooks, setHooks] = useState<Webhook[]>([]);
   const [url, setUrl] = useState("");
   const [created, setCreated] = useState<Webhook | null>(null);
@@ -50,6 +53,9 @@ export default function SettingsView() {
     setSettings(s);
     setThreshold(s.review_threshold == null ? "" : String(s.review_threshold));
     setCost(String(s.max_cost_usd_per_doc));
+    setDays(String(s.retention_days));
+    setRedact(s.redaction_enabled);
+    setBackend(s.llm_backend);
   };
   const load = useCallback(async () => {
     try {
@@ -77,15 +83,20 @@ export default function SettingsView() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          const shorter = Number(days) < settings.retention_days;
+          if (shorter && !window.confirm(`Documents older than ${days} days will be deleted for good, within minutes. Continue?`)) return;
           attempt(async () => {
             fill(
               await putSettings({
                 review_threshold: threshold.trim() === "" ? null : Number(threshold),
                 max_cost_usd_per_doc: Number(cost),
+                retention_days: Number(days),
+                redaction_enabled: redact,
+                llm_backend: backend,
                 version: settings.version,
               }),
             );
-            setMessage("Saved. It applies to documents scored from now on.");
+            setMessage("Saved. It applies to documents read from now on; the retention period applies to all.");
           });
         }}
       >
@@ -102,6 +113,34 @@ export default function SettingsView() {
           Cost limit per document (USD)
           <input type="number" min={0} step="any" required value={cost} onChange={(e) => setCost(e.target.value)} />
         </label>
+        <h2>Privacy</h2>
+        <label>
+          Delete documents after (days)
+          <input type="number" min={1} max={3650} step={1} required value={days} onChange={(e) => setDays(e.target.value)} />
+        </label>
+        <p className="origin">
+          The file, its page images and everything read from it are deleted. A document that still waits for a person
+          is kept 7 days longer.
+        </p>
+        <label className="check">
+          <input type="checkbox" checked={redact} onChange={(e) => setRedact(e.target.checked)} />
+          Hide personal data from language models
+        </label>
+        <p className="origin">
+          Names, e-mail addresses, phone and account numbers are replaced before a text is sent and put back in the
+          answer. It misses some, names most of all.
+        </p>
+        <label>
+          Language model
+          <select value={backend} onChange={(e) => setBackend(e.target.value as Settings["llm_backend"])}>
+            <option value="hosted">Hosted allowed</option>
+            <option value="selfhost">Only on our own machines</option>
+          </select>
+        </label>
+        <p className="origin">
+          With the second choice a document fails rather than leave this system. Without a language model, the default,
+          neither setting changes anything.
+        </p>
         <button>Save</button>
       </form>
 

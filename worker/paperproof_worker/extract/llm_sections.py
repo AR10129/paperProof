@@ -72,7 +72,7 @@ class LLMSections(LLMBaseline):
             for blocks in chunks(part):
                 request = replace(
                     self.request({**ir, "blocks": blocks}, doc_type),
-                    system=prompt.replace("{part}", part.kind),
+                    system=self._system(prompt.replace("{part}", part.kind)),
                     prompt_version=PROMPT_VERSION,
                 )
                 data, made = complete_validated(self.client, request)

@@ -439,13 +439,30 @@ func TestSettings(t *testing.T) {
 		out["review_threshold"].(float64) != 0.95 || out["max_cost_usd_per_doc"].(float64) != 0.25 {
 		t.Fatalf("%d %v", code, out)
 	}
+	if s["retention_days"].(float64) != 30 || s["redaction_enabled"] != false || s["llm_backend"] != "hosted" {
+		t.Errorf("privacy defaults: %v", s)
+	}
+	if code, out := put(object{"max_cost_usd_per_doc": 0.25, "version": 2, "retention_days": 7, "redaction_enabled": true, "llm_backend": "selfhost"}); code != 200 ||
+		out["retention_days"].(float64) != 7 || out["redaction_enabled"] != true || out["llm_backend"] != "selfhost" {
+		t.Errorf("%d %v", code, out)
+	}
+	// A client that does not know the privacy settings does not reset them.
+	if _, out := put(object{"max_cost_usd_per_doc": 0.5, "version": 3}); out["redaction_enabled"] != true || out["llm_backend"] != "selfhost" || out["retention_days"].(float64) != 7 {
+		t.Errorf("privacy settings were lost: %v", out)
+	}
+	for _, bad := range []object{{"retention_days": 0}, {"retention_days": 3651}, {"llm_backend": "elsewhere"}} {
+		bad["max_cost_usd_per_doc"], bad["version"] = 0.25, 4
+		if code, _ := put(bad); code != 422 {
+			t.Errorf("%v: %d", bad, code)
+		}
+	}
 	if code, _ := put(object{"review_threshold": nil, "max_cost_usd_per_doc": 0.25, "version": 1}); code != 409 {
 		t.Errorf("old version: %d", code)
 	}
 	if code, _ := put(object{"review_threshold": 1.5, "max_cost_usd_per_doc": 0.25, "version": 2}); code != 422 {
 		t.Errorf("threshold 1.5: %d", code)
 	}
-	if code, out := put(object{"review_threshold": nil, "max_cost_usd_per_doc": 0.25, "version": 2}); code != 200 || out["review_threshold"] != nil {
+	if code, out := put(object{"review_threshold": nil, "max_cost_usd_per_doc": 0.25, "version": 4}); code != 200 || out["review_threshold"] != nil {
 		t.Errorf("back to the default: %d %v", code, out)
 	}
 }

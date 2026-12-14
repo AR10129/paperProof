@@ -84,3 +84,6 @@ blockquote { margin: 0.35rem 0; padding: 0.25rem 0.6rem; border-left: 3px solid 
 .cite { padding-top: 0.6rem; }
 .cite blockquote { max-height: 14rem; overflow-y: auto; white-space: pre-line; }
 mark { background: #ffe58a; padding: 0 0.1rem; }
+.danger { color: #a32020; background: #fff; border: 1px solid #d9a3a3; border-radius: 4px; }
+.settings label.check { display: flex; align-items: center; gap: 0.5rem; }
+.settings label.check input { width: auto; }

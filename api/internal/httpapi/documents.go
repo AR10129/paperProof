@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -221,20 +222,13 @@ func (s *Server) handleUpload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rawKey := fmt.Sprintf("tenant/%s/raw/%s", p.TenantID, sum)
-	exists, err := s.blob.Exists(ctx, rawKey)
-	if err != nil {
-		s.internalError(w, r, "blob stat", err)
+	// Each document owns its files: deleting one can never take the file of another.
+	docID := ids.New(ids.Document)
+	rawKey := fmt.Sprintf("tenant/%s/documents/%s/raw", p.TenantID, docID)
+	if err := s.blob.Put(ctx, rawKey, tmp, n, info.Mime); err != nil {
+		s.internalError(w, r, "blob put", err)
 		return
 	}
-	if !exists {
-		if err := s.blob.Put(ctx, rawKey, tmp, n, info.Mime); err != nil {
-			s.internalError(w, r, "blob put", err)
-			return
-		}
-	}
-
-	docID := ids.New(ids.Document)
 	traceID := span.SpanContext().TraceID().String()
 	var created store.Document
 	dedup := false
@@ -268,6 +262,11 @@ func (s *Server) handleUpload(w http.ResponseWriter, r *http.Request) {
 			TargetType: "document", TargetID: docID, After: after, Ip: s.clientIP(r),
 		})
 	})
+	if err != nil || dedup { // no document refers to the file, so nothing would ever delete it
+		if derr := s.blob.Delete(context.WithoutCancel(ctx), rawKey); derr != nil {
+			s.log.Error("orphaned upload", "key", rawKey, "err", derr, "request_id", requestID(ctx))
+		}
+	}
 	if err != nil {
 		s.internalError(w, r, "insert document", err)
 		return
@@ -326,6 +325,29 @@ func (s *Server) internalError(w http.ResponseWriter, r *http.Request, what stri
 	s.log.Error(what, "err", err, "request_id", requestID(r.Context()))
 	trace.SpanFromContext(r.Context()).RecordError(err)
 	writeError(w, r, http.StatusInternalServerError, "internal", "internal server error")
+}
+
+// handleDeleteDocument removes a document for good. It is gone from every answer at once; its files
+// and its text follow within minutes (worker/paperproof_worker/stages/retention.py).
+func (s *Server) handleDeleteDocument(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	p := principal(ctx)
+	id := r.PathValue("id")
+	deleted := false
+	if ids.HasPrefix(id, ids.Document) {
+		if err := s.db.InTenant(ctx, p.TenantID, func(q *store.Queries) (err error) {
+			deleted, err = q.DeleteDocument(ctx, store.DeleteDocumentParams{ID: id, ActorType: p.ActorType, ActorID: p.ActorID, Ip: s.clientIP(r)})
+			return err
+		}); err != nil {
+			s.internalError(w, r, "delete document", err)
+			return
+		}
+	}
+	if !deleted {
+		writeError(w, r, http.StatusNotFound, "not_found", "document not found")
+		return
+	}
+	w.WriteHeader(http.StatusAccepted)
 }
 
 // ---------------------------------------------------------------- read
