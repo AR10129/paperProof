@@ -21,8 +21,7 @@ found with 69.6 F1. **No field is accepted without a person yet**: the bar is th
 fields are right with 95% confidence, and invoices (97.6%), contracts (95.3%) and receipts (91.2%) are below
 it. See the reports for [confidence](evals/reports/m7-confidence-review/README.md),
 [contracts](evals/reports/m6-contracts/README.md) and
-[invoices and receipts](evals/reports/m5-invoices-receipts/README.md), the
-[error analysis](docs/ERROR_ANALYSIS_M7.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+[invoices and receipts](evals/reports/m5-invoices-receipts/README.md).
 
 No document you upload is used for training any model.
 
@@ -66,7 +65,7 @@ curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../
 ```
 
 Review works over the API too (`GET /v1/review/queue`, `POST /v1/extractions/{id}/review`), with a key that
-has the scope `review:write`. See [docs/PIPELINE_CONTRACTS.md](docs/PIPELINE_CONTRACTS.md).
+has the scope `review:write`.
 
 To check a webhook: `X-PaperProof-Signature` is `t=<unix time>,v1=<hex>`, where the hex is the HMAC-SHA256 of
 `<t>.<raw body>` with the secret shown when the webhook was created. Refuse old times, and expect the same
@@ -102,7 +101,6 @@ schemas/     JSON Schemas (Document IR v1); Pydantic models are generated from t
 web/         React + Vite UI
 migrations/  SQL migrations (shared by both services)
 deploy/      docker compose, Dockerfiles, Caddy/OTel/Prometheus/Grafana config
-docs/        architecture, data model, stage contracts, eval plan, edge cases, ADRs
 evals/       eval subsets, CI gate fixtures and reports
 prompts/     versioned LLM prompts
 scripts/     smoke test

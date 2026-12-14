@@ -58,5 +58,3 @@ totals were recovered, one shop name was lost.
 - Documents have at most 10 pages. Contracts are scored on few fields and belong to M6.
 - About 45% of the documents without any flag still contain an error.
 - The real holdout was not used.
-
-What goes wrong and why: [ERROR_ANALYSIS_M5.md](../../../docs/ERROR_ANALYSIS_M5.md).

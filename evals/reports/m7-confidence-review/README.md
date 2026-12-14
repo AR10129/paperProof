@@ -1,8 +1,6 @@
 # M7: confidence and review
 
-`rules.v6`, `clauses.v2`, `confidence.v1` with `features.v2`, no LLM. Percent. Decisions are in
-[ADR-0024](../../../docs/adr/0024-m7-confidence-review.md), causes in the
-[error analysis](../../../docs/ERROR_ANALYSIS_M7.md).
+`rules.v6`, `clauses.v2`, `confidence.v1` with `features.v2`, no LLM. Percent.
 
 ## Result: nothing is accepted without a person yet
 

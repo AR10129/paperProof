@@ -85,12 +85,10 @@ The two `dev` totals fall because CUAD contracts are now scored on six value fie
 - 4 of 55 `test` contracts are still cut in pieces. Which pages cause it was not looked at, because
   that would be tuning on `test`.
 - These numbers are for `rules.v4`. `rules.v5` fixes one bug found in the smoke test afterwards: the
-  title or date of an amendment was used when the agreement's own could not be read
-  ([ADR-0023](../../../docs/adr/0023-m6-contracts.md)). `test` was not run again; on `dev/contracts`
+  title or date of an amendment was used when the agreement's own could not be read. `test` was not run again; on `dev/contracts`
   and `dev/small` every result stayed the same.
 - Contracts have at most 60 pages here. Longer ones are tested only with made-up text.
 - Three small samples hide behind the totals: dates of expiry, terms and renewal notices have 6 or 7
   labels each.
-- 21 unscored `test` contracts were seen by mistake during development; see the
-  [error analysis](../../../docs/ERROR_ANALYSIS_M6.md#a-leak-from-test-and-what-it-affects).
+- 21 unscored `test` contracts were seen by mistake during development.
 - The real holdout was not used.

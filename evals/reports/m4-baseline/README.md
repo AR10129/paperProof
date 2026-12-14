@@ -23,5 +23,3 @@ Read these with the limits in mind:
 - Documents have at most 10 pages, document type comes from the label, and CUAD is scored on title
   and governing law only.
 - The real holdout was not used.
-
-What goes wrong and why: [ERROR_ANALYSIS_M4.md](../../../docs/ERROR_ANALYSIS_M4.md).
