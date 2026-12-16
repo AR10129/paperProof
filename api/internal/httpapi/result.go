@@ -157,7 +157,8 @@ func loadSubDocuments(ctx context.Context, q *store.Queries, tenant, doc string)
 	return out, nil
 }
 
-// handleGetResult returns the extracted fields, line items and flags (409 until there are any).
+// handleGetResult returns the extracted fields, line items and flags (409 until there are any), as JSON
+// or, with ?format=csv, as a table.
 func (s *Server) handleGetResult(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	p := principal(ctx)
@@ -185,6 +186,12 @@ func (s *Server) handleGetResult(w http.ResponseWriter, r *http.Request) {
 	}
 	if !resultReady(doc.Status) {
 		writeError(w, r, http.StatusConflict, "not_ready", "there is no result yet (status: "+doc.Status+")")
+		return
+	}
+	if r.URL.Query().Get("format") == "csv" {
+		if err := writeResultCSV(w, doc.ID, subs); err != nil {
+			s.log.Warn("csv export", "document_id", doc.ID, "err", err) // the headers are out already
+		}
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"document_id": doc.ID, "status": doc.Status, "documents": subs})

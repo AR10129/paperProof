@@ -87,3 +87,6 @@ mark { background: #ffe58a; padding: 0 0.1rem; }
 .danger { color: #a32020; background: #fff; border: 1px solid #d9a3a3; border-radius: 4px; }
 .settings label.check { display: flex; align-items: center; gap: 0.5rem; }
 .settings label.check input { width: auto; }
+
+.demo { margin: 1rem 0 0; padding: 0.6rem 0.9rem; background: #fff3d6; border-radius: 6px; font-size: 0.9rem; }
+.examples { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0; }

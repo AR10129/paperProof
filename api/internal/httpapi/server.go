@@ -71,7 +71,7 @@ func New(o Options) *Server {
 		log:            o.Log,
 		maxUploadMB:    o.MaxUploadMB,
 		limiter:        newKeyLimiter(),
-		metrics:        newMetrics(reg),
+		metrics:        newMetrics(reg, o.DB),
 		uploadSlots:    make(chan struct{}, o.MaxConcurrentUploads),
 		trustedProxies: o.TrustedProxies,
 

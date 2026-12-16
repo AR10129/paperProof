@@ -1,0 +1,14 @@
+// "Open in Codespaces": a private copy of the whole system in the browser. Then: make demo
+{
+  "name": "paperProof",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {"ghcr.io/devcontainers/features/docker-in-docker:2": {}},
+  "hostRequirements": {"cpus": 2, "memory": "8gb", "storage": "32gb"},
+  "forwardPorts": [8000, 3000],
+  "portsAttributes": {
+    "8000": {"label": "paperProof", "onAutoForward": "notify"},
+    "3000": {"label": "Grafana", "onAutoForward": "silent"}
+  },
+  "otherPortsAttributes": {"onAutoForward": "ignore"},
+  "customizations": {"codespaces": {"openFiles": ["demo/README.md"]}}
+}

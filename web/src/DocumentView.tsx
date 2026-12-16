@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
+  csvUrl,
   Decision,
+  DEMO,
   DocumentDetail,
   errorText,
   Evidence,
@@ -205,6 +207,7 @@ export default function DocumentView({ docId, subId, canReview }: { docId: strin
         <h2>{detail.document.original_filename}</h2>
         <StatusBadge status={result.status} />
         <a className="tab" href={`#/ask/${docId}`}>Ask this document</a>
+        {!DEMO && <a className="tab" href={csvUrl(docId)}>Download CSV</a>}
         {result.documents.length > 1 &&
           result.documents.map((d) => (
             <a key={d.id} className={d.id === sub.id ? "tab on" : "tab"} href={`#/document/${docId}/${d.id}`}>

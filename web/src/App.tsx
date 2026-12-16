@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ApiError, errorText, logout, Me, me } from "./api";
+import { ApiError, DEMO, errorText, logout, Me, me } from "./api";
 import Ask from "./Ask";
 import Documents from "./Documents";
 import DocumentView from "./DocumentView";
@@ -52,18 +52,26 @@ export default function App() {
         </nav>
         <span className="user">
           {user.email}{" "}
-          <button
-            onClick={() =>
-              logout().then(
-                () => setUser(null),
-                (e) => setError(errorText(e)),
-              )
-            }
-          >
-            Sign out
-          </button>
+          {!DEMO && (
+            <button
+              onClick={() =>
+                logout().then(
+                  () => setUser(null),
+                  (e) => setError(errorText(e)),
+                )
+              }
+            >
+              Sign out
+            </button>
+          )}
         </span>
       </header>
+      {DEMO && (
+        <p className="demo">
+          <b>Demo with recorded results.</b> Every document here is made up. What you decide stays in this browser tab. To
+          upload files and ask your own questions, <a href="https://github.com/AR10129/paperProof">run your own copy</a>.
+        </p>
+      )}
       {error && <p className="reason">{error}</p>}
       {view === "document" && docId ? (
         <DocumentView key={`${docId}/${subId}`} docId={docId} subId={subId} canReview={can("review:write")} />

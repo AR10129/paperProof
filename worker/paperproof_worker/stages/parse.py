@@ -133,6 +133,7 @@ class ParseStage:
                 "parser_fingerprint": fp,
                 "enqueued_parser_fingerprint": enqueued_fp or None,
                 "language": lang,
+                "pages": len(ir["pages"]),
                 "blocks": len(ir["blocks"]),
                 "tables": len(ir["tables"]),
                 "ocr_pages": [p["page_no"] for p in ir["pages"] if p["ocr_used"]],

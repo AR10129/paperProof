@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
-import { Answer, ask, Citation, DocumentDetail, errorText, getDocument, getQuestion, Place } from "./api";
+import { Answer, ask, Citation, DEMO, DocumentDetail, errorText, getDocument, getQuestion, Place } from "./api";
+import { demoQuestions } from "./demo";
 import PageView from "./PageView";
 
 /** Places of a citation on the page that is shown. Without them the quote would have to be believed. */
@@ -28,6 +29,10 @@ export default function Ask({ docId }: { docId?: string }) {
   const [chosen, setChosen] = useState(0);
   const [page, setPage] = useState(1);
   const [docs, setDocs] = useState<Record<string, DocumentDetail>>({});
+  const [examples, setExamples] = useState<string[]>([]);
+  useEffect(() => {
+    if (DEMO && !docId) demoQuestions().then(setExamples);
+  }, [docId]);
 
   const cited = answer?.citations[chosen];
   const shown = cited?.document_id ?? docId;
@@ -49,15 +54,18 @@ export default function Ask({ docId }: { docId?: string }) {
     if (first) setPage(first.page);
   }
 
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
-    if (busy || !text.trim()) return;
+    if (!busy && text.trim()) send(text);
+  }
+
+  async function send(question: string) {
     setBusy(true);
     setError("");
     setAnswer(null);
     try {
       let a = await ask({
-        question: text,
+        question,
         ...(docId ? { document_ids: [docId] } : { doc_type: type || undefined, counterparty: party.trim() || undefined }),
       });
       for (let i = 0; a.status === "pending" && i < 60; i++) {
@@ -86,7 +94,7 @@ export default function Ask({ docId }: { docId?: string }) {
           onChange={(e) => setText(e.target.value)}
         />
         <button disabled={busy || !text.trim()}>{busy ? "Searching…" : "Ask"}</button>
-        {!docId && (
+        {!docId && !DEMO && (
           <div className="scope">
             <label>
               in{" "}
@@ -103,6 +111,22 @@ export default function Ask({ docId }: { docId?: string }) {
           </div>
         )}
       </form>
+      {examples.length > 0 && (
+        <div className="examples">
+          {examples.map((q) => (
+            <button
+              key={q}
+              disabled={busy}
+              onClick={() => {
+                setText(q);
+                send(q);
+              }}
+            >
+              {q}
+            </button>
+          ))}
+        </div>
+      )}
       {docId && (
         <p className="origin">
           Only in {detail?.document.original_filename ?? "this document"}. <a href="#/ask">Ask all documents</a>

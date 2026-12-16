@@ -19,6 +19,14 @@ from psycopg.conninfo import conninfo_to_dict, make_conninfo
 MIGRATIONS = Path(__file__).resolve().parents[2] / "migrations"
 
 
+@pytest.fixture(autouse=True)
+def _every_job_is_counted(caplog: pytest.LogCaptureFixture) -> Iterator[None]:
+    """The worker goes on when a number cannot be counted. A test must not."""
+    yield
+    for when in ("setup", "call"):
+        assert not [r for r in caplog.get_records(when) if r.msg == "job not counted"]  # type: ignore[arg-type]
+
+
 @pytest.fixture(scope="session")
 def db_url() -> Iterator[str]:
     admin = os.environ.get("PP_TEST_ADMIN_DATABASE_URL")

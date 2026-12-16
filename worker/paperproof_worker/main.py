@@ -15,7 +15,7 @@ from typing import Any
 import psycopg
 from opentelemetry.trace import Status, StatusCode
 
-from paperproof_worker import queue, telemetry
+from paperproof_worker import metrics, queue, telemetry
 from paperproof_worker.blob import BlobStore
 from paperproof_worker.config import Config
 from paperproof_worker.errors import LostLease, StageError
@@ -133,6 +133,8 @@ class Worker:
                     extra_writes=result.extra_writes,
                 )
                 log.info("job succeeded", extra={"fields": {**fields, "duration_ms": ms}})
+                last = not any(not n.side for n in result.next_jobs)
+                self._count(conn, job, "succeeded", ms, last, result.output)
             except LostLease:
                 span.set_status(Status(StatusCode.ERROR, "lost lease"))
                 log.warning("lost lease; result discarded", extra={"fields": fields})
@@ -155,6 +157,25 @@ class Worker:
                     exc_info=not isinstance(e, StageError),
                     extra={"fields": {**fields, **err.as_json(), "new_status": new_status}},
                 )
+                outcome = "retried" if new_status == "queued" else new_status
+                self._count(conn, job, outcome, ms, last=outcome != "retried")
+
+    def _count(
+        self,
+        conn: psycopg.Connection[Any],
+        job: queue.Job,
+        outcome: str,
+        ms: int,
+        last: bool,
+        output: dict[str, Any] | None = None,
+    ) -> None:
+        """The job is committed: a number that cannot be counted must not stop the worker."""
+        try:
+            metrics.job_done(job.type, outcome, ms / 1000, output)
+            if last and job.document_id:
+                metrics.document_done(*queue.document_result(conn, job.document_id, job.tenant_id))
+        except Exception:
+            log.exception("job not counted", extra={"fields": {"job_id": job.id}})
 
     def run(self) -> None:
         with (
@@ -172,6 +193,7 @@ class Worker:
                 if time.monotonic() - last_reap > self.cfg.reap_interval_s:
                     n = queue.reap(conn)
                     if n:
+                        metrics.expired.add(n)
                         log.warning("re-queued expired jobs", extra={"fields": {"count": n}})
                     last_reap = time.monotonic()
                 due = time.monotonic() - last_expiry > self.cfg.expiry_interval_s
@@ -197,6 +219,8 @@ def main() -> None:
     cfg = Config.from_env()
     hide_secrets()
     provider = telemetry.setup(export=cfg.otlp_enabled)
+    meters = metrics.setup(cfg.worker_id) if cfg.otlp_enabled else None
+    metrics.start_at_zero(cfg.job_types)
     worker = Worker(cfg, BlobStore(cfg.s3_endpoint, cfg.s3_access_key, cfg.s3_secret_key, cfg.s3_bucket))
 
     def _stop(signum: int, _frame: FrameType | None) -> None:
@@ -210,6 +234,8 @@ def main() -> None:
     finally:
         worker.ctx.isolated.kill()
         provider.shutdown()
+        if meters:
+            meters.shutdown()
 
 
 if __name__ == "__main__":

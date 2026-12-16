@@ -145,6 +145,7 @@ def test_quotes() -> None:
     assert quote_score("Internationa1 Widgets Ltd", "International Widgets Ltd") < MIN_SCORE  # a digit
     assert quote_score("lnternational Widgets Ltd", "International Widgets Ltd") >= MIN_SCORE  # OCR
     assert quote_score("total $1,340.50 ", block) < MIN_SCORE  # a different amount is not "similar"
+    assert quote_score("Total due $651.66", "Sales tax | $49.66\nTotal due | $651.66") == 100  # table cells
     assert quote_score("12", "INV 3") == 0
     assert value_in_quote("total_amount", "1840.5", "total $1,840.50")
     assert value_in_quote("due_date", "2025-04-03", "Due 3 April 2025")

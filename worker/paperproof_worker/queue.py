@@ -257,5 +257,19 @@ def fail(
     return new_status
 
 
+def document_result(conn: psycopg.Connection[Any], document_id: str, tenant_id: str) -> tuple[str, float]:
+    """Where a document stands, and the seconds since it was uploaded."""
+    with tenant_tx(conn, tenant_id) as cur:
+        cur.execute(
+            "SELECT status, extract(epoch FROM now() - created_at)::float8 AS age"
+            " FROM documents WHERE id = %s",
+            (document_id,),
+        )
+        row = cur.fetchone()
+    if row is None:
+        raise RuntimeError("no such document")
+    return row["status"], row["age"]
+
+
 def random_worker_suffix() -> str:
     return secrets.token_hex(3)

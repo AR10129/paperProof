@@ -1,5 +1,9 @@
 // Thin client for the paperProof API. The browser signs in with a session cookie that scripts cannot
 // read; programs use API keys.
+import { answer, demoPage } from "./demo";
+
+/** `vite build --mode demo`: a page without a server. Other builds leave demo.ts out. */
+export const DEMO = import.meta.env.MODE === "demo";
 
 export interface Me {
   actor_type: "user" | "api_key";
@@ -226,6 +230,7 @@ export class ApiError extends Error {
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (DEMO) return (await answer(path, init)) as T;
   const res = await fetch(path, { credentials: "same-origin", ...init });
   const body = res.status === 204 ? {} : await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -252,7 +257,9 @@ export const listDocuments = () =>
   call<{ documents: DocumentSummary[] }>("/v1/documents?limit=100").then((r) => r.documents);
 export const getDocument = (doc: string) => call<DocumentDetail>(`/v1/documents/${id(doc)}`);
 export const getResult = (doc: string) => call<Result>(`/v1/documents/${id(doc)}/result`);
-export const pageImage = (doc: string, page: number) => `/v1/documents/${id(doc)}/pages/${page}.png`;
+export const pageImage = (doc: string, page: number) =>
+  DEMO ? demoPage(doc, page) : `/v1/documents/${id(doc)}/pages/${page}.png`;
+export const csvUrl = (doc: string) => `/v1/documents/${id(doc)}/result?format=csv`;
 export const irUrl = (doc: string) => `/v1/documents/${id(doc)}/ir`;
 
 export function uploadDocument(file: File) {

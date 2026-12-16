@@ -1,0 +1,24 @@
+# Shown on the Grafana dashboard and at http://localhost:9090/alerts. To be told, add an Alertmanager.
+groups:
+  - name: paperproof
+    rules:
+      - alert: ApiDown
+        expr: up{job="api"} == 0 or pp_stats_up == 0
+        for: 2m
+        annotations: {summary: The api does not answer, or cannot reach its database.}
+      - alert: QueueNotMoving
+        # One long scan can hold a worker for minutes; a whole half hour means nobody takes the jobs.
+        expr: max by (type) (pp_oldest_job_seconds) > 1800
+        for: 5m
+        annotations: {summary: "{{ $labels.type }} jobs have waited over half an hour. Is the worker running?"}
+      - alert: JobsFailing
+        expr: >-
+          sum by (type) (increase(pp_jobs_total{outcome="dead"}[30m])) > 0
+          or sum by (type) (increase(pp_jobs_total{outcome="retried"}[30m])) > 10
+        annotations: {summary: "{{ $labels.type }} jobs fail again and again, for a technical reason."}
+      - alert: WorkerDied
+        expr: sum(increase(pp_jobs_expired_total[30m])) > 0
+        annotations: {summary: A worker stopped in the middle of a job. The job runs again.}
+      - alert: SpendingOnModels
+        expr: sum(increase(pp_llm_cost_usd_total[1d])) > 5
+        annotations: {summary: Language models cost more than $5 in a day.}

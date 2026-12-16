@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { deleteDocument, DocumentDetail, DocumentSummary, errorText, getDocument, irUrl, listDocuments, uploadDocument } from "./api";
+import { DEMO, deleteDocument, DocumentDetail, DocumentSummary, errorText, getDocument, irUrl, listDocuments, uploadDocument } from "./api";
 import StatusBadge from "./StatusBadge";
 
 const HAS_RESULT = new Set(["validated", "needs_review", "finalized"]);
@@ -154,7 +154,7 @@ export default function Documents({ canUpload, canDelete }: { canUpload: boolean
               <dt>Trace</dt>
               <dd className="mono">{doc.trace_id ?? "—"}</dd>
             </dl>
-            {doc.ir_version && (
+            {doc.ir_version && !DEMO && (
               <a href={irUrl(doc.id)} target="_blank" rel="noopener noreferrer">
                 IR v{doc.ir_version}
               </a>

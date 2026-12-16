@@ -8,6 +8,7 @@ set -euo pipefail
 
 BASE=${PP_BASE_URL:-http://localhost:8000}
 JAEGER=${PP_JAEGER_URL:-http://localhost:16686}
+PROMETHEUS=${PP_PROMETHEUS_URL:-http://localhost:9090}
 COMPOSE=(docker compose -f deploy/docker-compose.yml --env-file .env)
 PY=$(command -v python3 || command -v python)
 json() { "$PY" -c "import sys,json; d=json.load(sys.stdin); print(eval(sys.argv[1], {}, {'d': d}))" "$1"; }
@@ -138,6 +139,10 @@ CODE=$(curl -sS -o "$TMP/res.json" -w '%{http_code}' "${AUTH[@]}" "$BASE/v1/docu
   || [ "$(json "d['documents'][0]['fields']['amount_due']['value']['amount']" < "$TMP/res.json")" = 125.00 ] \
   || fail "amount: $(cat "$TMP/res.json")"
 echo "  type=invoice flags=$(json "','.join(f['code'] for f in d['documents'][0]['flags'])" < "$TMP/res.json")"
+
+echo "→ CSV"
+curl -fsS "${AUTH[@]}" "$BASE/v1/documents/$DOC/result?format=csv" > "$TMP/res.csv"
+grep -q ",invoice,1 to 1,invoice_number,,INV-" "$TMP/res.csv" || fail "csv: $(cat "$TMP/res.csv")"
 
 echo "→ duplicate upload"
 CODE=$(curl -sS -o "$TMP/dup.json" -w '%{http_code}' "${AUTH[@]}" -F "file=@$TMP/smoke.pdf" "$BASE/v1/documents")
@@ -284,4 +289,17 @@ for _ in $(seq 1 30); do
 done
 [ "$SERVICES" = "api,worker" ] || fail "trace $TRACE services=[$SERVICES], want api,worker"
 
-echo "PASS: upload → preflight → parse → classify → extract → validate → score → review → final, IR, result, amendment, questions, pages, dedupe, deletion, webhook, rejections, cross-service trace"
+echo "→ metrics of the worker and the api"
+for Q in 'sum(pp_jobs_total{type="score",outcome="succeeded"})' 'sum(pp_job_duration_seconds_count{type="parse"})' \
+  'sum(pp_pages_total{kind="native"})' 'sum(pp_document_duration_seconds_count)' \
+  'sum(pp_fields_total{doc_type="invoice"})' 'max(pp_stats_up)'; do
+  N=0
+  for _ in $(seq 1 30); do # sent every 15 s, read every 15 s
+    N=$(curl -fsS -G --data-urlencode "query=$Q" "$PROMETHEUS/api/v1/query" | json "int(float((d['data']['result'] or [{'value': [0, 0]}])[0]['value'][1]))")
+    [ "$N" -ge 1 ] && break
+    sleep 2
+  done
+  [ "$N" -ge 1 ] || fail "nothing in Prometheus for $Q"
+done
+
+echo "PASS: upload → preflight → parse → classify → extract → validate → score → review → final, IR, result, amendment, questions, pages, dedupe, deletion, webhook, rejections, cross-service trace, metrics"

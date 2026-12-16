@@ -4,28 +4,76 @@ A self-hostable document-to-decision engine: messy business documents (PDFs, sca
 phone photos, DOCX) in; typed fields with evidence and calibrated confidence, risk
 flags, cited answers and a human review loop out.
 
-**Status: M9 (privacy and security).** Upload → preflight (encryption/repair checks, DOCX
-and image conversion, per-page kind, orientation, deskew, phone-photo perspective) →
-parse into a layout-aware Document IR v1 (blocks with boxes, OCR confidence, tables
-merged across pages, running headers/footers, section numbers, language) → classify and split
-→ extract fields, line items and contract clauses, each with the text it came from → validate
-(arithmetic, dates, evidence) and flag what does not add up or is a risk. In a contract, later
-amendments override the agreement, and every value says which part and section it is from → score
-every field with a calibrated confidence → accept it or send it to a person, who sees the page with
-the source marked and accepts, edits or rejects the value with one key. A finished document is
-announced by a signed webhook. Questions about one document or all of them are answered with a quote
-and its place on the page, never with generated text.
+**Status: M10, every milestone built.** Try the [demo page](https://ar10129.github.io/paperProof/) (made-up
+documents, recorded results, nothing to install), or run the whole system on six made-up documents with `make demo`,
+also in a free [Codespace](https://codespaces.new/AR10129/paperProof). See [demo/](demo/README.md) for a five-minute tour.
 
-Extraction is done by rules and small linear models, without an LLM. On `test`, F1 is 88.0 for
-invoices, 74.4 for receipts and 80.1 for contract fields; for contract clauses, the right sentence is
-found with 69.6 F1. **No field is accepted without a person yet**: the bar is that at least 98% of accepted
-fields are right with 95% confidence, and invoices (97.6%), contracts (95.3%) and receipts (91.2%) are below
-it. **Answers to questions need a look at the quote**: on `test`,
-86.3% of the given answers were right and 92.3% of the unanswerable questions were refused.
-See the reports for [privacy and security](evals/reports/m9-privacy-security/README.md),
-[questions](evals/reports/m8-questions/README.md), [confidence](evals/reports/m7-confidence-review/README.md),
-[contracts](evals/reports/m6-contracts/README.md) and
-[invoices and receipts](evals/reports/m5-invoices-receipts/README.md).
+Upload → preflight (encryption/repair checks, DOCX and image conversion, per-page kind, orientation, deskew,
+phone-photo perspective) → parse into a layout-aware Document IR v1 (blocks with boxes, OCR confidence, tables merged
+across pages, running headers/footers, section numbers) → classify and split → extract fields, line items and contract
+clauses, each with the text it came from → validate (arithmetic, dates, evidence) and flag what does not add up or is a
+risk → score every field with a calibrated confidence → accept it or send it to a person, who sees the page with the
+source marked and accepts, edits or rejects the value with one key. A finished document is announced by a signed
+webhook and can be downloaded as JSON or CSV. Questions about one document or all of them are answered with a quote and
+its place on the page, never with generated text.
+
+```mermaid
+flowchart LR
+  U[Browser / API client] -->|upload, review, ask| C[Caddy]
+  C --> A[Go API]
+  A -->|files| S[(S3: SeaweedFS)]
+  A -->|rows, job queue| P[(Postgres + pgvector)]
+  W[Python worker] -->|claims jobs| P
+  W --> S
+  W -->|parse in a sandbox:<br>no network, no secrets| X[Docling, Tesseract,<br>LibreOffice, qpdf]
+  W -.->|only if configured| L[llm-egress proxy] -.-> M[language model]
+  A -->|signed webhooks| H[your system]
+  A & W -->|traces, metrics| O[OTel collector] --> J[Jaeger] & PR[Prometheus] --> G[Grafana]
+```
+
+Stages: preflight → parse → understand (classify, split, extract, validate, score) → index (for questions) → review →
+done. Each is a job in Postgres (`SELECT … FOR UPDATE SKIP LOCKED`), retried with backoff, idempotent per stage.
+
+## Results
+
+Extraction is done by rules and small linear models, on a CPU, without a language model. Numbers are field F1
+unless named otherwise; `test` was scored once per milestone with the rules frozen. The M4 baseline is the first
+working pipeline.
+
+| | M4 baseline | now |
+|---|--:|--:|
+| `test` (all three types) | 64.3 | **84.5** |
+| invoices · receipts · contract fields | | 88.0 · 74.4 · 80.1 |
+| line items (row F1) | | 71.2 |
+| hallucinated values (value not on the page) | | 4.0% |
+| native PDFs · scans and photos | | 88.3 · 80.8 |
+| `test_unseen_layout` (invoice templates never seen) | 70.0 | **93.0** |
+| `test`, real (not generated) invoices and receipts only, 24 | 57.4 | **74.1** |
+| contract clauses (right sentence found) | | 69.6 |
+| calibration error (ECE) invoices · contracts · receipts | | 3.0 · 4.6 · 15.8 (56 fields) |
+| questions: right when answered · rightly refused | | 86.3% · 92.3% |
+| personal data hidden before a model (lines · names) | | 95.4% · 93.0% |
+| planted instructions that went unnoticed | | 0 of 714 |
+| `real_holdout` (owner-verified, unseen) | | not scored yet: 12 documents wait for a check |
+
+**No field is accepted without a person yet.** The bar is that at least 98% of accepted fields are right with 95%
+confidence; invoices reach 97.6%, contracts 95.3%, receipts 91.2%. So today every document goes to review, with the
+probable errors marked and sorted first. By source, the weakest is receipts from CORD (58.3) and broadcast invoices
+from DeepForm (73.3); the strongest are synthetic invoices (89.4) and CUAD contracts (85.2).
+
+**Cost and speed.** $0 per document: nothing is paid for. On a laptop (4 cores, 8 GB, no GPU) parsing (Docling) takes
+about 10 s a page (p95 16 s) and 1.5 GB of memory; everything after parsing takes milliseconds. With one worker a
+[load test](evals/reports/m10-final/README.md#cost-and-speed) of 100 uploads from 20 clients lost nothing and ran at
+5 pages a minute; a 10-page document took 79 s alone (p95 125 s).
+
+What works well: invoices from layouts it has never seen, arithmetic and evidence checks, refusing to answer what is
+not in the documents, telling a reader when text tries to instruct a model. Where it fails: real documents score
+10 points below the mix (74.1), receipts most (CORD 58.3), and a contract clause in unusual words is missed a third
+of the time. More in
+[known limitations](evals/reports/m10-final/README.md#known-limitations) and the reports of
+[M10](evals/reports/m10-final/README.md), [M9](evals/reports/m9-privacy-security/README.md),
+[M8](evals/reports/m8-questions/README.md), [M7](evals/reports/m7-confidence-review/README.md),
+[M6](evals/reports/m6-contracts/README.md) and [M5](evals/reports/m5-invoices-receipts/README.md).
 
 ## Privacy
 
@@ -66,6 +114,7 @@ make up        # copies .env.example → .env on first run, builds, starts every
 make seed      # creates a tenant and prints its id and an API key (shown once)
 make user TENANT=ten_... EMAIL=you@example.com ROLE=admin   # a login for the web UI; prints the password once
 make smoke     # end-to-end check
+make demo      # the six made-up documents in demo/, read, with a login to look at them
 ```
 
 Without `make` (e.g. Windows PowerShell):
@@ -82,7 +131,7 @@ docker compose -f deploy/docker-compose.yml --env-file .env run --rm ppctl creat
 | http://localhost:8000 | Web UI (sign in) and API (`/v1/...`) |
 | http://localhost:16686 | Jaeger: traces (one per document, spanning api and worker) |
 | http://localhost:9090 | Prometheus |
-| http://localhost:3000 | Grafana (admin / `GRAFANA_ADMIN_PASSWORD` from `.env`) |
+| http://localhost:3000 | Grafana (admin / `GRAFANA_ADMIN_PASSWORD` from `.env`): documents per hour, waiting times, review rate, failures per stage, cost; five alert rules |
 
 ## API
 
@@ -93,6 +142,7 @@ curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents
 curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_...      # status, jobs, pages
 curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../ir   # Document IR v1 (409 until parsed)
 curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../result  # fields, evidence, line items, flags
+curl -H "Authorization: Bearer $KEY" "http://localhost:8000/v1/documents/doc_.../result?format=csv"  # one row per field and line item
 curl -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' http://localhost:8000/v1/questions \
   -d '{"question": "When does the agreement expire?", "document_ids": ["doc_..."]}'    # a quote and where it is printed
 curl -X DELETE -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_...   # needs the scope admin
@@ -133,6 +183,7 @@ cd worker && python -m ppeval qa dev/calibration --limit 30 --out run.jsonl   # 
 cd worker && python -m ppeval privacy dev --subset medium     # how much personal data is hidden
 cd worker && python -m ppeval injection dev    # what text planted in a document can change
 make eval-gate                 # the CI check; works from a fresh clone
+python scripts/load_test.py KEYFILE --files 100 --clients 20   # many uploads at once; prints waiting and total times
 make lint
 make sqlc      # regenerate Go DB code after changing migrations/ or queries
 ```
@@ -149,5 +200,6 @@ migrations/  SQL migrations (shared by both services)
 deploy/      docker compose, Dockerfiles, Caddy/OTel/Prometheus/Grafana config
 evals/       eval subsets, CI gate fixtures and reports
 prompts/     versioned LLM prompts
-scripts/     smoke test
+scripts/     smoke test, demo, load test
+demo/        six made-up documents and the five-minute demo
 ```

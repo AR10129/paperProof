@@ -17,7 +17,7 @@ from paperproof_worker.extract.types import SCHEMAS, Candidate, Evidence, Extrac
 from paperproof_worker.normalize import parse_amount, parse_currency, parse_date
 
 # v2: M4 baseline, v3: M5, v4: M6 as scored on test, v5: amendment title fix, v6: clauses.v2
-VERSION = "rules.v6"
+VERSION = "rules.v7"
 
 _NO = r"(?:no|nr|num|number|#|id|ref)\b\.?|#"
 LABELS: dict[str, dict[str, tuple[str, ...]]] = {
@@ -402,7 +402,10 @@ def _address_below(lines: list[Line], i: int, seg: Segment, max_lines: int = 4) 
                 break
             parts.append(s)
         return _address(parts)
+    heads = {s for ln in lines[i + 1 :] if _is_table_head(ln) for s in ln.segments}
     for s in below(lines, i, seg, max_lines=max_lines + 1, max_gap=2.5):
+        if s in heads:  # no address: the items start here
+            break
         if not parts and re.fullmatch(r"\W*[\w\-]*\d[\w\-]*\W*", s.text):  # a registration number
             continue
         if len(parts) == max_lines or _AFTER_ADDRESS.search(s.text):
@@ -427,6 +430,14 @@ _COLUMNS = {
     "unit_price": r"unit.?(?:price|cost)|price|rate|einzelpreis|prix|prijs|precio",
     "amount": r"amount|total|betrag|montant|bedrag|importe|ext",
 }
+
+
+def _is_table_head(ln: Line) -> bool:
+    """ "Description   Qty   Amount": short cells, and two of them name a column. Not a line of an address."""
+    names = [
+        k for k, pat in _COLUMNS.items() if any(re.match(rf"\W*(?:{pat})", s.text, re.I) for s in ln.segments)
+    ]
+    return len(names) > 1 and len(ln.segments) > 1 and not any(re.search(r"\d", s.text) for s in ln.segments)
 
 
 def table_items(ir: dict[str, Any]) -> list[dict[str, str | None]]:

@@ -20,7 +20,9 @@ _NUMBER = re.compile(r"\d[\d.,'’ ]*\d|\d")
 
 
 def _key(s: str) -> str:
-    # "inter-\nnational" is one word; a hyphen inside a line stays.
+    # "inter-\nnational" is one word; a hyphen inside a line stays. Tables have " | " between their
+    # cells: nobody printed it.
+    s = re.sub(r"\s+\|\s+", " ", s)
     return fold(re.sub(r"(?<=\w)[-\u00ad]\s*\n\s*(?=\w)", "", s)).translate(_QUOTES)
 
 

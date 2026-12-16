@@ -20,7 +20,7 @@ from paperproof_worker.validate.contract import contract_flags
 from paperproof_worker.validate.ground import DATES, MIN_SCORE, score_evidence, value_in_quote
 from paperproof_worker.validate.rules import lines_match_subtotal, tolerance, total_adds_up
 
-RULE_VERSION = "validate.v2"  # v2: contract rules
+RULE_VERSION = "validate.v3"  # v2: contract rules; v3: quotes across table cells
 MONEY = ("subtotal", "tax_total", "total_amount", "amount_due")
 REQUIRED = {"invoice": ("invoice_number", "vendor_name", "total_amount"), "receipt": ("total_amount",)}
 

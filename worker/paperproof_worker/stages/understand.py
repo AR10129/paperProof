@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import asdict
 from typing import Any
@@ -16,6 +17,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 from ulid import ULID
 
+from paperproof_worker import metrics
 from paperproof_worker.blob import sha256_hex
 from paperproof_worker.classify.model import CLASSIFIER_VERSION
 from paperproof_worker.classify.segment import CERTAIN, classify_document
@@ -263,6 +265,7 @@ def _log_calls(job: Job, meter: MeteredClient | None) -> Callable[[Cursor], None
     """Rows for llm_calls, written even when the stage fails: failed answers were paid for too."""
     if meter is None or not meter.calls:
         return None
+    metrics.llm_calls(meter.calls)
 
     def write(cur: Cursor) -> None:
         for c in meter.calls:
@@ -458,11 +461,18 @@ class ScoreStage:
             cur.execute("SELECT finish_document(%s)", (doc,))
 
         fields = [f for r in results.values() for f in r["fields"]]
+        routed: dict[str, Counter[str]] = {}
+        for p in parts:
+            if p["id"] in results:
+                routed.setdefault(p["doc_type"], Counter()).update(
+                    f["route"] for f in results[p["id"]]["fields"]
+                )
         return StageResult(
             output={
                 "scorer": SCORER_VERSION,
                 "auto_accepted": sum(f["route"] == "auto_accepted" for f in fields),
                 "needs_review": sum(f["route"] == "needs_review" for f in fields),
+                "fields": routed,
                 "sign_off": sorted({c for r in results.values() for c in r["sign_off"]}),
             },
             extra_writes=write,

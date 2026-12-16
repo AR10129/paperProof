@@ -20,6 +20,7 @@ KNOWN = [
     "expire_documents",
     "purge_document",
     "reap_expired_jobs",
+    "service_stats",
 ]
 RULE = "(tenant_id = current_setting('app.tenant_id'::text, true))"
 

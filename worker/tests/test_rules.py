@@ -457,3 +457,26 @@ def test_receipt_row(row: str, want: tuple[str | None, ...]) -> None:
 
 def test_an_amount_alone_is_not_a_quantity_and_a_price() -> None:
     assert _receipt("20:TRIPPLE CHEESE", "20:17,000 | 250:17,000").line_items == []
+
+
+def test_the_items_are_not_the_address_of_a_customer_without_one() -> None:
+    def customer(*address: tuple[int, list[tuple[int, str]]]) -> object:
+        ir = make_ir(
+            [
+                (10, [(60, "INVOICE")]),
+                (40, [(60, "Acme Widgets Ltd")]),
+                (52, [(60, "12 High Street, Leeds LS1 4AP")]),
+                (80, [(60, "Bill to:")]),
+                (92, [(60, "Orchard Foods")]),
+                *address,
+                (116, [(60, "Description"), (300, "Qty"), (400, "Unit price"), (500, "Amount")]),
+                (128, [(60, "Copy paper A4, box of 5 reams"), (300, "12"), (400, "31.50"), (500, "378.00")]),
+                (140, [(60, "Archive boxes, pack of 10"), (300, "5"), (400, "22.00"), (500, "110.00")]),
+            ]
+        )
+        fields = RulesExtractor().extract(ir, "invoice").fields
+        assert fields["customer_name"].value == "Orchard Foods"
+        return fields["customer_address"].value
+
+    assert customer() is None
+    assert customer((104, [(60, "4 Mill Lane, York")])) == "4 Mill Lane, York"
