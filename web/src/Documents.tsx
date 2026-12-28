@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEMO, deleteDocument, DocumentDetail, DocumentSummary, errorText, getDocument, irUrl, listDocuments, uploadDocument } from "./api";
 import StatusBadge from "./StatusBadge";
+import { isUploaded } from "./demo";
 import TryIt from "./TryIt";
 
 const HAS_RESULT = new Set(["validated", "needs_review", "finalized"]);
@@ -83,6 +84,7 @@ export default function Documents({ canUpload, canDelete }: { canUpload: boolean
   const doc = selected?.document;
   return (
     <>
+      <h1>Documents</h1>
       {DEMO && <TryIt />}
       {canUpload && (
         <section className="upload">
@@ -97,23 +99,26 @@ export default function Documents({ canUpload, canDelete }: { canUpload: boolean
         </section>
       )}
       {message && <p className="msg">{message}</p>}
-      <section className="grid">
+      <section className={selected ? "grid" : ""}>
         <table>
           <thead>
             <tr>
               <th>File</th>
               <th>Status</th>
-              <th>Uploaded</th>
+              <th className="when">Uploaded</th>
             </tr>
           </thead>
           <tbody>
             {docs.map((d) => (
-              <tr key={d.id} className={doc?.id === d.id ? "sel" : ""} onClick={() => select(d.id)}>
-                <td>{d.original_filename}</td>
+              <tr key={d.id} className={doc?.id === d.id ? "sel" : ""} onClick={() => (DEMO ? (location.hash = `#/document/${d.id}`) : select(d.id))}>
+                <td>
+                  {DEMO ? <a href={`#/document/${d.id}`}>{d.original_filename}</a> : d.original_filename}
+                  {DEMO && <span className="kind">{isUploaded(d.id) ? "Yours, until you close this tab" : "Sample"}</span>}
+                </td>
                 <td>
                   <StatusBadge status={d.status} />
                 </td>
-                <td>{new Date(d.created_at).toLocaleString()}</td>
+                <td className="when">{new Date(d.created_at).toLocaleString()}</td>
               </tr>
             ))}
             {docs.length === 0 && (
@@ -131,7 +136,7 @@ export default function Documents({ canUpload, canDelete }: { canUpload: boolean
             <h2>{doc.original_filename}</h2>
             {HAS_RESULT.has(doc.status) && (
               <p>
-                <a className="button" href={`#/document/${doc.id}`}>
+                <a className="button dark" href={`#/document/${doc.id}`}>
                   {doc.status === "needs_review" ? "Review" : "Open result"}
                 </a>
               </p>

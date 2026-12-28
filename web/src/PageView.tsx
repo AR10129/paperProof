@@ -32,7 +32,7 @@ export default function PageView({
         {last > first && ` of ${first}–${last}`}
         <button disabled={page >= last} onClick={() => onPage(page + 1)} aria-label="Next page">›</button>
       </div>
-      {missing && <p className="empty">There is no image of this page. The quotes at the right still apply.</p>}
+      {missing && <p className="empty">There is no image of this page. The quotes still apply.</p>}
       {info && !missing && (
         <svg viewBox={`0 0 ${info.width} ${info.height}`} role="img" aria-label={`Page ${page}`}>
           <image

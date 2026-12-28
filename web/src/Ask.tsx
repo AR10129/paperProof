@@ -84,6 +84,10 @@ export default function Ask({ docId }: { docId?: string }) {
   const detail = shown ? docs[shown] : undefined;
   return (
     <>
+      <h1>Ask</h1>
+      <p className="lead">
+        {DEMO ? "Pick a question about the sample documents. " : ""}Answers are quotes, shown on the page they come from.
+      </p>
       <form className="ask" onSubmit={submit}>
         <input
           autoFocus
@@ -93,7 +97,7 @@ export default function Ask({ docId }: { docId?: string }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
-        <button disabled={busy || !text.trim()}>{busy ? "Searching…" : "Ask"}</button>
+        <button className="dark" disabled={busy || !text.trim()}>{busy ? "Searching…" : "Ask"}</button>
         {!docId && !DEMO && (
           <div className="scope">
             <label>

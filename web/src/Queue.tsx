@@ -29,10 +29,11 @@ export default function Queue() {
   if (!items) return <p>Loading…</p>;
   return (
     <>
-      <p>
+      <h1>Review</h1>
+      <p className="lead">
         {total === 0 ? "Nothing is waiting for review." : `${total} waiting, oldest first.`}
         {items[0] && (
-          <a className="button next" href={`#/document/${items[0].document_id}/${items[0].id}`}>
+          <a className="button dark next" href={`#/document/${items[0].document_id}/${items[0].id}`}>
             Start reviewing
           </a>
         )}

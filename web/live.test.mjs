@@ -44,3 +44,22 @@ for (const name of ["invoice-paper-supplies", "invoice-freight-does-not-add-up",
 test("a scan is refused", async () => {
   assert.deepEqual(await read("receipt-cafe-scanned"), { error: "no_text" });
 });
+
+test("CSV: the columns of the server, and no cell that a spreadsheet would run", async () => {
+  const { toCsv } = await import("./src/export.ts");
+  const field = (value) => ({ value, status: "found", settled: false, route: "needs_review", confidence: 0.9, evidence: [{ page: 1, quote: 'a "b", c' }] });
+  const csv = toCsv({
+    documents: [{
+      id: "s1", doc_type: "invoice", page_start: 1, page_end: 2, fields: { vendor_name: field("=1+1"), total: field({ amount: "-5.00", currency: "USD" }) },
+      line_items: [{ description: "Tea", quantity: null, unit_price: null, amount: { amount: "5.00", currency: null } }],
+    }],
+  });
+  assert.equal(csv, [
+    "document,doc_type,pages,field,row,value,currency,status,confidence,page,quote",
+    's1,invoice,1 to 2,total,,-5.00,USD,"found, not reviewed",0.900,1,"a ""b"", c"',
+    "s1,invoice,1 to 2,vendor_name,,'=1+1,,\"found, not reviewed\",0.900,1,\"a \"\"b\"\", c\"",
+    "s1,invoice,1 to 2,line_item.description,1,Tea,,,,,",
+    "s1,invoice,1 to 2,line_item.amount,1,5.00,,,,,",
+    "",
+  ].join("\n"));
+});

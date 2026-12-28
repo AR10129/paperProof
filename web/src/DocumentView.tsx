@@ -16,6 +16,7 @@ import {
   signOff,
   SubDocument,
 } from "./api";
+import { save, toCsv } from "./export";
 import { fromText, HINTS, kindOf, label, reason, show, toText, where } from "./format";
 import { isUploaded } from "./demo";
 import PageView from "./PageView";
@@ -28,6 +29,13 @@ function order(d: SubDocument): string[] {
   const rank = (f: Field) => (f.route === "needs_review" ? 0 : f.status === "not_found" ? 2 : 1);
   return Object.keys(d.fields).sort((a, b) => rank(d.fields[a]) - rank(d.fields[b]) || a.localeCompare(b));
 }
+
+/** The few values somebody wants first, by kind of document. */
+const FIRST: Record<string, string[]> = {
+  invoice: ["vendor_name", "total_amount", "due_date"],
+  receipt: ["merchant_name", "total_amount", "date"],
+  contract: ["parties", "governing_law", "expiration_date"],
+};
 
 const STATE = { accepted: "accepted", corrected: "corrected", not_present: "marked as not present" };
 
@@ -200,15 +208,37 @@ export default function DocumentView({ docId, subId, canReview }: { docId: strin
   if (!detail || !result || !sub) return <p>Loading…</p>;
 
   const info = detail.pages.find((p) => p.page_no === page);
+  const fileName = detail.document.original_filename.replace(/\.[^.]+$/, "");
   const boxes: Evidence[] = field?.evidence ?? [];
 
   return (
     <>
       <div className="title">
-        <h2>{detail.document.original_filename}</h2>
+        <h1>{detail.document.original_filename}</h1>
         <StatusBadge status={result.status} />
-        {!(DEMO && isUploaded(docId)) && <a className="tab" href={`#/ask/${docId}`}>Ask this document</a>}
-        {!DEMO && <a className="tab" href={csvUrl(docId)}>Download CSV</a>}
+        <span className="tools">
+          {!(DEMO && isUploaded(docId)) && <a className="button" href={`#/ask/${docId}`}>Ask</a>}
+          {DEMO ? (
+            <button onClick={() => save(`${fileName}.csv`, "text/csv;charset=utf-8", toCsv(result))}>CSV</button>
+          ) : (
+            <a className="button" href={csvUrl(docId)}>CSV</a>
+          )}
+          <button onClick={() => save(`${fileName}.json`, "application/json", JSON.stringify(result, null, 2))}>JSON</button>
+        </span>
+      </div>
+      <dl className="summary">
+        {(FIRST[sub.doc_type] ?? []).map((n) => (
+          <div key={n}>
+            <dt>{label(n)}</dt>
+            <dd>{show(sub.fields[n]?.value)}</dd>
+          </div>
+        ))}
+        <div className={sub.flags.length ? "warn" : ""}>
+          <dt>checks</dt>
+          <dd>{sub.flags.length ? `${sub.flags.length} to look at` : "No problems found"}</dd>
+        </div>
+      </dl>
+      <div className="parts">
         {result.documents.length > 1 &&
           result.documents.map((d) => (
             <a key={d.id} className={d.id === sub.id ? "tab on" : "tab"} href={`#/document/${docId}/${d.id}`}>
@@ -238,7 +268,7 @@ export default function DocumentView({ docId, subId, canReview }: { docId: strin
           )}
           {sub.flags.map((f, i) => (
             <div key={i} className={`flag ${f.severity}`}>
-              <b>{f.code}</b> {f.message}
+              {f.message} <small>{label(f.code.toLowerCase())}</small>
             </div>
           ))}
           {sub.sign_off.reasons.length > 0 && (
@@ -254,7 +284,7 @@ export default function DocumentView({ docId, subId, canReview }: { docId: strin
                     ))}
                   </ul>
                   {reviewing && (
-                    <button disabled={!canSign || busy} onClick={sign}>
+                    <button className="dark" disabled={!canSign || busy} onClick={sign}>
                       {open > 0 ? "Decide the fields first" : "Sign off"}
                     </button>
                   )}
@@ -283,7 +313,7 @@ export default function DocumentView({ docId, subId, canReview }: { docId: strin
                 </div>
                 {on && (
                   <div className="body">
-                    {isOpen(f) && f.review_reasons.map((r) => <div key={r} className="why">Check this: {reason(r)}.</div>)}
+                    {isOpen(f) && f.review_reasons.map((r) => <div key={r} className={r === "NO_THRESHOLD" ? "origin" : "why"}>Check this: {reason(r)}.</div>)}
                     {f.review && (
                       <div className="origin">
                         {f.review.by_name} {STATE[f.review.state]} this
@@ -299,7 +329,7 @@ export default function DocumentView({ docId, subId, canReview }: { docId: strin
                     {f.origin?.replaces && <div className="origin">replaces: {show(f.origin.replaces.value)}</div>}
                     {reviewing && !editing && (
                       <div className="actions">
-                        <button disabled={busy} onClick={agree}>
+                        <button className="dark" disabled={busy} onClick={agree}>
                           {f.review ? "Keep" : f.status === "not_found" ? "Right, it is not there" : "Accept"}
                         </button>
                         <button disabled={busy} onClick={startEdit}>Edit</button>
@@ -334,7 +364,7 @@ export default function DocumentView({ docId, subId, canReview }: { docId: strin
                           />
                         )}
                         <div className="actions">
-                          <button disabled={busy}>Save</button>
+                          <button className="dark" disabled={busy}>Save</button>
                           <button type="button" onClick={() => setEditing(false)}>Cancel</button>
                         </div>
                       </form>

@@ -79,6 +79,7 @@ export default function SettingsView() {
   if (!settings) return <p>{message || "Loading…"}</p>;
   return (
     <div className="settings">
+      <h1>Settings</h1>
       {message && <p className="notice" role="alert">{message}</p>}
       <form
         onSubmit={(e) => {

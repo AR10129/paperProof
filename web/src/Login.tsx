@@ -37,7 +37,7 @@ export default function Login({ onLogin }: { onLogin: (m: Me) => void }) {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        <button disabled={busy}>Sign in</button>
+        <button className="dark" disabled={busy}>Sign in</button>
         {error && <p className="reason" role="alert">{error}</p>}
       </form>
     </main>

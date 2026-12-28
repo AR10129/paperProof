@@ -1,4 +1,4 @@
-// "Try your own PDF" on the demo page: the file is read and understood in the browser and never sent anywhere.
+// The upload of the public site: the file is read and understood in the browser and never sent anywhere.
 import { getDocument, GlobalWorkerOptions, PasswordResponses } from "pdfjs-dist";
 import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type { DocumentDetail, Result, SubDocument } from "./api";
@@ -52,13 +52,16 @@ function understand(pages: string): Promise<string> {
 
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 
+/** Which of the three steps has begun (they are named in TryIt.tsx), and what to tell the visitor. */
+export type Say = (step: 0 | 1 | 2, note: string) => void;
+
 export interface Live {
   detail: DocumentDetail;
   result: Result;
   images: string[]; // of the pages, in order
 }
 
-export async function processFile(file: File, id: string, say: (step: string) => void): Promise<Live> {
+export async function processFile(file: File, id: string, say: Say): Promise<Live> {
   if (file.size > MAX_MB * 1e6) throw new LiveError(`This page takes files up to ${MAX_MB} MB.`);
   const data = await file.arrayBuffer();
   const sha256 = hex(await crypto.subtle.digest("SHA-256", data));
@@ -71,7 +74,7 @@ export async function processFile(file: File, id: string, say: (step: string) =>
       throw new LiveError("This file cannot be read as a PDF.");
     });
     if (pdf.numPages > MAX_PAGES) throw new LiveError(`This page takes up to ${MAX_PAGES} pages; this file has ${pdf.numPages}.`);
-    say(`Reading ${pdf.numPages === 1 ? "one page" : `${pdf.numPages} pages`}…`);
+    say(0, `Reading ${pdf.numPages === 1 ? "one page" : `${pdf.numPages} pages`}…`);
     const pages = await documentWords(pdf);
     const read = performance.now();
 
@@ -88,9 +91,9 @@ export async function processFile(file: File, id: string, say: (step: string) =>
       canvas.width = canvas.height = 0; // gives the memory back at once
     }
 
-    say("Starting the engine. The first time it has to be downloaded (about 7 MB)…");
+    say(1, "The first time, the engine has to be downloaded (about 7 MB)…");
     await warmUp();
-    say("Extracting, checking and scoring…");
+    say(2, "Finding the fields, checking them and scoring each one…");
     const begin = performance.now();
     const out = JSON.parse(await understand(JSON.stringify(pages))) as { documents: SubDocument[]; error?: string };
     if (out.error === "no_text")

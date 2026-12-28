@@ -1,6 +1,7 @@
-// The demo page has no server. It plays back what the api answered about the made-up documents
+// The public site has no server. It plays back what the api answered about the made-up documents
 // (web/record_demo.py), and runs the pipeline in the browser for a PDF of the visitor (live.ts).
 // Everything is kept in memory, and is gone when the page is reloaded.
+import type { Say } from "./live";
 import type { Answer, Decision, DocumentDetail, DocumentSummary, Field, Me, QueueItem, Result } from "./api";
 
 interface Recording {
@@ -24,7 +25,7 @@ export const isUploaded = (doc: string) => uploaded.has(doc);
 /** Loaded only on the demo page, when somebody wants to use it. */
 export const warmUpDemo = () => import("./live").then((m) => m.warmUp());
 
-export async function tryFile(file: File, say: (step: string) => void): Promise<DocumentSummary> {
+export async function tryFile(file: File, say: Say): Promise<DocumentSummary> {
   const d = await load();
   const { processFile } = await import("./live");
   const { detail, result, images } = await processFile(file, `u${uploaded.size + 1}`, say);
@@ -83,7 +84,7 @@ export async function answer(path: string, init: RequestInit): Promise<unknown> 
     if (a && (a.status !== "answered" || a.citations.some(inScope)))
       return copy({ ...a, citations: a.citations.filter(inScope) });
     throw new DemoError(
-      "On this page only the example questions about the made-up documents can be answered. The full version answers any question.",
+      "This site can only answer the questions suggested here, about the sample documents. The full version answers any question.",
     );
   }
   for (const r of Object.values(d.results))
@@ -98,7 +99,7 @@ export async function answer(path: string, init: RequestInit): Promise<unknown> 
         return { field: copy(field), finished: finish(d, r, sub) };
       }
     }
-  throw new DemoError("This is not part of the demo.");
+  throw new DemoError("This is not available on this site.");
 }
 
 function decide(f: Field, d: Decision) {
