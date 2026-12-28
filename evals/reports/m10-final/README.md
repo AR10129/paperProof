@@ -1,7 +1,7 @@
 # M10: final report
 
-Measured without a language model, on a laptop CPU. The repository now holds `rules.v8`, `validate.v3`, `clauses.v2` and
-`confidence.v1` (`features.v2`); the `test` numbers are from earlier rules (see [After `test`](#after-test-rulesv7-rulesv8)). Percent, field F1 unless said otherwise.
+Measured without a language model, on a laptop CPU. The repository now holds `rules.v9`, `validate.v4`, `clauses.v2` and
+`confidence.v1` (`features.v2`); the `test` numbers are from earlier rules (see [After `test`](#after-test-rulesv7-to-rulesv9)). Percent, field F1 unless said otherwise.
 Each number links to the milestone report that measured it.
 
 ## The numbers
@@ -70,6 +70,9 @@ station not used before, up to 10 pages, in the random order drawn on 2026-12-11
 
 **What is still wrong in the second exam** (15 values): four are in a file that holds two invoices and was scored
 against the first (without it F1 is 93.4); three are on an invoice with a tax below the net amount; the others are single mistakes.
+Two of these were looked at afterwards. The file with two invoices is an effect of the scoring: the pipeline cuts it into two
+documents, with the right number and amounts for each. The tax is fixed in `rules.v9`. The score stays 90.9: these
+documents are no longer unseen.
 
 **How far to trust it.**
 
@@ -86,7 +89,7 @@ against the first (without it F1 is 93.4); three are on an invoice with a tax be
 
 Both sets are used up: from now on they can show mistakes, not measure progress.
 
-## After `test`: `rules.v7`, `rules.v8`
+## After `test`: `rules.v7` to `rules.v9`
 
 The made-up demo invoices showed two bugs, after every `test` run had been spent:
 
@@ -101,7 +104,12 @@ after), so the `test` numbers above should hold for these rules too.
 `dev/calibration`, two changed, both closer to the label; F1 on `dev/small` and `dev/ci` is still 90.7 and 92.6. The invoice schema is now
 `invoice.v2`, with `advertiser_name`, and DeepForm's labels, which name the advertiser, count for that field.
 
-**`test` was not run again** for either version. The confidence model was refitted on `dev` for each: with `rules.v8`,
+`rules.v9` and `validate.v4` read a tax that is added below an agency's net amount ("Net Amount Due", "State Tax", "Amount
+Due"), if the sum is right, and no longer flag such an invoice because subtotal plus tax is not the gross total, if the commission
+is printed. No parsed `dev` document has such a tax, so this is tested on made-up invoices and the one from the
+second exam. Not one of the 159 parsed `dev` invoices is read differently.
+
+**`test` was not run again** for any of them. The confidence model was refitted on `dev` for each: with `rules.v8` and `rules.v9`,
 85.1, 84.1 and 73.5% of the fields of invoices, contracts and receipts are right, ECE 1.7, 3.7 and 6.8.
 
 A test that failed now and then led to a real bug: with a language model and hiding of personal data both on, the first
@@ -138,8 +146,8 @@ More workers parse more pages at once, as long as there is memory for them.
 - **Contracts.** A clause in unusual words is missed about a third of the time (clause F1 69.6). Seen in the demo: a
   liability cap read as uncapped (confidence 0.61) and a non-compete in an NDA not found.
 - **Line items** (row F1 71.2 on `test/small`).
-- **Broadcast invoices**: a tax below the net amount is missed, a file with two invoices gives one answer when it is
-  scored as one document.
+- **Broadcast invoices**: the exams score a file with two invoices as one document. Only one real invoice with a tax below
+  the net amount has been seen.
 - **English only.** Other languages stop with `failed_unsupported_language`.
 - **Planted wrong values** are not found unless the arithmetic or a date check catches them.
 - **Questions**: a third of the answerable questions get no right answer (66.9% right overall); an answer is always

@@ -20,7 +20,7 @@ from paperproof_worker.validate.contract import contract_flags
 from paperproof_worker.validate.ground import DATES, MIN_SCORE, score_evidence, value_in_quote
 from paperproof_worker.validate.rules import lines_match_subtotal, tolerance, total_adds_up
 
-RULE_VERSION = "validate.v3"  # v2: contract rules; v3: quotes across table cells
+RULE_VERSION = "validate.v4"  # v2: contract rules; v3: quotes across table cells; v4: tax after a commission
 MONEY = ("subtotal", "tax_total", "total_amount", "amount_due")
 REQUIRED = {"invoice": ("invoice_number", "vendor_name", "total_amount"), "receipt": ("total_amount",)}
 
@@ -273,7 +273,7 @@ def _rules(
         against = "subtotal" if subtotal is not None else "total_amount"
         msg = f"line items sum to {r[1]:f} but the {against.replace('_amount', '')} is {r[2]:f}"
         flags.append(Flag("LINE_ITEMS_MISMATCH", "medium", msg, (against,), evidence(against)))
-    if (t := total_adds_up(subtotal, tax, total)) and not t[0]:
+    if (t := total_adds_up(subtotal, tax, total)) and not t[0] and not _less_commission(amounts, ir):
         names = ("subtotal", "tax_total", "total_amount")
         msg = f"subtotal plus tax is {t[1]:f} but the total is {total:f}"
         flags.append(Flag("TOTAL_MISMATCH", "high", msg, names, evidence(*names)))
@@ -311,6 +311,23 @@ def _rules(
             )
         )
     return flags
+
+
+def _less_commission(amounts: dict[str, Decimal], ir: dict[str, Any]) -> bool:
+    """Gross 1,000 less the agency's 150 is 850, plus 34 tax is 884 to pay: tax is not added to the gross.
+
+    The commission must be printed with that amount, or a wrong total would pass as one.
+    """
+    if len(amounts.keys() & set(MONEY)) < len(MONEY):
+        return False
+    subtotal, tax, total, due = (amounts[k] for k in MONEY)
+    kept, text = total - subtotal, _text(ir)
+    return (
+        kept > 0
+        and subtotal + tax == due
+        and bool(re.search(r"\bagency comm", text, re.I))
+        and bool(re.search(rf"(?<![\d.,]){kept:,.2f}(?!\d)|(?<![\d.,]){kept:.2f}(?!\d)", text))
+    )
 
 
 def _is_credit_note(ir: dict[str, Any]) -> bool:

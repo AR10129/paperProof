@@ -61,6 +61,18 @@ def test_totals_that_do_not_add_up() -> None:
     assert flag.severity == "high" and "110.00" in flag.message and len(flag.evidence) == 3
 
 
+def test_the_commission_of_an_agency_explains_the_difference_only_if_printed() -> None:
+    gross = {**OK, "total_amount": "£1,000.00", "subtotal": "£850.00", "tax_total": "£34.00"}
+    paid = {**gross, "amount_due": "£884.00"}
+    assert codes(make(paid, "Agency Commission", "£150.00")) == set()
+    assert codes(make(paid)) == {"TOTAL_MISMATCH"}
+    assert codes(make(paid, "Agency Commission", "£1,150.00")) == {"TOTAL_MISMATCH"}
+    assert codes(make({**paid, "amount_due": "£900.00"}, "Agency Commission £150.00")) == {"TOTAL_MISMATCH"}
+    assert codes(make({**paid, "total_amount": "£9,000.00"}, "Agency Commission £150.00")) == {
+        "TOTAL_MISMATCH"
+    }
+
+
 def test_tax_inclusive_prices_are_not_a_mismatch() -> None:
     v = make({**OK, "subtotal": "£120.00", "tax_total": "£20.00"}, items=[row("£120.00")])
     assert codes(v) == set()

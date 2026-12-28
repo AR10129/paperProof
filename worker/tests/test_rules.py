@@ -215,6 +215,27 @@ def test_net_total_after_a_commission_is_what_is_due() -> None:
     assert (got["subtotal"], "amount_due" in got) == ("$620.50", False)
 
 
+def test_tax_after_a_commission() -> None:
+    """The net is then the sum before tax, and the amount under the tax is the one to pay."""
+    tax: tuple[int, list[tuple[float, str]]] = (336, [(330, "State Tax"), (450, "4.000%"), (550, "$24.82")])
+    got = found(station_invoice(tax, (348, [(330, "Amount Due"), (550, "$645.32")])))
+    assert (got["total_amount"], got["subtotal"]) == ("$730.00", "$620.50")
+    assert (got["tax_total"], got["amount_due"]) == ("$24.82", "$645.32")
+
+
+def test_tax_after_a_commission_must_add_up() -> None:
+    tax: tuple[int, list[tuple[float, str]]] = (336, [(330, "State Tax"), (550, "$24.82")])
+    got = found(station_invoice(tax, (348, [(330, "Amount Due"), (550, "$700.00")])))
+    assert got["amount_due"] == "$620.50" and "subtotal" not in got
+
+
+def test_two_taxes_after_a_commission() -> None:
+    state: tuple[int, list[tuple[float, str]]] = (336, [(330, "State Tax"), (550, "$24.82")])
+    city: tuple[int, list[tuple[float, str]]] = (348, [(330, "City Tax"), (550, "$3.10")])
+    got = found(station_invoice(state, city, (360, [(330, "Total Amount Due"), (550, "$648.42")])))
+    assert (got["subtotal"], got["tax_total"], got["amount_due"]) == ("$620.50", "27.92", "$648.42")
+
+
 def test_invoice_number_when_the_order_has_one_too() -> None:
     order_first = station_invoice(
         (42, [(100, "KXYZ"), (550, "Order #"), (650, "2390072")]),

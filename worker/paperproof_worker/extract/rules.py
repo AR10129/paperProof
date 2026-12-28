@@ -19,7 +19,7 @@ from paperproof_worker.extract.types import SCHEMAS, Candidate, Evidence, Extrac
 from paperproof_worker.normalize import parse_amount, parse_currency, parse_date
 
 # v2: M4 baseline, v3: M5, v4: M6 as scored on test, v5: amendment title fix, v6: clauses.v2
-VERSION = "rules.v8"
+VERSION = "rules.v9"
 
 _NO = r"(?:no|nr|num|number|#|id|ref)\b\.?|#"
 _ADVERTISER = r"advertiser(?: name)?"
@@ -685,6 +685,7 @@ class RulesExtractor:
             if billed := _billed(billing):
                 fields["customer_name"], fields["customer_address"] = billed
             _net_of_commission(lines, fields)
+            fields.update(_tax_after_commission(lines))
             *own, _order = LABELS["invoice"]["invoice_number"]
             if find_labelled(lines, "invoice_number", tuple(own)) is None:
                 fields["invoice_number"] = _bare_invoice_number(lines) or fields["invoice_number"]
@@ -762,6 +763,52 @@ def _net_of_commission(lines: list[Line], fields: dict[str, Candidate | None]) -
     if net and net == fields.get("subtotal"):
         fields["amount_due"] = fields.get("amount_due") or net
         fields["subtotal"] = find_labelled(lines, "subtotal", (r"sub\s?-?total",))
+
+
+_NET = re.compile(r"\W*(?:net (?:total|amount)(?: due)?|total net|net due)\b", re.I)
+_TAX_ROW = re.compile(r"\b(?:tax(?:es)?|vat|gst|hst|pst|qst|tva|iva)\b(?!\W*(?:id|no|number|reg\w*)\b)", re.I)
+_TO_PAY = re.compile(
+    r"\W*(?:(?:total |invoice )?amount due|(?:grand |invoice )?total(?: due)?|balance due)\b", re.I
+)
+
+
+def _tax_after_commission(lines: list[Line]) -> dict[str, Candidate]:
+    """ "Net Amount Due  850.00 / State Tax 4%  34.00 / Amount Due  884.00" under an agency's commission.
+
+    The net is then the sum before tax, and the last amount the one to pay. The labels vary, so this is
+    only believed if the sum is right.
+    """
+    rows = [
+        (ln, ln.segments[-1], money)
+        for ln in lines
+        if len(ln.segments) > 1 and (money := _money_in(ln.segments[-1].text))
+    ]
+    commission = next(
+        (k for k, (ln, _, _) in enumerate(rows) if re.match(r"\W*(?:less )?agency comm", ln.text, re.I)), None
+    )
+    if commission is None:
+        return {}
+    net: tuple[str, Segment] | None = None
+    taxes: list[tuple[str, Segment]] = []
+    for ln, seg, money in rows[commission + 1 :]:
+        if net is None:
+            net = (money, seg) if _NET.match(ln.text) else None
+        elif _TAX_ROW.search(ln.text) and not _TO_PAY.match(ln.text):
+            taxes.append((money, seg))
+        elif taxes and _TO_PAY.match(ln.text):
+            amounts = [parse_amount(t) for t, _ in (net, *taxes)]
+            known = [a for a in amounts if a is not None]
+            if len(known) < len(amounts) or sum(known) != parse_amount(money):
+                return {}
+            tax = taxes[0][0] if len(taxes) == 1 else f"{sum(known[1:]):f}"
+            return {
+                "subtotal": _candidate(*net),
+                "tax_total": Candidate(tax, "found", tuple(e for _, s in taxes for e in _evidence(s))),
+                "amount_due": _candidate(money, seg),
+            }
+        else:
+            return {}
+    return {}
 
 
 def _without(lines: list[Line], skip: Collection[Segment]) -> list[Line]:

@@ -3,9 +3,9 @@
  "features": "features.v2",
  "calibrated_for": {
   "extractor": "rules-baseline",
-  "rules": "rules.v8",
+  "rules": "rules.v9",
   "schema": "contract.v2, invoice.v2, receipt.v1",
-  "validate": "validate.v3"
+  "validate": "validate.v4"
  },
  "target_precision": 0.98,
  "thresholds": {
