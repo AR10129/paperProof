@@ -1,212 +1,119 @@
 # paperProof
 
-A self-hostable document-to-decision engine: messy business documents (PDFs, scans,
-phone photos, DOCX) in; typed fields with evidence and calibrated confidence, risk
-flags, cited answers and a human review loop out.
+**Turns invoices, receipts and contracts into structured data you can check: every value links to its place on the
+page, carries a calibrated confidence, and goes to a person when it needs one.**
 
-**Status: M10, every milestone built.** Try the [demo page](https://ar10129.github.io/paperProof/) (made-up
-documents, recorded results, nothing to install), or run the whole system on six made-up documents with `make demo`,
-also in a free [Codespace](https://codespaces.new/AR10129/paperProof). See [demo/](demo/README.md) for a five-minute tour.
+[**Live demo: try it with your own PDF**](https://ar10129.github.io/paperProof/) · [Evaluation report](evals/reports/m10-final/README.md) ·
+[Demo tour](demo/README.md) · [API](api/README.md)
 
-Upload → preflight (encryption/repair checks, DOCX and image conversion, per-page kind, orientation, deskew,
-phone-photo perspective) → parse into a layout-aware Document IR v1 (blocks with boxes, OCR confidence, tables merged
-across pages, running headers/footers, section numbers) → classify and split → extract fields, line items and contract
-clauses, each with the text it came from → validate (arithmetic, dates, evidence) and flag what does not add up or is a
-risk → score every field with a calibrated confidence → accept it or send it to a person, who sees the page with the
-source marked and accepts, edits or rejects the value with one key. A finished document is announced by a signed
-webhook and can be downloaded as JSON or CSV. Questions about one document or all of them are answered with a quote and
-its place on the page, never with generated text.
+![CI](https://github.com/AR10129/paperProof/actions/workflows/ci.yml/badge.svg)
+
+## What it does
+
+- **Reads** PDFs, scans, phone photos and DOCX: orientation, deskew, OCR, layout and tables.
+- **Classifies and splits** files that hold several documents.
+- **Extracts** fields, line items and contract clauses, each with the text it was read from.
+- **Validates** arithmetic, dates and evidence, and flags risks and text that tries to instruct a model.
+- **Scores** every field with a calibrated confidence and routes it to review.
+- **Answers questions** with a quote and its place on the page, or says that the documents do not contain the answer.
+- **Delivers** results as JSON, CSV or signed webhooks.
+
+It runs on a CPU at no cost per document. A language model, hosted or your own, is optional.
+
+**In the live demo** the same Python code runs inside your browser, as WebAssembly, so the file never leaves your
+computer. It takes PDFs with a text layer, up to 40 pages. On 174 development files that have one, it scores the same as
+the server's reader: 88.5 against 88.3 F1. Scans, photos and questions about your own files need the full system below.
+
+## Architecture
 
 ```mermaid
 flowchart LR
   U[Browser / API client] -->|upload, review, ask| C[Caddy]
   C --> A[Go API]
-  A -->|files| S[(S3: SeaweedFS)]
+  A -->|files| S[(S3 storage)]
   A -->|rows, job queue| P[(Postgres + pgvector)]
   W[Python worker] -->|claims jobs| P
   W --> S
-  W -->|parse in a sandbox:<br>no network, no secrets| X[Docling, Tesseract,<br>LibreOffice, qpdf]
-  W -.->|only if configured| L[llm-egress proxy] -.-> M[language model]
+  W -->|sandboxed parsing| X[Docling, Tesseract,<br>LibreOffice]
+  W -.->|optional| L[egress proxy] -.-> M[language model]
   A -->|signed webhooks| H[your system]
-  A & W -->|traces, metrics| O[OTel collector] --> J[Jaeger] & PR[Prometheus] --> G[Grafana]
+  A & W -->|OpenTelemetry| O[Jaeger, Prometheus, Grafana]
 ```
 
-Stages: preflight → parse → understand (classify, split, extract, validate, score) → index (for questions) → review →
-done. Each is a job in Postgres (`SELECT … FOR UPDATE SKIP LOCKED`), retried with backoff, idempotent per stage.
+Each document passes through `preflight → parse → classify → extract → validate → score → review`. Every stage is an
+idempotent job in Postgres, retried with backoff. Tenants are separated by row-level security, and files are parsed in a
+container without internet access.
+
+| | |
+|---|---|
+| **AI** | Docling (layout, tables), OCR, page classifier, rule and linear-model extraction, bge-small embeddings, MiniLM reranker and reader, calibrated confidence |
+| **Backend** | Go, Python 3.12, Postgres with pgvector, S3 |
+| **Frontend** | React, TypeScript; Pyodide and pdf.js in the live demo |
+| **Operations** | Docker Compose, GitHub Actions, OpenTelemetry, Prometheus, Grafana |
 
 ## Results
 
-Extraction is done by rules and small linear models, on a CPU, without a language model. Numbers are field F1
-unless named otherwise; `test` was scored once per milestone with the rules frozen, and not again after the fixes that
-followed M10's first holdout exam. The M4 baseline is the first
-working pipeline.
+Field F1 in percent. `test` was scored once per milestone, with the code frozen.
 
-| | M4 baseline | now |
+| | first version | now |
 |---|--:|--:|
-| `test` (all three types) | 64.3 | **84.5** |
-| invoices · receipts · contract fields | | 88.0 · 74.4 · 80.1 |
-| line items (row F1) | | 71.2 |
-| hallucinated values (value not on the page) | | 4.0% |
-| native PDFs · scans and photos | | 88.3 · 80.8 |
-| `test_unseen_layout` (invoice templates never seen) | 70.0 | **93.0** |
-| `test`, real (not generated) invoices and receipts only, 24 | 57.4 | **74.1** |
-| contract clauses (right sentence found) | | 69.6 |
-| calibration error (ECE) invoices · contracts · receipts | | 3.0 · 4.6 · 15.8 (56 fields) |
-| questions: right when answered · rightly refused | | 86.3% · 92.3% |
-| personal data hidden before a model (lines · names) | | 95.4% · 93.0% |
-| planted instructions that went unnoticed | | 0 of 714 |
-| `real_holdout`: 11 unseen broadcast invoices, checked by a person | | 54.6 |
-| the same after fixing what went wrong, on 12 *other* unseen ones | | **90.9** |
+| All documents (`test`) | 64.3 | **84.5** |
+| Invoice templates never seen before | 70.0 | **93.0** |
+| Real invoices and receipts only (24) | 57.4 | **74.1** |
+| Unseen invoices of TV and radio stations, checked by hand | 54.6 | **90.9** |
 
-**The two holdout exams.** The first showed that our rules misread the invoices of TV and radio stations: 54.6. We fixed
-that on other documents, froze the code and took a second exam on 12 invoices from stations not used before: 90.9, where the old
-rules get 47.9. All of them are one kind of document in much the same layout, so this says little about invoices in general.
-[Details and caveats](evals/reports/m10-final/README.md#the-two-holdout-exams).
+| | |
+|---|--:|
+| Invoices · contracts · receipts (`test`) | 88.0 · 80.1 · 74.4 |
+| Values given although the page has none | 4.0% |
+| Questions: answers that are right · unanswerable ones refused | 86.3% · 92.3% |
+| Planted instructions that went unnoticed | 0 of 714 |
 
-**No field is accepted without a person yet.** The bar is that at least 98% of accepted fields are right with 95%
-confidence; invoices reach 97.2%, contracts 95.3%, receipts 91.2%. So today every document goes to review, with the
-probable errors marked and sorted first. By source, the weakest is receipts from CORD (58.3) and broadcast invoices
-from DeepForm (73.3); the strongest are synthetic invoices (89.4) and CUAD contracts (85.2).
+The two station scores are from different sets, 11 and then 12 invoices of much the same layout, with fixes in between.
 
-**Cost and speed.** $0 per document: nothing is paid for. On a laptop (4 cores, 8 GB, no GPU) parsing (Docling) takes
-about 10 s a page (p95 16 s) and 1.5 GB of memory; everything after parsing takes milliseconds. With one worker a
-[load test](evals/reports/m10-final/README.md#cost-and-speed) of 100 uploads from 20 clients lost nothing and ran at
-5 pages a minute; a 10-page document took 79 s alone (p95 125 s).
-
-What works well: invoices from layouts it has never seen, arithmetic and evidence checks, refusing to answer what is
-not in the documents, telling a reader when text tries to instruct a model. Where it fails: real documents score
-10 points below the mix (74.1), receipts most (CORD 58.3), and a contract clause in unusual words is missed a third
-of the time. More in
-[known limitations](evals/reports/m10-final/README.md#known-limitations) and the reports of
-[M10](evals/reports/m10-final/README.md), [M9](evals/reports/m9-privacy-security/README.md),
-[M8](evals/reports/m8-questions/README.md), [M7](evals/reports/m7-confidence-review/README.md),
-[M6](evals/reports/m6-contracts/README.md) and [M5](evals/reports/m5-invoices-receipts/README.md).
-
-## Privacy
-
-**No document data is used for training.** With the default settings nothing leaves your machines: no language
-model is called at all. Per tenant, in the web UI under Settings (or `PUT /v1/settings`):
-
-- **Retention.** Documents are deleted after a number of days (30 by default), or at once with
-  `DELETE /v1/documents/{id}`: the files, all text read from them and the answers that quote them. What stays is that
-  there was a document, and who did what to it.
-- **Hide personal data** from language models: names, e-mail addresses, phone, account and card numbers become
-  placeholders before a text is sent. It finds about 95% of them, names less often than numbers, and makes the
-  answers somewhat worse.
-- **Only on our own machines.** Documents go to a model you host (Ollama, vLLM) or fail. They never fall back to the
-  hosted one.
-
-If you configure a hosted model, its provider's terms apply to what you send. Free tiers often allow training on it.
-
-Files are read in a process without passwords, internet or network. Encryption on disk is up to the disk: use an
-encrypted volume. Put a server with TLS in front before you open it to a network.
-
-To publish a document, for example in a demo, make a copy with black boxes burned into pictures of the pages:
-
-```bash
-docker run --rm -v "$PWD:/work" --user "$(id -u)" --entrypoint python paperproof-worker:dev \
-  -m paperproof_worker.tools.redact_pdf /work/in.pdf /work/out.pdf --hide "12 Elm Street"
-```
-
-It hides names, e-mail addresses, phone, account and card numbers. Name street addresses with `--hide`; it does not see
-them, nor signatures and faces. Look at every page before publishing.
+**Limitations.** Receipts are the weakest type, and one contract clause in three is missed. No document type yet reaches
+the bar for acceptance without a person (98% right, with 95% certainty), so every document is reviewed. English
+only. [All numbers, methods and caveats](evals/reports/m10-final/README.md).
 
 ## Run it
 
-Requirements: Docker (with Compose v2). For tests: Go 1.26, Python 3.12 with
-[uv](https://docs.astral.sh/uv/), Node 22.
+Needs Docker with Compose v2 and 8 GB of memory. The first build takes 15-30 minutes.
 
 ```bash
-make up        # copies .env.example → .env on first run, builds, starts everything
-make seed      # creates a tenant and prints its id and an API key (shown once)
-make user TENANT=ten_... EMAIL=you@example.com ROLE=admin   # a login for the web UI; prints the password once
-make smoke     # end-to-end check
-make demo      # the six made-up documents in demo/, read, with a login to look at them
+make demo    # builds and starts everything, reads six made-up documents, prints a login
 ```
 
-Without `make` (e.g. Windows PowerShell):
-
-```powershell
-Copy-Item .env.example .env   # first time only
-docker compose -f deploy/docker-compose.yml --env-file .env up -d --build --wait
-docker compose -f deploy/docker-compose.yml --env-file .env run --rm ppctl create-tenant -name dev
-docker compose -f deploy/docker-compose.yml --env-file .env run --rm ppctl create-user -tenant ten_... -email you@example.com -role admin
-```
-
-| URL | What |
-|---|---|
-| http://localhost:8000 | Web UI (sign in) and API (`/v1/...`) |
-| http://localhost:16686 | Jaeger: traces (one per document, spanning api and worker) |
-| http://localhost:9090 | Prometheus |
-| http://localhost:3000 | Grafana (admin / `GRAFANA_ADMIN_PASSWORD` from `.env`): documents per hour, waiting times, review rate, failures per stage, cost; five alert rules |
-
-## API
+Then open http://localhost:8000. It also runs in a [Codespace](https://codespaces.new/AR10129/paperProof).
+For your own documents, use `make up`, then `make seed` for an API key or `make user` for a login.
 
 ```bash
-KEY=pp_xxxxxxxx_...
 curl -H "Authorization: Bearer $KEY" -F file=@invoice.pdf http://localhost:8000/v1/documents
-curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents
-curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_...      # status, jobs, pages
-curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../ir   # Document IR v1 (409 until parsed)
-curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../result  # fields, evidence, line items, flags
-curl -H "Authorization: Bearer $KEY" "http://localhost:8000/v1/documents/doc_.../result?format=csv"  # one row per field and line item
-curl -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' http://localhost:8000/v1/questions \
-  -d '{"question": "When does the agreement expire?", "document_ids": ["doc_..."]}'    # a quote and where it is printed
-curl -X DELETE -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_...   # needs the scope admin
+curl -H "Authorization: Bearer $KEY" http://localhost:8000/v1/documents/doc_.../result
 ```
 
-`PP_EXTRACTOR=llm` with `--profile llm` extracts with a language model instead of the rules; `.env.example` explains how
-to connect one. The worker itself has no internet access, it reaches the model through a proxy that forwards to that
-one address.
+The [API guide](api/README.md) covers review, questions, webhooks and running without `make`.
 
-Without `document_ids` a question goes to all documents; `doc_type`, `counterparty`, `date_from` and `date_to`
-narrow it down. The answer is quoted from a document, with page and box, or it is "Not found in the provided
-documents." After 20 s without an answer the API returns 202; ask `GET /v1/questions/{id}` again. Documents
-uploaded before M8 become searchable with `ppctl reindex -tenant ten_...`.
+## Privacy
 
-Review works over the API too (`GET /v1/review/queue`, `POST /v1/extractions/{id}/review`), with a key that
-has the scope `review:write`.
-
-To check a webhook: `X-PaperProof-Signature` is `t=<unix time>,v1=<hex>`, where the hex is the HMAC-SHA256 of
-`<t>.<raw body>` with the secret shown when the webhook was created. Refuse old times, and expect the same
-`X-PaperProof-Delivery` more than once.
-
-Uploads are checked by content type (PDF, PNG, JPEG, TIFF, DOCX), size, page count and
-image dimensions before anything is stored, and deduplicated per tenant by SHA-256.
-Terminal failure statuses explain themselves in `status_reason`: `failed_encrypted`,
-`failed_corrupt`, `failed_limits`, `failed_unsupported_language` (v1 is English-only).
+By default nothing leaves your machines, and no document is used for training. Documents are deleted after 30 days or on
+request. If you connect a language model, personal data can be hidden first, or processing kept on your own hardware.
+Before exposing the server to a network, put TLS in front and use an encrypted disk.
 
 ## Develop
 
+Go 1.26, Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22.
+
 ```bash
-make test      # Go + Python tests; integration tests use the compose Postgres
-make test-worker-image   # full worker suite in the image (qpdf, Tesseract, LibreOffice, Docling)
-make bakeoff   # re-run the M2 parser bake-off (50 synthetic docs, ~30 min on CPU)
-make eval-parse SUBSET=small   # parse eval documents once (worker image; needs the datasets in data/)
-make eval SUBSET=small         # score extraction on them, seconds
-make eval-diff A=<run> B=<run> # compare two runs
-cd worker && python -m ppeval confidence test/small   # calibration, accepted precision, review rate
-cd worker && python -m ppeval qa dev/calibration --limit 30 --out run.jsonl   # questions with known answers
-cd worker && python -m ppeval privacy dev --subset medium     # how much personal data is hidden
-cd worker && python -m ppeval injection dev    # what text planted in a document can change
-make eval-gate                 # the CI check; works from a fresh clone
-python scripts/load_test.py KEYFILE --files 100 --clients 20   # many uploads at once; prints waiting and total times
+make test         # Go and Python tests
 make lint
-make sqlc      # regenerate Go DB code after changing migrations/ or queries
+make eval-gate    # the accuracy check that CI runs
 ```
 
-## Layout
-
-```
-api/         Go API (stdlib net/http, pgx, sqlc) + ppctl operator CLI
-worker/      Python worker (uv): queue runner, preflight/parse stages, parsers, extractors;
-             ppeval/ is the eval harness
-schemas/     JSON Schemas (Document IR v1); Pydantic models are generated from them
-web/         React + Vite UI
-migrations/  SQL migrations (shared by both services)
-deploy/      docker compose, Dockerfiles, Caddy/OTel/Prometheus/Grafana config
-evals/       eval subsets, CI gate fixtures and reports
-prompts/     versioned LLM prompts
-scripts/     smoke test, demo, load test
-demo/        six made-up documents and the five-minute demo
-```
+| | |
+|---|---|
+| `api/` | Go API and operator CLI |
+| `worker/` | Python pipeline, with the evaluation harness in `ppeval/` |
+| `web/` | React app and demo page |
+| `data/`, `evals/` | dataset tools, evaluation sets and reports |
+| `schemas/`, `migrations/`, `prompts/` | contracts between the services |
+| `deploy/` | Compose, Dockerfiles, dashboards and alerts |

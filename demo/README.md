@@ -15,8 +15,8 @@ Open the address it prints (in a Codespace: the "Ports" tab, port 8000). Grafana
 password is `GRAFANA_ADMIN_PASSWORD` in `.env`.
 
 Without anything to install: the [demo page](https://ar10129.github.io/paperProof/) shows the same documents with
-results recorded from a real run. There, review decisions stay in the browser tab, and only the listed questions can
-be asked.
+results recorded from a real run, and reads a PDF of your own inside the browser. Everything stays in the browser tab,
+and only the listed questions can be asked.
 
 ## Five minutes
 

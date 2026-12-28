@@ -17,6 +17,7 @@ import {
   SubDocument,
 } from "./api";
 import { fromText, HINTS, kindOf, label, reason, show, toText, where } from "./format";
+import { isUploaded } from "./demo";
 import PageView from "./PageView";
 import StatusBadge from "./StatusBadge";
 
@@ -206,7 +207,7 @@ export default function DocumentView({ docId, subId, canReview }: { docId: strin
       <div className="title">
         <h2>{detail.document.original_filename}</h2>
         <StatusBadge status={result.status} />
-        <a className="tab" href={`#/ask/${docId}`}>Ask this document</a>
+        {!(DEMO && isUploaded(docId)) && <a className="tab" href={`#/ask/${docId}`}>Ask this document</a>}
         {!DEMO && <a className="tab" href={csvUrl(docId)}>Download CSV</a>}
         {result.documents.length > 1 &&
           result.documents.map((d) => (

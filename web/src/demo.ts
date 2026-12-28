@@ -1,6 +1,7 @@
-// The demo page has no server: it plays back what the api answered about the made-up documents
-// (web/record_demo.py). Decisions are kept in memory, and are gone when the page is reloaded.
-import type { Answer, Decision, DocumentDetail, Field, Me, QueueItem, Result } from "./api";
+// The demo page has no server. It plays back what the api answered about the made-up documents
+// (web/record_demo.py), and runs the pipeline in the browser for a PDF of the visitor (live.ts).
+// Everything is kept in memory, and is gone when the page is reloaded.
+import type { Answer, Decision, DocumentDetail, DocumentSummary, Field, Me, QueueItem, Result } from "./api";
 
 interface Recording {
   documents: DocumentDetail[];
@@ -14,7 +15,37 @@ export class DemoError extends Error {}
 let recording: Promise<Recording> | undefined;
 const load = () => (recording ??= fetch("data.json").then((r) => r.json() as Promise<Recording>));
 
-export const demoPage = (doc: string, page: number) => `pages/${doc}-${page}.webp`;
+const uploaded = new Map<string, string[]>(); // the page images of each file
+export const demoPage = (doc: string, page: number) => uploaded.get(doc)?.[page - 1] ?? `pages/${doc}-${page}.webp`;
+
+/** A file of the visitor: it can be reviewed, but not asked about, which takes the search index. */
+export const isUploaded = (doc: string) => uploaded.has(doc);
+
+/** Loaded only on the demo page, when somebody wants to use it. */
+export const warmUpDemo = () => import("./live").then((m) => m.warmUp());
+
+export async function tryFile(file: File, say: (step: string) => void): Promise<DocumentSummary> {
+  const d = await load();
+  const { processFile } = await import("./live");
+  const { detail, result, images } = await processFile(file, `u${uploaded.size + 1}`, say);
+  uploaded.set(result.document_id, images);
+  d.documents.unshift(detail);
+  d.results[result.document_id] = result;
+  d.queue.items.unshift(
+    ...result.documents.map((s) => ({
+      id: s.id,
+      document_id: result.document_id,
+      original_filename: file.name,
+      doc_type: s.doc_type,
+      page_start: s.page_start,
+      page_end: s.page_end,
+      open_fields: Object.values(s.fields).filter((f) => f.route === "needs_review").length,
+      needs_sign_off: s.sign_off.reasons.length > 0,
+      created_at: detail.document.created_at,
+    })),
+  );
+  return detail.document;
+}
 export const demoQuestions = () => load().then((d) => d.answers.map((a) => a.question));
 
 const USER: Me = { actor_type: "user", id: "demo", email: "demo visitor", role: "reviewer", scopes: ["documents:read", "review:write"] };
@@ -51,7 +82,9 @@ export async function answer(path: string, init: RequestInit): Promise<unknown> 
     const inScope = (c: { document_id: string }) => !body.document_ids || body.document_ids.includes(c.document_id);
     if (a && (a.status !== "answered" || a.citations.some(inScope)))
       return copy({ ...a, citations: a.citations.filter(inScope) });
-    throw new DemoError("This demo only plays back the questions listed above. Run your own copy to ask anything.");
+    throw new DemoError(
+      "On this page only the example questions about the made-up documents can be answered. The full version answers any question.",
+    );
   }
   for (const r of Object.values(d.results))
     for (const sub of r.documents) {

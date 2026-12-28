@@ -31,3 +31,4 @@ evals/runs/
 data/logs/
 *.tsbuildinfo
 dist-demo/
+web/demo/engine/

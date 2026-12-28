@@ -20,7 +20,8 @@ from paperproof_worker.qa.models import load_models
 from paperproof_worker.qa.search import Scope
 from paperproof_worker.queue import Job, NextJob
 from paperproof_worker.stages.base import StageContext, StageResult, idempotency_key
-from paperproof_worker.stages.understand import ir_part, isolated, need, read_json
+from paperproof_worker.stages.understand import isolated, need, read_json
+from paperproof_worker.steps import ir_part
 
 Cursor = psycopg.Cursor[dict[str, Any]]
 # Passages per job, about 20 s of work. A long document is indexed in several jobs, so that a

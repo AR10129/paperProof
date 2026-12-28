@@ -68,8 +68,9 @@ export default function App() {
       </header>
       {DEMO && (
         <p className="demo">
-          <b>Demo with recorded results.</b> Every document here is made up. What you decide stays in this browser tab. To
-          upload files and ask your own questions, <a href="https://github.com/AR10129/paperProof">run your own copy</a>.
+          <b>Live demo.</b> Drop in a PDF and the real pipeline reads it inside your browser: the file is not sent anywhere,
+          and is gone when you close the tab. The other documents are made up. Scans, photos and questions about your own
+          files need the <a href="https://github.com/AR10129/paperProof">full version</a>.
         </p>
       )}
       {error && <p className="reason">{error}</p>}
@@ -82,7 +83,11 @@ export default function App() {
       ) : view === "settings" && can("admin") ? (
         <SettingsView />
       ) : (
+        DEMO ? (
+        <Documents canUpload={false} canDelete={false} />
+      ) : (
         <Documents canUpload={can("documents:write")} canDelete={can("admin")} />
+      )
       )}
     </main>
   );

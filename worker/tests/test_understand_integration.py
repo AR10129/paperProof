@@ -12,7 +12,7 @@ import pytest
 from psycopg.rows import dict_row
 from ulid import ULID
 
-from paperproof_worker import queue
+from paperproof_worker import queue, steps
 from paperproof_worker.blob import sha256_hex
 from paperproof_worker.confidence.features import FEATURES_VERSION
 from paperproof_worker.confidence.model import Scorer
@@ -361,7 +361,7 @@ def scorer(monkeypatch: pytest.MonkeyPatch, limit: float | None, bias: float = 3
         "thresholds": dict.fromkeys(("invoice", "receipt", "contract"), limit),
         "groups": groups,
     }
-    monkeypatch.setattr(understand, "load_scorer", lambda: Scorer(artifact))
+    monkeypatch.setattr(steps, "load_scorer", lambda: Scorer(artifact))
 
 
 def test_fields_above_the_threshold_are_accepted(db_url, admin_conn, isolated, monkeypatch):

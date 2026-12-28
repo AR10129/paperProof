@@ -126,6 +126,11 @@ jobs:
         with: {node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json}
       - run: npm ci
       - run: npm run build
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install "$(sed -n '/^name = "rapidfuzz"$/{n;s/version = "\(.*\)"/rapidfuzz==\1/p;}' ../worker/uv.lock)"
+      - run: npm run engine
+      - run: npm run test:demo
       - run: npm run build:demo
 
   e2e:

@@ -14,8 +14,6 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-import jsonschema
-
 from paperproof_worker.parse.types import PageInput, ParsedPage, ParserInfo, RawBlock, RawCell, RawTable
 
 IR_VERSION = "1.0"
@@ -202,6 +200,8 @@ def _schema() -> dict[str, Any]:
 
 
 def validate_ir(ir: dict[str, Any]) -> None:
+    import jsonschema  # not in the browser
+
     jsonschema.Draft202012Validator(_schema()).validate(ir)
 
 
@@ -212,7 +212,7 @@ def _bbox(b: tuple[float, float, float, float] | None) -> list[float] | None:
     return [round(min(x0, x1), 2), round(min(y0, y1), 2), round(max(x0, x1), 2), round(max(y0, y1), 2)]
 
 
-def build_ir(
+def assemble(
     *,
     document_id: str,
     source_sha256: str,
@@ -221,6 +221,7 @@ def build_ir(
     pages_in: list[PageInput],
     parsed: list[ParsedPage],
 ) -> dict[str, Any]:
+    """The IR without its language, which takes a large model to tell."""
     heights = {p.page_no: p.height for p in pages_in}
     mark_boilerplate(parsed, heights)
     groups = merge_tables(parsed)
@@ -263,15 +264,12 @@ def build_ir(
     blocks_out: list[dict[str, Any]] = []
     order = 0
     section: list[str] = []
-    text_for_lang: list[str] = []
     for p in parsed:
         for i, b in enumerate(p.blocks):
             if not b.boilerplate:
                 sec = section_number(b.text, b.type)
                 if sec is not None:
                     section = sec
-                if b.type != "table":
-                    text_for_lang.append(b.text)
             blocks_out.append(
                 {
                     "block_id": f"p{p.page_no}_b{i:04d}",
@@ -289,9 +287,8 @@ def build_ir(
             )
             order += 1
 
-    lang, conf = detect_language("\n".join(text_for_lang))
     ocr_by_page = {p.page_no: p.ocr_used for p in parsed}
-    ir: dict[str, Any] = {
+    return {
         "ir_version": IR_VERSION,
         "document_id": document_id,
         "source_sha256": source_sha256,
@@ -302,7 +299,7 @@ def build_ir(
             "ocr": parser.ocr,
             "config_hash": parser.config_hash,
         },
-        "language": {"code": lang, "confidence": conf},
+        "language": {"code": "und", "confidence": 0.0},
         "pages": [
             {
                 "page_no": p.page_no,
@@ -321,5 +318,12 @@ def build_ir(
         "blocks": blocks_out,
         "tables": tables_out,
     }
+
+
+def build_ir(**parts: Any) -> dict[str, Any]:
+    ir = assemble(**parts)
+    text = [b["text"] for b in ir["blocks"] if not b["boilerplate"] and b["type"] != "table"]
+    lang, conf = detect_language("\n".join(text))
+    ir["language"] = {"code": lang, "confidence": conf}
     validate_ir(ir)
     return ir

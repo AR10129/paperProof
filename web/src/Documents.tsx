@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEMO, deleteDocument, DocumentDetail, DocumentSummary, errorText, getDocument, irUrl, listDocuments, uploadDocument } from "./api";
 import StatusBadge from "./StatusBadge";
+import TryIt from "./TryIt";
 
 const HAS_RESULT = new Set(["validated", "needs_review", "finalized"]);
 
@@ -82,6 +83,7 @@ export default function Documents({ canUpload, canDelete }: { canUpload: boolean
   const doc = selected?.document;
   return (
     <>
+      {DEMO && <TryIt />}
       {canUpload && (
         <section className="upload">
           <input

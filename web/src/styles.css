@@ -90,3 +90,13 @@ mark { background: #ffe58a; padding: 0 0.1rem; }
 
 .demo { margin: 1rem 0 0; padding: 0.6rem 0.9rem; background: #fff3d6; border-radius: 6px; font-size: 0.9rem; }
 .examples { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0; }
+.tryit { margin: 1rem 0; padding: 1rem 1.25rem; background: #fff; border: 2px dashed #b6bcc8; border-radius: 8px; }
+.tryit.over { border-color: #2f62d9; background: #eef3ff; }
+.tryit h2 { margin: 0; font-size: 1.1rem; }
+.tryit p { margin: 0.5rem 0 0; font-size: 0.9rem; }
+.tryit .hint { color: #7a8294; }
+.tryit input[type="file"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tryit label:focus-within { outline: 2px solid #2f62d9; outline-offset: 1px; }
+.button.primary { background: #2f62d9; border-color: #2f62d9; color: #fff; }
+.button.primary:hover { background: #2450b8; }
+.button.off { opacity: 0.5; pointer-events: none; }

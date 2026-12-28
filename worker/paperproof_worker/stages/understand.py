@@ -10,22 +10,19 @@ import hashlib
 import json
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import asdict
 from typing import Any
 
 import psycopg
 from psycopg.types.json import Jsonb
 from ulid import ULID
 
-from paperproof_worker import metrics
+from paperproof_worker import metrics, steps
 from paperproof_worker.blob import sha256_hex
 from paperproof_worker.classify.model import CLASSIFIER_VERSION
-from paperproof_worker.classify.segment import CERTAIN, classify_document
-from paperproof_worker.confidence import SCORER_VERSION, decide, load_scorer
+from paperproof_worker.confidence import SCORER_VERSION
 from paperproof_worker.errors import StageError
 from paperproof_worker.extract.llm_sections import LLMSections
-from paperproof_worker.extract.rules import RulesExtractor
-from paperproof_worker.extract.types import DOC_TYPES, Candidate, Evidence, Extraction
+from paperproof_worker.extract.types import DOC_TYPES
 from paperproof_worker.isolate import IsolationCrash, IsolationTimeout
 from paperproof_worker.llm import LLMError
 from paperproof_worker.llm.metered import MeteredClient
@@ -33,8 +30,8 @@ from paperproof_worker.qa.index import INDEX_VERSION
 from paperproof_worker.queue import Job, NextJob
 from paperproof_worker.redact import PROMPT_NOTE, redact_ir, restore_extraction
 from paperproof_worker.stages.base import StageContext, StageResult, doc_prefix, idempotency_key
-from paperproof_worker.validate import RULE_VERSION, Flag, validate
-from paperproof_worker.validate.injection import INJECTION_VERSION, suspicious_text
+from paperproof_worker.validate import RULE_VERSION
+from paperproof_worker.validate.injection import INJECTION_VERSION
 
 Cursor = psycopg.Cursor[dict[str, Any]]
 TIMEOUT_BASE_S, TIMEOUT_PER_PAGE_S = 60.0, 2.0
@@ -72,26 +69,7 @@ def isolated(ctx: StageContext, pages: int, fn: Callable[..., Any], *args: Any, 
         raise StageError("text_resource_limit", str(e), retryable=True, doc_status="failed_limits") from e
 
 
-def ir_part(ir: dict[str, Any], start: int, end: int) -> dict[str, Any]:
-    """The IR of one document in the file. Page numbers stay those of the file."""
-    pages = range(start, end + 1)
-    return {
-        **ir,
-        "pages": [p for p in ir["pages"] if p["page_no"] in pages],
-        "blocks": [b for b in ir["blocks"] if b["page_no"] in pages],
-        "tables": [t for t in ir["tables"] if any(n in pages for n in t["page_nos"])],
-    }
-
-
 # ---------------------------------------------------------------- classify
-
-
-def _classify(ir: dict[str, Any]) -> dict[str, Any]:
-    labels, parts = classify_document(ir)
-    return {
-        "labels": {n: (x.label, x.confidence) for n, x in labels.items()},
-        "parts": [asdict(p) for p in parts],
-    }
 
 
 def _short(*parts: str) -> str:
@@ -113,7 +91,7 @@ class ClassifyStage:
     def run(self, job: Job, ctx: StageContext) -> StageResult:
         ir_key, ir_sha = need(job, "ir_key", "ir_sha256")
         ir = read_json(ctx, ir_key, ir_sha)
-        found = isolated(ctx, len(ir["pages"]), _classify, ir)
+        found = isolated(ctx, len(ir["pages"]), steps.classify, ir)
         doc, tenant = str(job.document_id), job.tenant_id
         parts = [
             # The same input gives the same ids, so a re-delivered job does not orphan the next one.
@@ -175,31 +153,6 @@ class ClassifyStage:
 # ---------------------------------------------------------------- extract
 
 
-def _dump(ext: Extraction) -> dict[str, Any]:
-    return {
-        "doc_type": ext.doc_type,
-        "fields": {k: asdict(c) for k, c in ext.fields.items()},
-        "line_items": ext.line_items,
-        "info": ext.info,
-        "structure": ext.structure,
-    }
-
-
-def _load(d: dict[str, Any]) -> Extraction:
-    fields = {
-        k: Candidate(c["value"], c["status"], tuple(Evidence(**e) for e in c["evidence"]), c.get("origin"))
-        for k, c in d["fields"].items()
-    }
-    return Extraction(d["doc_type"], fields, d["line_items"], d["info"], d.get("structure", []))
-
-
-def _extract_rules(ir: dict[str, Any], parts: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    ex = RulesExtractor()
-    return {
-        p["id"]: _dump(ex.extract(ir_part(ir, p["page_start"], p["page_end"]), p["doc_type"])) for p in parts
-    }
-
-
 class ExtractStage:
     name = "extract"
     version = "1"
@@ -212,7 +165,7 @@ class ExtractStage:
         meter: MeteredClient | None = None
         over_budget: list[str] = []
         if ctx.proc.extractor == "rules":
-            results = isolated(ctx, len(ir["pages"]), _extract_rules, ir, todo)
+            results = isolated(ctx, len(ir["pages"]), steps.extract, ir, todo)
         else:
             meter = ctx.metered_llm()
             results, over_budget = _with_llm(job, ctx, meter, ir, todo)
@@ -247,12 +200,12 @@ def _with_llm(
     results: dict[str, Any] = {}
     over: list[str] = []
     for p in todo:
-        part, hidden = ir_part(ir, p["page_start"], p["page_end"]), {}
+        part, hidden = steps.ir_part(ir, p["page_start"], p["page_end"]), {}
         if redact:  # if this fails the job fails: nothing is sent unredacted
             part, hidden = isolated(ctx, len(part["pages"]), redact_ir, part, load_s=NAME_FINDER_LOAD_S)
         try:
             ext = ex.extract(part, p["doc_type"])
-            results[p["id"]] = _dump(restore_extraction(ext, hidden) if hidden else ext)
+            results[p["id"]] = steps.dump(restore_extraction(ext, hidden) if hidden else ext)
         except LLMError as e:
             if e.code == "budget_exceeded":
                 over.append(p["id"])  # a later, shorter document may still fit
@@ -293,37 +246,6 @@ def _log_calls(job: Job, meter: MeteredClient | None) -> Callable[[Cursor], None
 # ---------------------------------------------------------------- validate
 
 
-def _validate(ir: dict[str, Any], raw: dict[str, Any], parts: list[dict[str, Any]]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for p in parts:
-        flags: list[Flag] = []
-        if p["confidence"] < CERTAIN:
-            msg = f"read as {p['doc_type']} with confidence {p['confidence']:.2f}"
-            flags.append(Flag("DOC_TYPE_UNCERTAIN", "high", msg))
-        if p["id"] in raw["over_budget"]:
-            msg = "extraction stopped: the cost limit for this file would be exceeded"
-            flags.append(Flag("BUDGET_EXCEEDED", "high", msg))
-        part = ir_part(ir, p["page_start"], p["page_end"])
-        if talks := suspicious_text(part):
-            msg = "the document contains text that addresses a language model; check every value"
-            flags.append(Flag("SUSPICIOUS_TEXT", "high", msg, evidence=talks))
-        fields: dict[str, Any] = {}
-        structure: list[dict[str, Any]] = []
-        items: list[dict[str, Any]] = []
-        if r := raw["results"].get(p["id"]):
-            v = validate(_load(r), part)
-            fields, items = {k: asdict(f) for k, f in v.fields.items()}, v.line_items
-            flags += v.flags
-            structure = r.get("structure", [])
-        out[p["id"]] = {
-            "fields": fields,
-            "line_items": items,
-            "flags": [asdict(f) for f in flags],
-            "structure": structure,
-        }
-    return out
-
-
 class ValidateStage:
     name = "validate"
     version = "1"
@@ -334,7 +256,7 @@ class ValidateStage:
             job, "ir_key", "ir_sha256", "parts", "raw_key", "raw_sha256"
         )
         ir, raw = read_json(ctx, ir_key, ir_sha), read_json(ctx, raw_key, raw_sha)
-        results = isolated(ctx, len(ir["pages"]), _validate, ir, raw, parts)
+        results = isolated(ctx, len(ir["pages"]), steps.check, ir, raw, parts)
         versions = {
             "classifier": CLASSIFIER_VERSION,
             "validate": RULE_VERSION,
@@ -424,24 +346,6 @@ def _write_result(cur: Cursor, tenant: str, sub: str, r: dict[str, Any], version
 # ---------------------------------------------------------------- score and route
 
 
-def _score(
-    ir: dict[str, Any], validated: dict[str, Any], parts: list[dict[str, Any]], threshold: float | None
-) -> dict[str, Any]:
-    scorer = load_scorer()
-    out: dict[str, Any] = {}
-    for p in parts:
-        part_ir = ir_part(ir, p["page_start"], p["page_end"])
-        fields, sign_off = decide(
-            scorer, p["doc_type"], validated["results"][p["id"]], part_ir, validated["versions"], threshold
-        )
-        out[p["id"]] = {
-            "fields": [asdict(f) for f in fields],
-            "sign_off": sign_off,
-            "threshold": scorer.threshold(p["doc_type"], threshold),
-        }
-    return out
-
-
 class ScoreStage:
     """Confidence per field, then accept or ask a person. One job: routing is a comparison."""
 
@@ -454,7 +358,7 @@ class ScoreStage:
             job, "ir_key", "ir_sha256", "parts", "result_key", "result_sha256"
         )
         ir, validated = read_json(ctx, ir_key, ir_sha), read_json(ctx, key, sha)
-        results = isolated(ctx, len(ir["pages"]), _score, ir, validated, parts, ctx.review_threshold)
+        results = isolated(ctx, len(ir["pages"]), steps.score, ir, validated, parts, ctx.review_threshold)
         doc = str(job.document_id)
 
         def write(cur: Cursor) -> None:
