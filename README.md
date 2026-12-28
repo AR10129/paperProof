@@ -6,6 +6,8 @@ page, carries a calibrated confidence, and goes to a person when it needs one.**
 [**Live demo: try it with your own PDF**](https://ar10129.github.io/paperProof/) · [Evaluation report](evals/reports/m10-final/README.md) ·
 [Demo tour](demo/README.md) · [API](api/README.md)
 
+[![Watch the one-minute video of paperProof on YouTube](web/demo/video-card.webp)](https://youtu.be/di9D2ulXoPE)
+
 ![CI](https://github.com/AR10129/paperProof/actions/workflows/ci.yml/badge.svg)
 
 ## What it does

@@ -5,6 +5,7 @@ import { Bars, UNSEEN } from "./Results";
 import TryIt from "./TryIt";
 
 const REPO = "https://github.com/AR10129/paperProof";
+const VIDEO = "https://youtu.be/di9D2ulXoPE";
 
 /** Header of the public site, on the pages that are not the app. */
 export function SiteHeader({ view }: { view: string }) {
@@ -66,6 +67,20 @@ export default function Home({ section }: { section?: string }) {
           </p>
           <TryIt />
         </div>
+      </section>
+
+      <section className="wide split">
+        <div>
+          <h2>See it in one minute</h2>
+          <p>A quick tour with sound: drop in an invoice, check its values, and catch the one that does not add up.</p>
+          <p>
+            <a className="more" href={VIDEO} target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+          </p>
+        </div>
+        {/* A link and not a player: the page itself contacts no other service. */}
+        <a className="film" href={VIDEO} target="_blank" rel="noopener noreferrer">
+          <img src="video-card.webp" width={1280} height={720} loading="lazy" alt="Watch the one-minute video on YouTube" />
+        </a>
       </section>
 
       <section className="wide" id="how">

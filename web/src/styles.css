@@ -49,6 +49,8 @@ input, textarea, select { font: inherit; font-size: 0.95rem; padding: 0.5rem 0.7
 .wide { max-width: 1200px; margin: 0 auto; padding: 120px 28px 0; }
 .wide h2 { font-size: clamp(32px, 3.6vw, 48px); max-width: 14em; }
 .wide p { color: var(--mute); margin-top: 14px; max-width: 34em; }
+.film img { width: 100%; height: auto; border-radius: 20px; box-shadow: 0 30px 60px -30px #0d11174d; transition: transform 0.3s; }
+.film:hover img { transform: translateY(-4px); }
 .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 52px; }
 .three h3 { font-size: 1.2rem; letter-spacing: -0.02em; border-top: 1px solid var(--ink); padding-top: 18px; }
 .three p { margin-top: 8px; }
