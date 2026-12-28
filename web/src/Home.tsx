@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { warmUpDemo } from "./demo";
 import Flow from "./Flow";
 import { Bars, UNSEEN } from "./Results";
 import TryIt from "./TryIt";
@@ -43,6 +44,13 @@ export default function Home({ section }: { section?: string }) {
   useEffect(() => {
     if (section) document.getElementById(section)?.scrollIntoView();
   }, [section]);
+  // The engine is about 7 MB: most of the wait is over by the time somebody has a file ready.
+  useEffect(() => {
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (connection?.saveData) return; // then it is loaded when it is needed
+    const t = setTimeout(() => void warmUpDemo().catch(() => undefined), 500);
+    return () => clearTimeout(t);
+  }, []);
   return (
     <>
       <section className="hero">

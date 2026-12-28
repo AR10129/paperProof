@@ -1,35 +1,50 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { errorText } from "./api";
 import { tryFile, warmUpDemo } from "./demo";
 
 const STEPS = ["Read the pages", "Start the engine", "Extract and check"];
 
+/** The upload in progress. It is kept here because it goes on when the visitor opens another page. */
+interface Upload {
+  work: { step: number; note: string } | null;
+  error: string;
+}
+let upload: Upload = { work: null, error: "" };
+const boxes = new Set<() => void>(); // the upload boxes on the screen
+const set = (u: Upload) => {
+  upload = u;
+  boxes.forEach((changed) => changed());
+};
+const subscribe = (changed: () => void) => {
+  boxes.add(changed);
+  return () => void boxes.delete(changed);
+};
+const fail = (e: unknown) => set({ work: null, error: errorText(e) });
+
+async function start(file: File | undefined) {
+  if (!file || upload.work) return;
+  set({ work: { step: 0, note: file.name }, error: "" });
+  try {
+    const d = await tryFile(file, (step, note) => set({ work: { step, note }, error: "" }));
+    // Somebody who went on to another page stays there, and finds the file under Documents.
+    if (boxes.size > 0) location.hash = `#/document/${d.id}`;
+    set({ work: null, error: "" });
+  } catch (e) {
+    fail(e);
+  }
+}
+
+async function sample() {
+  const name = "sample-invoice.pdf";
+  const res = await fetch(name);
+  if (!res.ok) throw new Error("The sample could not be loaded.");
+  await start(new File([await res.blob()], name, { type: "application/pdf" }));
+}
+
 /** Public site: run the pipeline on a PDF of the visitor, in the browser. */
 export default function TryIt() {
-  const [work, setWork] = useState<{ step: number; note: string } | null>(null);
-  const [error, setError] = useState("");
+  const { work, error } = useSyncExternalStore(subscribe, () => upload);
   const [over, setOver] = useState(false);
-
-  async function start(file: File | undefined) {
-    if (!file || work) return;
-    setError("");
-    setWork({ step: 0, note: file.name });
-    try {
-      const d = await tryFile(file, (step, note) => setWork({ step, note }));
-      location.hash = `#/document/${d.id}`;
-    } catch (e) {
-      setError(errorText(e));
-    } finally {
-      setWork(null);
-    }
-  }
-
-  async function sample() {
-    const name = "sample-invoice.pdf";
-    const res = await fetch(name);
-    if (!res.ok) throw new Error("The sample could not be loaded.");
-    await start(new File([await res.blob()], name, { type: "application/pdf" }));
-  }
 
   // The engine is loaded as soon as somebody shows interest, so that it is there when the file is.
   const interest = () => void warmUpDemo().catch(() => undefined);
@@ -85,7 +100,7 @@ export default function TryIt() {
       ) : (
         <p className="note">
           Your file stays in your browser.{" "}
-          <button className="more" onClick={() => sample().catch((e) => setError(errorText(e)))}>
+          <button className="more" onClick={() => sample().catch(fail)}>
             Try a sample
           </button>
         </p>
