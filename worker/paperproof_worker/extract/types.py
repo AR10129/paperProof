@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 DOC_TYPES = ("invoice", "receipt", "contract")
-SCHEMA_VERSIONS = {"invoice": "v1", "receipt": "v1", "contract": "v2"}
+SCHEMA_VERSIONS = {"invoice": "v2", "receipt": "v1", "contract": "v2"}
 SCHEMAS = ", ".join(f"{k}.{v}" for k, v in sorted(SCHEMA_VERSIONS.items()))
 LINE_KEYS = ("description", "quantity", "unit_price", "amount")
 

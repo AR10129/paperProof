@@ -58,6 +58,7 @@
         "vendor_tax_id": {"type": "string"},
         "customer_name": {"type": "string"},
         "customer_address": {"type": "string"},
+        "advertiser_name": {"type": "string"},
         "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
         "subtotal": {"$ref": "#/$defs/money"},
         "tax_total": {"$ref": "#/$defs/money"},

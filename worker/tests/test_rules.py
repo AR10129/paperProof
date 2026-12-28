@@ -170,6 +170,87 @@ def test_broadcast_invoice() -> None:
     assert got["total_amount"] == "$4,850.00"
 
 
+def station_invoice(*changes: tuple[int, list[tuple[float, str]]]) -> dict[str, Any]:
+    """The usual invoice of a TV station: who is paid, the campaign and the billed agency side by side."""
+    rows: dict[int, list[tuple[float, str]]] = {
+        10: [(300, "INVOICE")],
+        30: [(100, "Remit Address:")],
+        42: [(100, "KXYZ"), (250, "DUPLICATE"), (550, "Invoice #"), (650, "2390072-1")],
+        54: [(100, "PO Box 41977"), (330, "Advertiser"), (430, "Pat Doe for Senate"), (550, "Invoice Date")],
+        66: [(100, "Boston, MA 02241"), (330, "Product"), (430, "Candidate 52"), (650, "02/23/20")],
+        78: [(100, "Main: (540) 555-0127"), (330, "Estimate Number"), (430, "1877")],
+        90: [(100, "Billing: (214) 555-0103"), (550, "Order #"), (650, "2390072")],
+        114: [(50, "Billing Address:")],
+        138: [(80, "Bluebird Media"), (330, "Sales Region"), (430, "National")],
+        150: [(80, "Attention: Accounts Payable")],
+        162: [(80, "100 Grand Avenue")],
+        174: [(80, "Denver, CO 80220")],
+        300: [(330, "Gross Total"), (550, "$730.00")],
+        312: [(330, "Agency Commission"), (550, "$109.50")],
+        324: [(330, "Net Amount Due"), (550, "$620.50")],
+        336: [(330, "Invoice Balance as of 03/01/20"), (550, "$0.00")],
+    }
+    return make_ir([(y, cells) for y, cells in sorted({**rows, **dict(changes)}.items())])
+
+
+def test_station_invoice() -> None:
+    got = found(station_invoice())
+    assert got["invoice_number"] == "2390072-1"
+    assert (got["vendor_name"], got["vendor_address"]) == ("KXYZ", "PO Box 41977, Boston, MA 02241")
+    assert (got["customer_name"], got["customer_address"]) == (
+        "Bluebird Media",
+        "100 Grand Avenue, Denver, CO 80220",
+    )
+    assert got["advertiser_name"] == "Pat Doe for Senate"
+    assert (got["total_amount"], got["amount_due"]) == ("$730.00", "$620.50")
+    assert "subtotal" not in got
+
+
+def test_net_total_after_a_commission_is_what_is_due() -> None:
+    net: tuple[int, list[tuple[float, str]]] = (324, [(330, "Net Total"), (550, "$620.50")])
+    got = found(station_invoice(net))
+    assert (got["amount_due"], "subtotal" in got) == ("$620.50", False)
+    # Without a commission it is the sum before tax.
+    got = found(station_invoice(net, (312, [(330, "VAT"), (550, "$109.50")])))
+    assert (got["subtotal"], "amount_due" in got) == ("$620.50", False)
+
+
+def test_invoice_number_when_the_order_has_one_too() -> None:
+    order_first = station_invoice(
+        (42, [(100, "KXYZ"), (550, "Order #"), (650, "2390072")]),
+        (90, [(550, "Invoice #"), (650, "2390072-1")]),
+    )
+    assert found(order_first)["invoice_number"] == "2390072-1"
+    bare = station_invoice((42, [(100, "KXYZ"), (550, "Invoice"), (650, "2390072-1")]))
+    assert found(bare)["invoice_number"] == "2390072-1"
+    title = make_ir(
+        [(10, [(50, "INVOICE"), (300, "28814 Leeds")]), (30, [(50, "Order #"), (120, "2390072")])]
+    )
+    assert found(title)["invoice_number"] == "2390072"
+
+
+def test_labels_beside_each_other_are_not_names() -> None:
+    got = found(
+        make_ir(
+            [
+                (10, [(50, "INVOICE")]),
+                (22, [(300, "Property"), (430, "KXYZ")]),
+                (34, [(50, "Terms: www.example.com/advertising")]),
+                (46, [(50, "KXYZ Television")]),
+                (90, [(100, "Advertiser"), (250, "Product"), (400, "Estimate Number")]),
+                (102, [(100, "Pat Doe for Senate"), (250, "CANDIDATE"), (400, "1196")]),
+            ]
+        )
+    )
+    assert (got["vendor_name"], got["advertiser_name"]) == ("KXYZ Television", "Pat Doe for Senate")
+
+
+def test_the_advertiser_is_the_customer_if_no_agency_is_billed() -> None:
+    got = found(station_invoice((114, []), (138, []), (150, []), (162, []), (174, [])))
+    assert (got["customer_name"], got["advertiser_name"]) == ("Pat Doe for Senate", "Pat Doe for Senate")
+    assert "customer_address" not in got  # the next rows of the form are not an address
+
+
 def test_bill_to_block_beside_invoice_details() -> None:
     got = found(
         make_ir(
@@ -368,7 +449,8 @@ def test_an_empty_buyer_row_does_not_hide_the_advertiser() -> None:
         ("Bloomberg 2020 (2961)", "Assembly", "", "Phila"),
     )
     page = _page(*(f"50:{a} | 200:{b}" if b else f"50:{a}" for a, b in zip(*rows, strict=True)))
-    assert RulesExtractor().extract(page, "invoice").fields["customer_name"].value == "Bloomberg 2020 (2961)"
+    got = found(page)
+    assert (got["advertiser_name"], got["customer_name"]) == ("Bloomberg 2020 (2961)", "Assembly")
 
 
 def test_spanish_and_french_labels_as_ocr_reads_them() -> None:

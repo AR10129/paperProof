@@ -65,7 +65,7 @@ def download(client: PoliteClient, manifest: dict[str, Any]) -> None:
 def ground_truth(r: dict[str, str]) -> dict[str, Any]:
     gt: dict[str, Any] = {"currency": "USD"}
     if adv := r.get("advertiser", "").strip():
-        gt["customer_name"] = adv
+        gt["advertiser_name"] = adv  # the customer is the agency, which is not labelled
     if amt := decimal_amount(r.get("gross_amount")):
         gt["total_amount"] = {"amount": amt, "currency": "USD"}
     extra: dict[str, Any] = {}

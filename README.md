@@ -37,7 +37,8 @@ done. Each is a job in Postgres (`SELECT … FOR UPDATE SKIP LOCKED`), retried w
 ## Results
 
 Extraction is done by rules and small linear models, on a CPU, without a language model. Numbers are field F1
-unless named otherwise; `test` was scored once per milestone with the rules frozen. The M4 baseline is the first
+unless named otherwise; `test` was scored once per milestone with the rules frozen, and not again after the fixes that
+followed M10's first holdout exam. The M4 baseline is the first
 working pipeline.
 
 | | M4 baseline | now |
@@ -54,10 +55,16 @@ working pipeline.
 | questions: right when answered · rightly refused | | 86.3% · 92.3% |
 | personal data hidden before a model (lines · names) | | 95.4% · 93.0% |
 | planted instructions that went unnoticed | | 0 of 714 |
-| `real_holdout` (owner-verified, unseen) | | not scored yet: 12 documents wait for a check |
+| `real_holdout`: 11 unseen broadcast invoices, checked by a person | | 54.6 |
+| the same after fixing what went wrong, on 12 *other* unseen ones | | **90.9** |
+
+**The two holdout exams.** The first showed that our rules misread the invoices of TV and radio stations: 54.6. We fixed
+that on other documents, froze the code and took a second exam on 12 invoices from stations not used before: 90.9, where the old
+rules get 47.9. All of them are one kind of document in much the same layout, so this says little about invoices in general.
+[Details and caveats](evals/reports/m10-final/README.md#the-two-holdout-exams).
 
 **No field is accepted without a person yet.** The bar is that at least 98% of accepted fields are right with 95%
-confidence; invoices reach 97.6%, contracts 95.3%, receipts 91.2%. So today every document goes to review, with the
+confidence; invoices reach 97.2%, contracts 95.3%, receipts 91.2%. So today every document goes to review, with the
 probable errors marked and sorted first. By source, the weakest is receipts from CORD (58.3) and broadcast invoices
 from DeepForm (73.3); the strongest are synthetic invoices (89.4) and CUAD contracts (85.2).
 

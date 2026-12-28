@@ -12,6 +12,7 @@ TEXT_FIELDS = frozenset(
         "vendor_address",
         "customer_name",
         "customer_address",
+        "advertiser_name",
         "payment_terms",
         "merchant_name",
         "merchant_address",

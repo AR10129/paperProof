@@ -7,6 +7,10 @@ contain personal data and UCSF documents may be copyrighted by their creators.
 
 **Do not open these files during prompt iteration or error analysis.**
 
+**Used so far:** 24 FCC documents were pre-labelled (`gemini-4-hydrogen`), 23 invoices checked by the owner and scored, one
+is not an invoice. The results are in [the final report](../../evals/reports/m10-final/README.md#the-two-holdout-exams).
+Those 23 are used up; the others are still unseen.
+
 ## Sources
 
 | Source | What | Access | Separation from dev/test |
@@ -39,7 +43,7 @@ metadata (station or collection, file name, folder), publication date and terms.
    `manifest.json`, including its composition.
 4. `ppdata holdout prelabel` runs the Gemini pre-labeler: a different model family from the
    pipeline's (ADR-0007), JSON-schema output, an evidence quote and page number per field, the
-   model version recorded, and responses cached. **Not run yet: it needs `GEMINI_API_KEY`.**
+   model version recorded, and responses cached. `--only FILE` limits it to chosen documents.
 5. Auto-verify checks four things: the quote must match the IR text of the cited page
    (OCR-tolerant, ≥ 90), the value must appear in its quote, dates must parse, and invoice
    arithmetic must hold (±0.01). It also compares against an optional second labeler. Any

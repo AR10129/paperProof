@@ -1,7 +1,7 @@
 # M10: final report
 
-Everything here was measured with what is in this repository: `rules.v7`, `validate.v3`, `clauses.v2`,
-`confidence.v1` (`features.v2`), no language model, a laptop CPU. Percent, field F1 unless said otherwise.
+Measured without a language model, on a laptop CPU. The repository now holds `rules.v8`, `validate.v3`, `clauses.v2` and
+`confidence.v1` (`features.v2`); the `test` numbers are from earlier rules (see [After `test`](#after-test-rulesv7-rulesv8)). Percent, field F1 unless said otherwise.
 Each number links to the milestone report that measured it.
 
 ## The numbers
@@ -13,17 +13,16 @@ Each number links to the milestone report that measured it.
 | contracts, `test/contracts` (55): fields · clauses | | 80.1 · 69.6 | [M6](../m6-contracts/README.md) |
 | real invoices and receipts in `test/small` (24) | 57.4 | 74.1 | [M5](../m5-invoices-receipts/README.md) |
 | `test_unseen_layout/small`, 20 invoices of templates never seen | 70.0 | 93.0 | [M5](../m5-invoices-receipts/README.md) |
-| `real_holdout`, owner-verified | | not scored yet | below |
+| `real_holdout`, first exam: 11 broadcast invoices, `rules.v7` | | 54.6 | [below](#the-two-holdout-exams) |
+| `real_holdout`, second exam: 12 others, after the fixes, `rules.v8` | | 90.9 | [below](#the-two-holdout-exams) |
 
-**`real_holdout`.** Not scored yet. 12 recent FCC documents (11 invoices, 1 other) are pre-labelled by a model of
-another family and wait for the owner to check them; only checked labels count (`data/real_holdout/README.md`).
-When they are checked they will be scored once, with the rules as they are, and reported as a result on only 12
-documents. Until then, the best guide to real documents is the 74.1 F1 on the 24 real invoices and receipts in
-`test/small`.
+**`real_holdout`: 54.6, then 90.9.** Recent invoices of US TV and radio stations, never used for development, checked by
+the owner. Two exams, each scored once; see [below](#the-two-holdout-exams). They are one kind of document, so 90.9 is
+not a number for invoices in general.
 
 Field confidence ([M7](../m7-confidence-review/README.md)): ECE 3.4 on `test/small`, 4.6 on `test/contracts`, 5.2
 on unseen layouts; for receipts alone 15.8 on only 56 fields. No type reaches the bar for accepting a field without
-a person (98% right, shown by the lower end of a 95% interval): best on `dev` were invoices 97.6, contracts 95.3,
+a person (98% right, shown by the lower end of a 95% interval): best on `dev` were invoices 97.2, contracts 95.3,
 receipts 91.2. **Review rate 100%, straight-through 0%.**
 
 Questions ([M8](../m8-questions/README.md)): of the given answers 86.3% right; of the unanswerable questions 92.3%
@@ -33,7 +32,58 @@ Privacy and security ([M9](../m9-privacy-security/README.md)): the redactor hide
 data and 93.0% of names. Of 714 instructions planted in documents, none went unnoticed; of 264 planted wrong values,
 108 were taken without a flag (as an invoice would be with a wrong value printed on it).
 
-## After `test`: `rules.v7`, `validate.v3`
+## The two holdout exams
+
+The first exam scored badly. The mistakes were then fixed, and a second exam was taken on new documents.
+
+| | first exam | second exam |
+|---|--:|--:|
+| documents | 11 invoices, 11 stations | 12 invoices, 12 other stations |
+| rules | `rules.v7` | `rules.v8` |
+| values right | 59 of 112 | 120 of 135 |
+| **F1** | **54.6** | **90.9** |
+| the same without `advertiser_name`, a new field | 54.6 | 90.8 |
+| `rules.v7` on the same documents, for comparison | 54.6 | 47.9 |
+| a value where the page has none | 18.9% | 0% |
+| fields with confidence above 0.9: mean confidence · right | 97.0 · 66.4 | 96.6 · 94.1 |
+
+| values right | first exam | second exam |
+|---|--:|--:|
+| customer name · address | 1 · 1 of 11 | 12 · 12 of 12 |
+| amount due | 1 of 11 | 10 of 12 |
+| invoice number | 6 of 11 | 11 of 12 |
+| vendor name · address | 7 · 2 of 11 | 10 · 9 of 12 |
+| total amount | 11 of 11 | 11 of 12 |
+| advertiser | not a field yet | 11 of 12 |
+
+**What was wrong in the first exam.** "Net Amount Due" was read as the subtotal, which made two mistakes on 10 of the 11
+invoices. The advertiser was taken for the customer, although an agency is billed. Phone numbers ran into the vendor's
+address, and the number of the order was taken for that of the invoice.
+
+**How it was fixed.** On `dev` only, where 16 older invoices have the same layout. On 15 more `dev` invoices, parsed
+after the rules were written and compared with the text of the page by whoever wrote the rules, not independently, 98 of 105 values were right at the first
+try (`rules.v7`: 36). The code was then frozen and the second exam chosen by a fixed rule: the first invoice of each
+station not used before, up to 10 pages, in the random order drawn on 2026-12-11.
+
+**What is still wrong in the second exam** (15 values): four are in a file that holds two invoices and was scored
+against the first (without it F1 is 93.4); three are on an invoice with a tax below the net amount; the others are single mistakes.
+
+**How far to trust it.**
+
+- One kind of document, mostly printed by the same billing software, and the layout the rules were fixed for.
+- 23 documents. Results on so few can move by several points by chance.
+- The labels are pre-labels of a Gemini model, checked by the owner. In the first exam 15 of 115 were corrected or
+  removed. In the second none of 138 were, after the instructions of the pre-labeller were made clearer; mistakes that were
+  overlooked would count as truth.
+- 15 documents were chosen for the second exam. A daily limit of the pre-labeller stopped after 12, and it was decided
+  to go on with those before anything was scored.
+- What the labels mean: `total_amount` is the gross total, `amount_due` the net after the agency's commission,
+  `customer_name` the billed agency. This was settled while the first exam was being labelled; the rules had been
+  written for the advertiser as customer, so part of the first result is this difference. Line items were not checked.
+
+Both sets are used up: from now on they can show mistakes, not measure progress.
+
+## After `test`: `rules.v7`, `rules.v8`
 
 The made-up demo invoices showed two bugs, after every `test` run had been spent:
 
@@ -41,10 +91,19 @@ The made-up demo invoices showed two bugs, after every `test` run had been spent
 - a total printed in a table was flagged `UNGROUNDED` ("evidence does not contain the value") because the table
   cells are joined with " | " and the quote is not.
 
-Both are fixed, with a test each. On `dev/small` and `dev/ci` not one value changed (F1 90.7 and 92.6 before and
-after), so the `test` numbers above stand for these rules too. **`test` was not run again.** The confidence model
-was refitted on `dev` for the new rule version: right fields 85.0, 84.1, 73.5 for invoices, contracts, receipts as
-before; ECE on `dev` 2.5, 3.7, 6.8.
+Both are fixed in `rules.v7` and `validate.v3`, with a test each. On `dev/small` and `dev/ci` not one value changed (F1 90.7 and 92.6 before and
+after), so the `test` numbers above should hold for these rules too.
+
+`rules.v8` holds the fixes made after the first holdout exam. Of the 2,501 scored invoice and receipt values of `dev/small` and
+`dev/calibration`, two changed, both closer to the label; F1 on `dev/small` and `dev/ci` is still 90.7 and 92.6. The invoice schema is now
+`invoice.v2`, with `advertiser_name`, and DeepForm's labels, which name the advertiser, count for that field.
+
+**`test` was not run again** for either version. The confidence model was refitted on `dev` for each: with `rules.v8`,
+85.1, 84.1 and 73.5% of the fields of invoices, contracts and receipts are right, ECE 1.7, 3.7 and 6.8.
+
+A test that failed now and then led to a real bug: with a language model and hiding of personal data both on, the first
+document had to wait for the name finder to load, and on a slow machine it could run into a time limit and fail for
+good. Loading now has its own time.
 
 ## Cost and speed
 
@@ -76,6 +135,8 @@ More workers parse more pages at once, as long as there is memory for them.
 - **Contracts.** A clause in unusual words is missed about a third of the time (clause F1 69.6). Seen in the demo: a
   liability cap read as uncapped (confidence 0.61) and a non-compete in an NDA not found.
 - **Line items** (row F1 71.2 on `test/small`).
+- **Broadcast invoices**: a tax below the net amount is missed, a file with two invoices gives one answer when it is
+  scored as one document, and the Ask page does not know the new field `advertiser_name`.
 - **English only.** Other languages stop with `failed_unsupported_language`.
 - **Planted wrong values** are not found unless the arithmetic or a date check catches them.
 - **Questions**: a third of the answerable questions get no right answer (66.9% right overall); an answer is always
@@ -86,7 +147,7 @@ More workers parse more pages at once, as long as there is memory for them.
 ## Edge cases
 
 Each of the 48 edge cases in our register now has a test, or is an accepted risk with its reason (one: documents in a
-model's training data; no hosted model was scored on the holdout). Added in M10: many uploads at once (load test),
+model's training data; no language model was scored on the holdout). Added in M10: many uploads at once (load test),
 a worker that dies or a queue that stops (alerts `WorkerDied`, `QueueNotMoving`, `JobsFailing`; stuck jobs were
 already requeued since M1), spending on models (alert `SpendingOnModels`, cost on the dashboard), and spreadsheet
 formulas in exported values (a CSV cell that starts with `= + - @` gets a `'` in front).

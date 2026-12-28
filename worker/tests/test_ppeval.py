@@ -30,9 +30,11 @@ def by_name(source: str, gt: dict[str, Any], e: Extraction | None) -> dict[str, 
 
 def test_only_labelled_fields_count() -> None:
     """Deepform does not label the invoice date, so finding one is neither right nor wrong."""
-    gt = {"currency": "USD", "customer_name": "Civic Nebraska", "total_amount": {"amount": "360.00"}}
-    got = by_name("deepform", gt, ext(customer_name="Civic Nebraska", total_amount="$360", invoice_date="x"))
-    assert {k: v.match for k, v in got.items()} == {"customer_name": "exact", "total_amount": "exact"}
+    gt = {"currency": "USD", "advertiser_name": "Civic Nebraska", "total_amount": {"amount": "360.00"}}
+    got = by_name(
+        "deepform", gt, ext(advertiser_name="Civic Nebraska", total_amount="$360", invoice_date="x")
+    )
+    assert {k: v.match for k, v in got.items()} == {"advertiser_name": "exact", "total_amount": "exact"}
 
 
 def test_match_kinds() -> None:

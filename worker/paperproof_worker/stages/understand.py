@@ -38,6 +38,9 @@ from paperproof_worker.validate.injection import INJECTION_VERSION, suspicious_t
 
 Cursor = psycopg.Cursor[dict[str, Any]]
 TIMEOUT_BASE_S, TIMEOUT_PER_PAGE_S = 60.0, 2.0
+# The first redaction in a child loads the name finder: 26 s on an idle laptop, over a minute on a busy
+# one. That says nothing about the document, which would fail for good.
+NAME_FINDER_LOAD_S = 240.0
 
 
 def need(job: Job, *keys: str) -> list[Any]:
@@ -60,9 +63,9 @@ def read_json(ctx: StageContext, key: str, sha: str) -> dict[str, Any]:
     return data
 
 
-def isolated(ctx: StageContext, pages: int, fn: Callable[..., Any], *args: Any) -> Any:
+def isolated(ctx: StageContext, pages: int, fn: Callable[..., Any], *args: Any, load_s: float = 0) -> Any:
     try:
-        return ctx.isolated.run(fn, *args, timeout_s=TIMEOUT_BASE_S + TIMEOUT_PER_PAGE_S * pages)
+        return ctx.isolated.run(fn, *args, timeout_s=TIMEOUT_BASE_S + load_s + TIMEOUT_PER_PAGE_S * pages)
     except IsolationTimeout as e:
         raise StageError("text_timeout", str(e), retryable=False, doc_status="failed_limits") from e
     except IsolationCrash as e:
@@ -246,7 +249,7 @@ def _with_llm(
     for p in todo:
         part, hidden = ir_part(ir, p["page_start"], p["page_end"]), {}
         if redact:  # if this fails the job fails: nothing is sent unredacted
-            part, hidden = isolated(ctx, len(part["pages"]), redact_ir, part)
+            part, hidden = isolated(ctx, len(part["pages"]), redact_ir, part, load_s=NAME_FINDER_LOAD_S)
         try:
             ext = ex.extract(part, p["doc_type"])
             results[p["id"]] = _dump(restore_extraction(ext, hidden) if hidden else ext)

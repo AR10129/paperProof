@@ -32,7 +32,7 @@ SCORED: dict[str, frozenset[str]] = {
     "cord": frozenset({"subtotal", "tax_total", "total_amount", "line_items"}),
     "sroie": frozenset({"merchant_name", "merchant_address", "date", "total_amount"}),
     # Currency is assumed by the converter (all USD), not annotated.
-    "deepform": frozenset({"customer_name", "total_amount"}),
+    "deepform": frozenset({"advertiser_name", "total_amount"}),
     "cuad": frozenset(
         {"title", "parties", "governing_law", "effective_date", "expiration_date", "renewal_notice_days"}
     ),

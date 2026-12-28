@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from pathlib import Path
 from typing import Any
 
 from ppdata import cases, paths
@@ -101,7 +102,11 @@ def cmd_prelabel(a: argparse.Namespace) -> int:
     load_dotenv()
     labeler = get_labeler(a.labeler, a.model)
     second = get_labeler(a.second) if a.second else None
-    print(json.dumps(prelabel(_manifest_docs(include_reserve=a.include_reserve), labeler, second), indent=1))
+    docs = _manifest_docs(include_reserve=a.include_reserve)
+    if a.only:
+        wanted = json.loads(Path(a.only).read_text(encoding="utf-8"))["cand_ids"]
+        docs = [d for d in docs if d["cand_id"] in wanted]
+    print(json.dumps(prelabel(docs, labeler, second), indent=1))
     return 0
 
 
@@ -159,6 +164,7 @@ def register(sub: Any) -> None:
     p.add_argument("--model", help="override PP_PRELABEL_MODEL")
     p.add_argument("--second", choices=["gemini", "fake"], help="optional second labeler for disagreement")
     p.add_argument("--include-reserve", action="store_true")
+    p.add_argument("--only", help='JSON file with {"cand_ids": [...]}: only these documents')
     p.set_defaults(fn=cmd_prelabel)
 
     lb = hs.add_parser("label", help="owner verification tool on 127.0.0.1")
