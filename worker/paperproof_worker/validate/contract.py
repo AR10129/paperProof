@@ -1,4 +1,4 @@
-"""Risk flags of a contract (PIPELINE_CONTRACTS §7, ADR-0023). Each one points at the text it is about."""
+"""Risk flags of a contract. Each one points at the text it is about."""
 
 from __future__ import annotations
 

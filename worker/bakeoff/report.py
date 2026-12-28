@@ -58,7 +58,7 @@ def _fmt(x: float | None, pct: bool = False) -> str:
 def write_report(out: Path) -> Path:
     sums = [summarize(json.loads(p.read_text(encoding="utf-8"))) for p in sorted(out.glob("results-*.json"))]
     lines = [
-        "# M2 parser bake-off",
+        "# Parser bake-off",
         "",
         "50 synthetic documents with exact ground truth (worker/bakeoff/corpus.py); shared preflight.",
         "CER/WER: % edit distance (lower is better). BoW F1, table adjacency F1: % (higher is better).",

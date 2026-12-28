@@ -1,4 +1,4 @@
-"""index and qa: the side jobs that make documents searchable and answer questions (ADR-0025).
+"""index and qa: the side jobs that make documents searchable and answer questions.
 
 Neither is a step of a document. Both run in a worker of their own, so a question does not wait
 behind a file that takes minutes to read.

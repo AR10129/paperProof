@@ -1,7 +1,7 @@
 """Hides personal data before a text leaves for a language model, and puts it back in the answer.
 
 Each value becomes a placeholder such as [PERSON_1]. The table that says which value it stands for
-stays in memory for one document and is never stored (ADR-0013, as built). Detection runs on hostile
+stays in memory for one document and is never stored. Detection runs on hostile
 text, so callers run `redact` in the isolated child.
 
 A value hidden by mistake is put back later, so it costs little. A value missed has left the building.

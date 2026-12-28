@@ -1,4 +1,4 @@
-"""Confidence: the signals, the model, the threshold (ADR-0009)."""
+"""Confidence: the signals, the model, the threshold."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def test_every_row_has_the_features_of_its_kind():
 
 
 def test_ocr_confidence_is_that_of_the_words_under_the_box():
-    """EDGE_CASES #11: one badly read word counts, a smudge elsewhere on the line does not."""
+    """One badly read word counts, a smudge elsewhere on the line does not."""
     b = block(1, "Total 72.00 smudge", conf=0.9)
     b["spans"] = [
         {"bbox": [0, 20, 30, 30], "conf": 0.99},
@@ -241,7 +241,7 @@ def test_a_fitted_model_is_calibrated_on_new_documents():
     ok = np.array([float(bool(r.ok)) for r in new])
     assert fit.ece(conf, ok) < 0.06
     assert ok[conf >= limit].mean() > 0.97
-    # EDGE_CASES #11: worse OCR, lower confidence.
+    # Worse OCR, lower confidence.
     by_q = sorted(new, key=lambda r: r.features["ocr_min"])
     assert s.confidence("invoice", by_q[0]) < s.confidence("invoice", by_q[-1])  # type: ignore[operator,arg-type]
 

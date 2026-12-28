@@ -1,3 +1,3 @@
-"""paperProof evaluation data tooling (ADR-0020)."""
+"""paperProof evaluation data tooling."""
 
 __version__ = "0.3.0"

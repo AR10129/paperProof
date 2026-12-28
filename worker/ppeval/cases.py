@@ -26,7 +26,7 @@ EXTRACTION_TYPE = {
 # Long documents are left out of the subsets: parsing is CPU-only on the development machine.
 # Every report states this cap, because it makes contracts look easier than they are.
 MAX_PAGES = 10
-# Real contracts are long: the contract subsets allow more, and nothing else (EDGE_CASES #17).
+# Real contracts are long: the contract subsets allow more, and nothing else.
 SUBSET_MAX_PAGES = {"contracts": 60, "calibration": 20}
 QUOTAS: dict[str, dict[str, dict[str, int]]] = {
     "dev": {
@@ -37,7 +37,7 @@ QUOTAS: dict[str, dict[str, dict[str, int]]] = {
         "medium": {"cord": 35, "sroie": 35, "deepform": 35, "synthetic": 45, "cuad": 25, "kleister_nda": 25},
         "contracts": {"cuad": 24, "kleister_nda": 8},
         # Confidence is fitted here, on the documents that are in none of the subsets above: the
-        # rules were written while looking at those, so they are right there more often (ADR-0009).
+        # rules were written while looking at those, so they are right there more often.
         "calibration": {
             "cord": 90,
             "sroie": 90,

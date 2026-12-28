@@ -1,4 +1,4 @@
-"""Questions with known answers, asked of the real index and the real models (EVAL_PLAN §3).
+"""Questions with known answers, asked of the real index and the real models.
 
 Contracts: CUAD says for each of its categories which text answers it, or that nothing does.
 Invoices and receipts: the labelled fields. Wordings are in evals/qa/questions.v2.json.

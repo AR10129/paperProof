@@ -1,4 +1,4 @@
-"""Stage contract (docs/PIPELINE_CONTRACTS.md).
+"""Stage contract.
 
 A stage's run() reads its inputs, may write objects under deterministic keys,
 and returns a StageResult. It never writes to Postgres itself: the runner

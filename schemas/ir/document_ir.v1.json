@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://paperproof.dev/schemas/ir/document_ir.v1.json",
   "title": "DocumentIR",
-  "description": "Canonical parse output (ARCHITECTURE §4). Everything after parse reads only this. Coordinates are PDF points in the upright (display) space of the normalized PDF, origin top-left, [x0, y0, x1, y1].",
+  "description": "Canonical parse output. Everything after parse reads only this. Coordinates are PDF points in the upright (display) space of the normalized PDF, origin top-left, [x0, y0, x1, y1].",
   "type": "object",
   "additionalProperties": false,
   "required": [

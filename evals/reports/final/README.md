@@ -1,37 +1,37 @@
-# M10: final report
+# Final report
 
 Measured without a language model, on a laptop CPU. The repository now holds `rules.v9`, `validate.v4`, `clauses.v2` and
 `confidence.v1` (`features.v2`); the `test` numbers are from earlier rules (see [After `test`](#after-test-rulesv7-to-rulesv9)). Percent, field F1 unless said otherwise.
-Each number links to the milestone report that measured it.
+Each number links to the report that measured it.
 
 ## The numbers
 
-| slice | M4 baseline | final | from |
+| slice | baseline | final | from |
 |---|--:|--:|---|
-| `test/small`, 50 documents of all three types | 64.3 | 84.5 | [M6](../m6-contracts/README.md) |
-| invoices · receipts | | 88.0 · 74.4 | [M6](../m6-contracts/README.md) |
-| contracts, `test/contracts` (55): fields · clauses | | 80.1 · 69.6 | [M6](../m6-contracts/README.md) |
-| real invoices and receipts in `test/small` (24) | 57.4 | 74.1 | [M5](../m5-invoices-receipts/README.md) |
-| `test_unseen_layout/small`, 20 invoices of templates never seen | 70.0 | 93.0 | [M5](../m5-invoices-receipts/README.md) |
+| `test/small`, 50 documents of all three types | 64.3 | 84.5 | [contracts](../contracts/README.md) |
+| invoices · receipts | | 88.0 · 74.4 | [contracts](../contracts/README.md) |
+| contracts, `test/contracts` (55): fields · clauses | | 80.1 · 69.6 | [contracts](../contracts/README.md) |
+| real invoices and receipts in `test/small` (24) | 57.4 | 74.1 | [invoices, receipts](../invoices-receipts/README.md) |
+| `test_unseen_layout/small`, 20 invoices of templates never seen | 70.0 | 93.0 | [invoices, receipts](../invoices-receipts/README.md) |
 | `real_holdout`, first exam: 11 broadcast invoices, `rules.v7` | | 54.6 | [below](#the-two-holdout-exams) |
 | `real_holdout`, second exam: 12 others, after the fixes, `rules.v8` | | 90.9 | [below](#the-two-holdout-exams) |
 
 **`real_holdout`: 54.6, then 90.9.** Recent invoices of US TV and radio stations, never used for development, checked by
-the owner. Two exams, each scored once; see [below](#the-two-holdout-exams). They are one kind of document, so 90.9 is
+hand. Two exams, each scored once; see [below](#the-two-holdout-exams). They are one kind of document, so 90.9 is
 not a number for invoices in general.
 
-Field confidence ([M7](../m7-confidence-review/README.md)): ECE 3.4 on `test/small`, 4.6 on `test/contracts`, 5.2
+Field confidence ([report](../confidence-review/README.md)): ECE 3.4 on `test/small`, 4.6 on `test/contracts`, 5.2
 on unseen layouts; for receipts alone 15.8 on only 56 fields. No type reaches the bar for accepting a field without
 a person (98% right, shown by the lower end of a 95% interval): best on `dev` were invoices 97.2, contracts 95.3,
 receipts 91.2. **Review rate 100%, straight-through 0%.**
 
-Questions ([M8](../m8-questions/README.md)): of the given answers 86.3% right; of the unanswerable questions 92.3%
+Questions ([report](../questions/README.md)): of the given answers 86.3% right; of the unanswerable questions 92.3%
 refused; 66.9% of all questions answered right. These are for `fields.v2`. `fields.v3`, made afterwards, also knows
 the advertiser. Of the 1,260 `dev` questions it treats 19 differently, all invoice questions about the vendor or customer, and
 all 19 now go to the right field. On 15 `dev` broadcast invoices "Who is the advertiser?" was answered in full on 11, cut
 short on one and not found on three; before, the question was taken for one about the vendor.
 
-Privacy and security ([M9](../m9-privacy-security/README.md)): the redactor hides 95.4% of the lines with personal
+Privacy and security ([report](../privacy-security/README.md)): the redactor hides 95.4% of the lines with personal
 data and 93.0% of names. Of 714 instructions planted in documents, none went unnoticed; of 264 planted wrong values,
 108 were taken without a flag (as an invoice would be with a wrong value printed on it).
 
@@ -78,7 +78,7 @@ documents are no longer unseen.
 
 - One kind of document, mostly printed by the same billing software, and the layout the rules were fixed for.
 - 23 documents. Results on so few can move by several points by chance.
-- The labels are pre-labels of a Gemini model, checked by the owner. In the first exam 15 of 115 were corrected or
+- The labels are pre-labels of a Gemini model, checked by hand. In the first exam 15 of 115 were corrected or
   removed. In the second none of 138 were, after the instructions of the pre-labeller were made clearer; mistakes that were
   overlooked would count as truth.
 - 15 documents were chosen for the second exam. A daily limit of the pre-labeller stopped after 12, and it was decided
@@ -133,7 +133,7 @@ simply queue: time to result is how long the queue is, not how long a document t
 More workers (about 1.5 GB each) would shorten the queue; a single 10-page document still takes over a minute, since its pages are parsed one after another.
 
 Parsing is nearly all the time: Docling took 10 s a page on average (p95 16 s, peak memory 1.5 GB) on the
-50 generated documents of the [parser bake-off](../m2-parser-bakeoff/REPORT.md); extraction takes milliseconds.
+50 generated documents of the [parser bake-off](../parser-bakeoff/REPORT.md); extraction takes milliseconds.
 More workers parse more pages at once, as long as there is memory for them.
 
 ## Known limitations
@@ -157,10 +157,10 @@ More workers parse more pages at once, as long as there is memory for them.
 
 ## Edge cases
 
-Each of the 48 edge cases in our register now has a test, or is an accepted risk with its reason (one: documents in a
-model's training data; no language model was scored on the holdout). Added in M10: many uploads at once (load test),
-a worker that dies or a queue that stops (alerts `WorkerDied`, `QueueNotMoving`, `JobsFailing`; stuck jobs were
-already requeued since M1), spending on models (alert `SpendingOnModels`, cost on the dashboard), and spreadsheet
+The edge cases we listed each have a test, except one accepted risk: documents in a
+model's training data (no language model was scored on the holdout). Among them: many uploads at once (load test),
+a worker that dies or a queue that stops (alerts `WorkerDied`, `QueueNotMoving`, `JobsFailing`; stuck jobs are
+requeued), spending on models (alert `SpendingOnModels`, cost on the dashboard), and spreadsheet
 formulas in exported values (a CSV cell that starts with `= + - @` gets a `'` in front).
 
 ## What next

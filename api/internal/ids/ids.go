@@ -1,4 +1,4 @@
-// Package ids generates prefixed ULIDs (ADR-0012), e.g. "doc_01JF...".
+// Package ids generates prefixed ULIDs, e.g. "doc_01JF...".
 package ids
 
 import (

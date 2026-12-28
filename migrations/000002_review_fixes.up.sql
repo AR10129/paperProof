@@ -1,4 +1,4 @@
--- M1 review fixes.
+-- Hardening of the first schema.
 --
 -- 1. SECURITY DEFINER functions: pin search_path with pg_temp LAST and
 --    schema-qualify every table, so a caller's temp tables can never shadow

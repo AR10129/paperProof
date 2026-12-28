@@ -1,4 +1,4 @@
-"""Per-field scoring (EVAL_PLAN.md §3).
+"""Per-field scoring.
 
 Ground truth is not equally complete everywhere: Deepform labels only the advertiser and the
 gross amount, so an invoice date found there is neither right nor wrong. SCORED lists, per
@@ -333,7 +333,7 @@ def score_document(
             w = str(w) if isinstance(w, int) else w
             want = w["amount"] if isinstance(w, dict) else w
             text = raw.strip() if isinstance(raw, str) else ""
-            # A bare "$" is a correct reading that names no currency (ADR-0011): an abstention.
+            # A bare "$" is a correct reading that names no currency: an abstention.
             claim = None if not text or (name == "currency" and text == "$") else text
             fs = score_field(name, want, canonical(name, claim, dayfirst), claim)
         fs.raw = raw

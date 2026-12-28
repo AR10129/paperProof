@@ -1,4 +1,4 @@
-"""Candidate manifest shared by the holdout scrapers (spec §5.3)."""
+"""Candidate manifest shared by the holdout scrapers."""
 
 from __future__ import annotations
 

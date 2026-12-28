@@ -1,4 +1,4 @@
-# M9: privacy and security
+# Privacy and security
 
 Redaction `presidio.v2`, detector `injection.v1`, rules `rules.v6`. Percent.
 

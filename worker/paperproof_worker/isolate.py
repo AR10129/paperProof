@@ -1,6 +1,6 @@
 """Run untrusted-document work in a child process with resource limits.
 
-PIPELINE_CONTRACTS: parsing runs in a subprocess with RLIMIT_AS and a timeout.
+Parsing runs in a subprocess with RLIMIT_AS and a timeout.
 The child only sees files in a scratch dir (no S3, no DB, no sockets: lockdown.py); the parent moves bytes.
 One long-lived child keeps parser models warm; it is recycled after
 `max_tasks` jobs, and killed and replaced on timeout or crash.

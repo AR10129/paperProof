@@ -8,7 +8,7 @@ import numpy as np
 
 from ppeval.score import CORRECT
 
-# Largest allowed drop, in points of 100 (EVAL_PLAN.md §4). ECE and injection join in M7 and M9.
+# Largest allowed drop, in points of 100.
 TOLERANCE = {"f1": 1.5, "row_f1": 1.5, "clause_f1": 1.5, "hallucination_rate": 0.5}
 BOOTSTRAP = 2000
 

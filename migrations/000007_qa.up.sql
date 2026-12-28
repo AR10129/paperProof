@@ -1,4 +1,4 @@
--- M8: searchable passages and questions (ADR-0010, ADR-0025).
+-- Searchable passages and questions.
 
 CREATE EXTENSION IF NOT EXISTS vector;
 

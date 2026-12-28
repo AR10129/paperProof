@@ -1,4 +1,4 @@
-"""Pre-labeler interface (ADR-0007: a non-Anthropic model labels the holdout; ADR-0020).
+"""Pre-labeler interface (the labels come from another model family than the pipeline's).
 
 A labeler gets the document (PDF bytes) plus the pipeline IR's page texts and returns field
 values, each with a verbatim evidence quote and page number. Responses are cached by request

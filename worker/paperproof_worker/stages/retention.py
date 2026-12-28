@@ -1,4 +1,4 @@
-"""Removes the files and then the text of a deleted document (ADR-0026).
+"""Removes the files and then the text of a deleted document.
 
 `delete_document` in the database hid it already and stopped its queued jobs. This job can be
 repeated at any point: files first, then the rows, in the transaction that completes the job.
@@ -44,7 +44,7 @@ class RetentionStage:
         own = f"tenant/{job.tenant_id}/"
         try:
             keys = ctx.blob.list(f"{own}documents/{doc}/")
-            # Before M9 files were stored by content, so a later upload may use the same one.
+            # Older files were stored by content, so a later upload may use the same one.
             if raw.startswith(own) and raw not in keys and not row["shared"]:
                 keys.append(raw)
             for k in keys:

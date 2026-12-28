@@ -1,6 +1,6 @@
 """Baseline parser: PyMuPDF (native text + table finder) + Tesseract OCR + rules.
 
-The bake-off alternative to Docling (ADR-0005). Deterministic, light (no ML
+The bake-off alternative to Docling. Deterministic, light (no ML
 models beyond Tesseract). Ruled tables in images come from OpenCV line
 morphology (raster_tables); borderless scanned tables are not recovered.
 """

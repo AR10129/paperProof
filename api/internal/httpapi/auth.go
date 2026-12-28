@@ -147,7 +147,7 @@ func tooMany(w http.ResponseWriter, r *http.Request, retry time.Duration, msg st
 	writeError(w, r, http.StatusTooManyRequests, "rate_limited", msg)
 }
 
-// keyLimiter is a token bucket per caller. In-memory, so per replica (ADR-0004).
+// keyLimiter is a token bucket per caller. In-memory, so per replica.
 type keyLimiter struct {
 	mu sync.Mutex
 	m  map[string]*rate.Limiter

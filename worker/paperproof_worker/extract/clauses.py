@@ -1,4 +1,4 @@
-"""Find the sentences of a contract that hold a given kind of clause (ADR-0023).
+"""Find the sentences of a contract that hold a given kind of clause.
 
 One small linear model per clause type, over the words and short phrases of one sentence. The
 weights are a readable JSON file fitted by `python -m ppeval clauses --train` on lawyer-annotated

@@ -1,4 +1,4 @@
-"""Pure-logic tests for M2 (no qpdf/tesseract/libreoffice needed)."""
+"""Pure-logic tests for preflight and parsing (no qpdf/tesseract/libreoffice needed)."""
 
 from __future__ import annotations
 
@@ -226,7 +226,7 @@ def test_synth_ground_truth_merges_multipage_tables() -> None:
 
 
 def test_generated_ir_models_match_schema(tmp_path: Path) -> None:
-    """ADR-0006: models.py is generated from the schema; fail if someone edits one without the other."""
+    """models.py is generated from the schema; fail if someone edits one without the other."""
     root = Path(__file__).resolve().parents[1]
     script = root / "scripts" / "gen_ir_models.sh"
     out = tmp_path / "models.py"

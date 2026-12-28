@@ -1,4 +1,4 @@
-# M2 parser bake-off
+# Parser bake-off
 
 50 synthetic documents with exact ground truth (worker/bakeoff/corpus.py); shared preflight.
 CER/WER: % edit distance (lower is better). BoW F1, table adjacency F1: % (higher is better).

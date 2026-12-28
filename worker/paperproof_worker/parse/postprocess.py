@@ -1,8 +1,8 @@
 """Parser-neutral post-processing: raw pages -> IR v1 dict.
 
-block ids + global reading order, repeated header/footer detection (EDGE_CASES
-#10), cross-page table merge on repeated headers (#9), section numbering ->
-section_path, language detection (#20), schema validation.
+block ids + global reading order, repeated header/footer detection,
+cross-page table merge on repeated headers, section numbering ->
+section_path, language detection, schema validation.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Fixed, versioned splits (EVAL_PLAN.md §2, ADR-0020).
+"""Fixed, versioned splits.
 
 `data/manifests/splits.v1.json` maps doc_id -> {split, sha256, group}. Once a doc is in the
 manifest its split never changes; new docs are appended. Assignment rules, in order:

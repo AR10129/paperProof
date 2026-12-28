@@ -12,7 +12,7 @@ import (
 	"golang.org/x/crypto/argon2"
 )
 
-// argon2id cost (ADR-0012). The parameters are stored in each hash, so they can be raised later.
+// argon2id cost. The parameters are stored in each hash, so they can be raised later.
 const (
 	argonTime    = 3
 	argonMemory  = 64 * 1024 // KiB

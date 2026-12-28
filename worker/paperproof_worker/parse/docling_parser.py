@@ -1,6 +1,6 @@
-"""Docling adapter: DoclingDocument -> parser-neutral pages (ADR-0005).
+"""Docling adapter: DoclingDocument -> parser-neutral pages.
 
-Docling-specific types stay in this file. OCR is RapidOCR (PP-OCRv6 on ONNX Runtime, ADR-0022):
+Docling-specific types stay in this file. OCR is RapidOCR (PP-OCRv6 on ONNX Runtime):
 it reads receipt photos that Tesseract cannot, and has no orientation step that turns a correctly
 oriented page upside down on a weak guess.
 """

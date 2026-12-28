@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Eval-data tooling image (ADR-0020): WeasyPrint needs pango, so the synthetic generator,
+# Eval-data tooling image: WeasyPrint needs pango, so the synthetic generator,
 # its tests and dataset conversion run here on Windows hosts. Build context: data/.
 #   docker build -f deploy/Dockerfile.data --build-context schemas=schemas -t paperproof-data data
 FROM python:3.12-slim AS os

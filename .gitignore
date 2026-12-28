@@ -24,6 +24,7 @@ __pycache__/
 # eval outputs (reports committed selectively)
 evals/cache/
 evals/runs/
+evals/reports/parser-bakeoff/results-*.json
 
 # local tooling
 .claude/settings.local.json

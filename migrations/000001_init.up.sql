@@ -1,4 +1,4 @@
--- M1 schema: tenancy, auth, documents, job queue, audit log.
+-- Schema: tenancy, auth, documents, job queue, audit log.
 -- Tables are owned by the migration role (superuser in dev). Application roles
 -- (pp_api, pp_worker) are members of pp_app and are subject to RLS.
 

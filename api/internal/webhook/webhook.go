@@ -1,4 +1,4 @@
-// Package webhook announces finished documents to the tenant's own servers (PIPELINE_CONTRACTS §12).
+// Package webhook announces finished documents to the tenant's own servers.
 //
 // Deliveries are rows written in the transaction that finishes the document, so none is lost and
 // none is sent for a change that was rolled back. Sending is at least once: the receiver can

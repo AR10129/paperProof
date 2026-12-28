@@ -1,4 +1,4 @@
-"""Worker side of the Postgres job queue (ADR-0002).
+"""Worker side of the Postgres job queue.
 
 Claiming and reaping go through SECURITY DEFINER functions (cross-tenant).
 Everything else runs in a transaction with app.tenant_id set, so RLS applies.

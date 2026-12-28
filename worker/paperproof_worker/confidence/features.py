@@ -1,4 +1,4 @@
-"""Signals for "is this field right?" (PIPELINE_CONTRACTS §8, ADR-0009).
+"""Signals for "is this field right?".
 
 Every signal is measured from the document or from a check. What a model says about its own
 confidence is not used: it is poorly calibrated, and text in the document can change it.

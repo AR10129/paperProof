@@ -1,4 +1,4 @@
-// Package queue holds the api side of the Postgres job queue (ADR-0002):
+// Package queue holds the api side of the Postgres job queue:
 // enqueueing only. Claiming and running jobs is the worker's job.
 package queue
 

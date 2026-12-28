@@ -36,4 +36,4 @@ Not in the repository: the image build downloads fixed revisions and checks thei
 | UCSF Industry Documents Library | metadata: metadata.idl.ucsf.edu Solr; files: AWS Open Data bucket `ucsf-idl-dataset` | Documents may still be copyrighted by their creators; use for research under fair use (industrydocuments.ucsf.edu/about-idl/copyright/). Kept local, never redistributed. |
 
 Personal data in holdout documents (names, phone numbers, signatures) must be redacted
-before any document appears in the demo, screenshots or video (spec §5.3, Privacy).
+before any document appears in the demo, screenshots or video.

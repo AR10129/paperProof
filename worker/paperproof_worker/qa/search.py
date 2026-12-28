@@ -1,4 +1,4 @@
-"""Hybrid search: by meaning (pgvector) and by words (full text), joined by rank (ADR-0010)."""
+"""Hybrid search: by meaning (pgvector) and by words (full text), joined by rank."""
 
 from __future__ import annotations
 

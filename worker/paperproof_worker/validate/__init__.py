@@ -1,4 +1,4 @@
-"""Deterministic checks between a raw extraction and a stored result (PIPELINE_CONTRACTS §7)."""
+"""Deterministic checks between a raw extraction and a stored result."""
 
 from paperproof_worker.validate.pipeline import RULE_VERSION, Flag, Validated, ValidatedField, validate
 

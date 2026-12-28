@@ -1,4 +1,4 @@
-"""Preflight stage (PIPELINE_CONTRACTS §2): orchestration around docproc.preflight.
+"""Preflight stage: orchestration around docproc.preflight.
 
 Parent: fetch + verify the raw object, run the core in the isolated child,
 upload the normalized PDF and page images, upsert `pages`, enqueue parse.

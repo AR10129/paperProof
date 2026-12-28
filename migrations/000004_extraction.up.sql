@@ -1,4 +1,4 @@
--- M5: documents found inside a file, extracted fields, flags, LLM call log (DATA_MODEL).
+-- Documents found inside a file, extracted fields, flags, LLM call log.
 CREATE TABLE sub_documents (
   id                  text PRIMARY KEY,
   tenant_id           text NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
@@ -24,7 +24,7 @@ CREATE TABLE extractions (
   value           jsonb,             -- normalized
   raw_value       jsonb,             -- as printed
   status          text NOT NULL CHECK (status IN ('found', 'not_found', 'ambiguous')),
-  confidence      real,              -- filled by score (M7)
+  confidence      real,              -- filled by score
   problems        text[] NOT NULL DEFAULT '{}',
   evidence        jsonb NOT NULL DEFAULT '[]',
   version         int  NOT NULL DEFAULT 1,

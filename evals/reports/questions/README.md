@@ -1,4 +1,4 @@
-# M8: questions with quoted answers
+# Questions with quoted answers
 
 `quote.v1` with `fields.v2`. Percent.
 

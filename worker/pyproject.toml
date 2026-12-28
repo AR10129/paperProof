@@ -9,7 +9,7 @@ dependencies = [
   "python-ulid>=3.0,<4",
   "opentelemetry-sdk>=1.29,<2",
   "opentelemetry-exporter-otlp-proto-http>=1.29,<2",
-  # M2 preflight + parse (ADR-0018)
+  # preflight + parse
   "pymupdf>=1.26,<3",
   "pytesseract>=0.3.13,<0.4",
   "pillow>=11,<14",
@@ -18,8 +18,8 @@ dependencies = [
   "jsonschema>=4.23,<5",
   "pydantic>=2.9,<3",
   "lingua-language-detector>=2.0,<3",
-  "rapidfuzz>=3.10,<4",  # grounding (ADR-0008), bake-off text metrics
-  # M8 search and answers (ADR-0025)
+  "rapidfuzz>=3.10,<4",  # grounding, bake-off text metrics
+  # search and answers
   "onnxruntime>=1.20,<2",
   "tokenizers>=0.21,<1",
   "presidio-analyzer==2.2.366",

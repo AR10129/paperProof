@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate Pydantic IR models from the JSON Schema (ADR-0006: the schema is the source).
+# Regenerate Pydantic IR models from the JSON Schema (the schema is the source).
 # Usage: scripts/gen_ir_models.sh [output]   (default: paperproof_worker/ir/models.py)
 set -euo pipefail
 cd "$(dirname "$0")/.."

@@ -1,4 +1,4 @@
--- M7: confidence, routing, human review, sessions, webhooks (ADR-0009, ADR-0024).
+-- Confidence, routing, human review, sessions, webhooks.
 
 -- ---------------------------------------------------------------- routing
 ALTER TABLE sub_documents DROP CONSTRAINT sub_documents_status_check;

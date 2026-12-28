@@ -1,4 +1,4 @@
--- M10: what is waiting right now, for the dashboards. Counts over all tenants, and nothing else:
+-- What is waiting right now, for the dashboards. Counts over all tenants, and nothing else:
 -- no tenant, no document, no text.
 CREATE FUNCTION service_stats() RETURNS TABLE (metric text, label text, value float8)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$

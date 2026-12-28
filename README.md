@@ -3,7 +3,7 @@
 **Turns invoices, receipts and contracts into structured data you can check: every value links to its place on the
 page, carries a calibrated confidence, and goes to a person when it needs one.**
 
-[**Live demo: try it with your own PDF**](https://ar10129.github.io/paperProof/) · [Evaluation report](evals/reports/m10-final/README.md) ·
+[**Live demo: try it with your own PDF**](https://ar10129.github.io/paperProof/) · [Evaluation report](evals/reports/final/README.md) ·
 [Demo tour](demo/README.md) · [API](api/README.md)
 
 [![Watch the one-minute video of paperProof on YouTube](web/demo/video-card.webp)](https://youtu.be/di9D2ulXoPE)
@@ -75,7 +75,7 @@ The two station scores are from different sets, 11 and then 12 invoices of much 
 
 **Limitations.** Receipts are the weakest type, and one contract clause in three is missed. No document type yet reaches
 the bar for acceptance without a person (98% right, with 95% certainty), so every document is reviewed. English
-only. [All numbers, methods and caveats](evals/reports/m10-final/README.md).
+only. [All numbers, methods and caveats](evals/reports/final/README.md).
 
 ## Run it
 

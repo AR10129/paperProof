@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Worker image (ADR-0018). Targets:
+# Worker image. Targets:
 #   runtime (default)  production worker: venv + system tools + baked Docling models
 #   test               runtime + dev deps + tests (CI and the parser bake-off run here)
 
@@ -21,7 +21,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     HF_HOME=/opt/hf HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
     PP_DOCLING_ARTIFACTS=/opt/docling-models OMP_NUM_THREADS=2
 
-# ---- Q&A models (ADR-0025): pinned and checked; the worker has no internet -----
+# ---- Q&A models: pinned and checked; the worker has no internet -----
 FROM python:3.12-slim AS qa-models
 COPY paperproof_worker/tools/fetch_qa_models.py /fetch.py
 RUN python /fetch.py /opt/qa-models

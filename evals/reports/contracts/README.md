@@ -1,4 +1,4 @@
-# M6: contracts
+# Contracts
 
 `pipeline`: `rules.v4`, clause models and validation, no LLM. Percent. Metrics version 3.
 Value fields are title, parties, governing law, dates, term and renewal notice. Clauses are 18 CUAD
@@ -12,11 +12,11 @@ types, scored apart.
 `test` was run once, with everything frozen. It is not below `dev`, so the rules do not just fit
 what they were written on.
 
-## Against M5
+## Against the previous rules
 
-The M5 rules on the same 55 contracts, scored the same way: **67.4 → 79.5**.
+The previous rules (`rules.v3`) on the same 55 contracts, scored the same way: **67.4 → 79.5**.
 
-| F1 on test/contracts | labelled | M5 | M6 |
+| F1 on test/contracts | labelled | before | now |
 |---|--:|--:|--:|
 | governing law | 47 | 87.4 | 97.8 |
 | title | 40 | 76.3 | 83.5 |
@@ -67,7 +67,7 @@ There are too few in the data for a number.
 
 ## Other documents
 
-| F1 | M5 | now |
+| F1 | before | now |
 |---|--:|--:|
 | [test/small](test-small.md), invoices | 88.0 | 88.0 |
 | [test/small](test-small.md), receipts | 74.4 | 74.4 |

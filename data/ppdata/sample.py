@@ -1,4 +1,4 @@
-"""Stratified holdout sample (spec §5.3): ~60 invoices, ~60 contracts, ~30 extra-messy scans.
+"""Stratified holdout sample: ~60 invoices, ~60 contracts, ~30 extra-messy scans.
 
 Category per candidate: `messy_scan` if it is from UCSF (old litigation scans) and either not
 yet ingested or its IR says most pages are scanned; otherwise the source's doc-type hint.

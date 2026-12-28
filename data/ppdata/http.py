@@ -1,4 +1,4 @@
-"""Polite HTTP client shared by downloaders and scrapers (spec §5.3 scraping rules, ADR-0020).
+"""Polite HTTP client shared by downloaders and scrapers.
 
 - Honest, generic User-Agent (says it is an automated research fetcher; names no person or
   project). Contact details only if the operator sets PP_SCRAPER_CONTACT.

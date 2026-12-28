@@ -1,6 +1,6 @@
-const REPORT = "https://github.com/AR10129/paperProof/blob/main/evals/reports/m10-final/README.md";
+const REPORT = "https://github.com/AR10129/paperProof/blob/main/evals/reports/final/README.md";
 
-/** From evals/reports/m10-final. */
+/** From evals/reports/final. */
 export const UNSEEN = { first: 70.0, now: 93.0 };
 
 const Bar = ({ name, value, now }: { name: string; value: number; now?: boolean }) => (

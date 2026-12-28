@@ -1,6 +1,6 @@
 """Preflight -> parse -> IR with both parsers on synthetic documents.
 
-EDGE_CASES #9 (cross-page tables), #10 (running headers), #20 (language).
+Covers cross-page tables, running headers and language.
 The Docling cases are marked `docling` (need the extra and baked models).
 """
 

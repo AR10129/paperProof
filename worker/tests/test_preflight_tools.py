@@ -1,7 +1,7 @@
 """Preflight on real files with real tools (qpdf, tesseract, libreoffice).
 
 Runs in the worker test image (`make test-worker-image`); skipped where the tools
-are missing. Covers EDGE_CASES #2, 3, 5, 6, 7, 39, 40, 41.
+are missing.
 """
 
 from __future__ import annotations
@@ -165,7 +165,7 @@ def test_undecodable_image(tmp_path: Path) -> None:
 
 
 def test_outlined_text_page_is_ocred_not_blank(tmp_path: Path) -> None:
-    """Text as vector outlines: no text layer, no images, but not blank (EDGE_CASES #41)."""
+    """Text as vector outlines: no text layer, no images, but not blank."""
     spec = synth.invoice(8)
     data = synth.outlined_text_pdf(spec)
     with pymupdf.open(stream=data, filetype="pdf") as doc:

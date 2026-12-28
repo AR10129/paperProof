@@ -1,4 +1,4 @@
-"""classify -> extract -> validate -> score (PIPELINE_CONTRACTS §4, §6-9; ADR-0022, ADR-0024).
+"""classify -> extract -> validate -> score.
 
 Each stage has one job per uploaded file and covers every document found in it. Text work runs in
 the isolated child with a deadline: the input is hostile, and a regular expression can be made slow.

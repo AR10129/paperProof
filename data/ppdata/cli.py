@@ -1,4 +1,4 @@
-"""`ppdata` command line (ADR-0020)."""
+"""`ppdata` command line."""
 
 from __future__ import annotations
 

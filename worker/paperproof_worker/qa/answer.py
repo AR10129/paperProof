@@ -1,4 +1,4 @@
-"""Answer a question with text that is in the documents, or say that it is not there (ADR-0025).
+"""Answer a question with text that is in the documents, or say that it is not there.
 
 The answer is always a quote: nothing is written, so nothing can be made up. What can go wrong is
 quoting the wrong place, which is why a weak match is refused.
@@ -19,7 +19,7 @@ from paperproof_worker.qa.models import READER_MODEL, RERANK_MODEL, Models
 from paperproof_worker.qa.search import Found, Scope, numbers_in, search
 from paperproof_worker.validate.ground import MIN_SCORE, value_in_quote
 
-# Chosen on dev/calibration (evals/reports/m8-questions).
+# Chosen on dev/calibration (evals/reports/questions).
 RERANK = 20  # of the passages that were found
 READ = 5  # of these, best first
 REFUSE_BELOW = 8.0

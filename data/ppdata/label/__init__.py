@@ -1,1 +1,1 @@
-"""Owner verification tool for holdout pre-labels."""
+"""Verification tool for holdout pre-labels."""

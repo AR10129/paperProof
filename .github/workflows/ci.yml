@@ -59,7 +59,7 @@ jobs:
       - run: uv run mypy
       # Unit + DB tests; tool/docling tests skip here and run in worker-image.
       - run: uv run pytest -q
-      # Extraction and scoring on committed fixtures; fails if a key metric drops (ADR-0021).
+      # Extraction and scoring on committed fixtures; fails if a key metric drops.
       - name: eval gate
         run: uv run python -m ppeval gate
 
@@ -97,7 +97,7 @@ jobs:
           paperproof-worker:test pytest -q -ra
 
   data:
-    # Eval-data tooling (ADR-0020): lint, types, tests incl. WeasyPrint rendering,
+    # Eval-data tooling: lint, types, tests incl. WeasyPrint rendering,
     # and the guarantee that no document ever changes split.
     runs-on: ubuntu-latest
     defaults: {run: {working-directory: data}}

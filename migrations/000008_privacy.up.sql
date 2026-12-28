@@ -1,4 +1,4 @@
--- M9: deleting documents, on request and after the retention period (ADR-0026).
+-- Deleting documents, on request and after the retention period.
 
 -- ---------------------------------------------------------------- no work on deleted documents
 -- A stage that was running when its document was deleted may still finish, and would queue the next
@@ -92,7 +92,7 @@ END
 $$;
 
 -- ---------------------------------------------------------------- the retention period
--- Any tenant. A document that still waits for a person gets 7 more days (EDGE_CASES #42).
+-- Any tenant. A document that still waits for a person gets 7 more days.
 CREATE FUNCTION expire_documents(p_limit int) RETURNS int
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
 DECLARE

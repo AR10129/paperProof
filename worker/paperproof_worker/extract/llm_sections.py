@@ -1,7 +1,7 @@
 """Contracts with an LLM, section by section: one request per group of sections, then the same merge
 as the rules (extract/contracts.py). Other document types are short and go in one request.
 
-No model has been run with this yet (ADR-0023): it is tested with recorded answers only.
+No model has been run with this yet: it is tested with recorded answers only.
 """
 
 from __future__ import annotations

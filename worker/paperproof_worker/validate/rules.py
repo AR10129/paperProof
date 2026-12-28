@@ -7,7 +7,7 @@ from decimal import Decimal
 
 
 def tolerance(total: Decimal, lines: int = 1) -> Decimal:
-    """ADR-0011: rounding differences grow with the number of lines, but never past one unit."""
+    """Rounding differences grow with the number of lines, but never past one unit."""
     return min(Decimal(1), max(Decimal("0.01") * max(1, lines), abs(total) * Decimal("0.005")))
 
 

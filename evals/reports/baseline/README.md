@@ -1,4 +1,4 @@
-# M4 baseline: rules, no LLM
+# Baseline: rules, no LLM
 
 `rules-baseline` (`rules.v2`). Percent.
 
@@ -16,7 +16,7 @@ score changed on any subset.
 
 Read these with the limits in mind:
 
-- **There is no LLM number yet.** The spec's LLM baseline is written but has not run (ADR-0021).
+- **There is no LLM number yet.** The LLM baseline is written but has not run.
 - Small samples: one document moves overall F1 by up to about a point, and slices of 6-8 documents
   by much more. The unseen-layout set is synthetic only and has more clean pages, which is why it
   scores above `test`; it does not show that new layouts are easier.

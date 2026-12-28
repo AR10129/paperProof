@@ -1,4 +1,4 @@
-"""Scan degradation (ADR-0020): rasterize a PDF and apply scanner/fax artefacts with stored params.
+"""Scan degradation: rasterize a PDF and apply scanner/fax artefacts with stored params.
 
 `sample_params(level, rng)` draws an explicit parameter dict; `degrade_pdf(src, dst, params)`
 applies exactly those parameters, so a stored dict reproduces the same output bytes.

@@ -1,4 +1,4 @@
-"""`ppdata holdout ...`: scrape → ingest → sample → prelabel → label → cases (spec §5.3)."""
+"""`ppdata holdout ...`: scrape → ingest → sample → prelabel → label → cases."""
 
 from __future__ import annotations
 
@@ -167,7 +167,7 @@ def register(sub: Any) -> None:
     p.add_argument("--only", help='JSON file with {"cand_ids": [...]}: only these documents')
     p.set_defaults(fn=cmd_prelabel)
 
-    lb = hs.add_parser("label", help="owner verification tool on 127.0.0.1")
+    lb = hs.add_parser("label", help="verification tool on 127.0.0.1")
     lb.add_argument("--port", type=int, default=8765)
     lb.set_defaults(fn=cmd_label)
 

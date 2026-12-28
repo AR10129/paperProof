@@ -1,4 +1,4 @@
-"""Layout registry + HTML/PDF rendering (WeasyPrint; Linux only, see ADR-0020)."""
+"""Layout registry + HTML/PDF rendering (WeasyPrint; Linux only)."""
 
 from __future__ import annotations
 

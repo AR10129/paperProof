@@ -1,4 +1,4 @@
-"""Signals -> probability that a field is right -> accept or review (PIPELINE_CONTRACTS §8-9, ADR-0009).
+"""Signals -> probability that a field is right -> accept or review.
 
 `confidence.v1.json` is fitted by `ppeval confidence --fit`. It is valid only for the extractor
 versions it was fitted on: for any other there is no confidence, and every field goes to a person.

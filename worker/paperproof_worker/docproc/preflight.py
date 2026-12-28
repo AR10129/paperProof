@@ -1,4 +1,4 @@
-"""Preflight core (PIPELINE_CONTRACTS §2). Runs in the isolated child process.
+"""Preflight core. Runs in the isolated child process.
 
 raw file  ->  normalized PDF (every page upright; scanned pages deskewed and
               re-encoded image-only, so every parser OCRs them the same way and

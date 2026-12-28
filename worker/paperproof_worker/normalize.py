@@ -1,4 +1,4 @@
-"""Deterministic normalizers for raw extracted values (ADR-0011). No LLM, no floats."""
+"""Deterministic normalizers for raw extracted values. No LLM, no floats."""
 
 from __future__ import annotations
 
@@ -125,7 +125,7 @@ def amount_str(d: Decimal) -> str:
 
 
 def parse_currency(raw: str | None) -> str | None:
-    """ISO code from a code or an unambiguous symbol. A bare '$' stays None (ADR-0011)."""
+    """ISO code from a code or an unambiguous symbol. A bare '$' stays None."""
     if not raw:
         return None
     for tok in re.findall(r"(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])", raw):

@@ -82,7 +82,7 @@ func rawOrNull(b []byte) json.RawMessage {
 }
 
 // resultReady: `needs_review` has a result that is not final yet. `validated` is how documents
-// ended before scoring existed (M7).
+// ended before scoring existed.
 func resultReady(status string) bool {
 	return status == "finalized" || status == needsReview || status == "validated"
 }

@@ -1,4 +1,4 @@
-"""Unified eval case format: schemas/eval/eval_case.v1.json is the source of truth (ADR-0006)."""
+"""Unified eval case format: schemas/eval/eval_case.v1.json is the source of truth."""
 
 from __future__ import annotations
 

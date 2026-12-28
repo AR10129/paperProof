@@ -1,4 +1,4 @@
-"""Holdout pre-labeling (ADR-0007, ADR-0020)."""
+"""Holdout pre-labeling."""
 
 from __future__ import annotations
 

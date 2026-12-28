@@ -57,12 +57,12 @@ test-worker-image: worker-test-image
 	  -e PP_TEST_ADMIN_DATABASE_URL="postgresql://postgres:$$(grep ^POSTGRES_PASSWORD= .env | cut -d= -f2)@postgres:5432/paperproof" \
 	  $(WORKER_TEST_IMAGE) pytest -q -ra
 
-# M2 parser bake-off (ADR-0019): 50 synthetic docs, both parsers; report in evals/reports/m2-parser-bakeoff/.
+# Parser bake-off: 50 synthetic docs, both parsers; report in evals/reports/parser-bakeoff/.
 bakeoff: worker-test-image
-	docker run --rm -v "$(CURDIR)/evals/reports/m2-parser-bakeoff:/out" $(WORKER_TEST_IMAGE) \
+	docker run --rm -v "$(CURDIR)/evals/reports/parser-bakeoff:/out" $(WORKER_TEST_IMAGE) \
 	  sh -c 'python -m bakeoff.run --out /tmp/bakeoff && cp /tmp/bakeoff/REPORT.md /tmp/bakeoff/summary.json /tmp/bakeoff/results-*.json /out/'
 
-# M4 evals (ADR-0021). Parsing needs the worker image; scoring runs on the host in seconds.
+# Evals. Parsing needs the worker image; scoring runs on the host in seconds.
 SPLIT ?= dev
 SUBSET ?= small
 EXTRACTOR ?= pipeline

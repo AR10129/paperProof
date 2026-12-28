@@ -155,22 +155,22 @@ services:
       PP_SELFHOST_LLM_MODEL: ${PP_SELFHOST_LLM_MODEL:-}
       PP_SELFHOST_LLM_API_KEY: ${PP_SELFHOST_LLM_API_KEY:-}
       PP_SELFHOST_LLM_TIMEOUT_S: ${PP_SELFHOST_LLM_TIMEOUT_S:-}
-      # ADR-0019 (bake-off) picks the default parser; override per deployment.
+      # Docling won the parser bake-off (evals/reports/parser-bakeoff); override per deployment.
       PP_PARSER: ${PP_PARSER:-docling}
-      # TableFormer mode for docling (ADR-0019 FCC follow-up): fast | accurate.
+      # TableFormer mode for docling: fast | accurate.
       PP_DOCLING_TABLE_MODE: ${PP_DOCLING_TABLE_MODE:-fast}
       PP_MAX_PAGES: ${PP_MAX_PAGES:-500}
       # Disk-backed scratch: a 500-page scan (raw + 300 DPI normalized PDF + one PNG
       # per page) is several GB, more than a memory-backed tmpfs should hold.
       PP_SCRATCH_DIR: /scratch
-      # Isolated child (PIPELINE_CONTRACTS): address-space cap + per-page time budget.
+      # Isolated child: address-space cap + per-page time budget.
       # Keep RLIMIT_AS < mem_limit - parent (~0.5 GB) - /tmp tmpfs, so the child gets a
       # clean MemoryError before the cgroup OOM killer picks a process.
       PP_CHILD_RLIMIT_AS_MB: "6144"
       PP_PARSE_TIMEOUT_PER_PAGE_S: "30"
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     networks: [sandbox]
-    # Sandbox (ARCHITECTURE §7): non-root, read-only FS, no capabilities, limits.
+    # Sandbox: non-root, read-only FS, no capabilities, limits.
     user: "10001:10001"
     read_only: true
     # Small tmpfs for library temp files (HOME=/tmp); job scratch lives on the volume.
@@ -182,13 +182,13 @@ services:
     cap_drop: [ALL]
     pids_limit: 256
     # Docling peaks ~1.5 GB RSS (bake-off); the child may use up to RLIMIT_AS (6 GB).
-    # 6 GB child + ~0.5 GB parent + 256 MB tmpfs < 7 GB. Demo VM has 16 GB (ADR-0016).
+    # 6 GB child + ~0.5 GB parent + 256 MB tmpfs < 7 GB. Demo VM has 16 GB.
     mem_limit: 7g
     cpus: 2
     stop_grace_period: 60s
     restart: unless-stopped
 
-  # Search and answers (ADR-0025): apart from the worker above, so that a question does not wait
+  # Search and answers: apart from the worker above, so that a question does not wait
   # behind a file that takes minutes to read. Same image, same sandbox.
   worker-qa:
     image: paperproof-worker:dev

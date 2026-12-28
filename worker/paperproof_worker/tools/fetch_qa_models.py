@@ -1,4 +1,4 @@
-"""Download the Q&A models (ADR-0025): fixed revisions, checked by SHA-256. Used by the image build.
+"""Download the Q&A models: fixed revisions, checked by SHA-256. Used by the image build.
 
 Usage: python fetch_qa_models.py TARGET_DIR   (standard library only)
 """

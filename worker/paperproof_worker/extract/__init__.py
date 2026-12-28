@@ -1,1 +1,1 @@
-"""Field extraction: IR in, raw candidates out (PIPELINE_CONTRACTS §6)."""
+"""Field extraction: IR in, raw candidates out."""

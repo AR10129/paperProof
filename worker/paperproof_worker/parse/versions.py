@@ -20,7 +20,7 @@ TABLE_MODES = ("fast", "accurate")
 
 
 def docling_table_mode() -> str:
-    """TableFormer mode from PP_DOCLING_TABLE_MODE: fast (default, ADR-0019 FCC follow-up) or accurate."""
+    """TableFormer mode from PP_DOCLING_TABLE_MODE: fast (default) or accurate."""
     mode = os.environ.get("PP_DOCLING_TABLE_MODE", "fast").strip().lower()
     if mode not in TABLE_MODES:
         raise ValueError(f"PP_DOCLING_TABLE_MODE must be fast or accurate, not {mode!r}")

@@ -259,7 +259,7 @@ def iso_currency(raw: str) -> str | None:
 
 
 def label_to_ground_truth(label: dict[str, Any]) -> tuple[str, dict[str, Any]]:
-    """Owner-verified values only. Fields the owner marked absent are omitted (absence is GT)."""
+    """Verified values only. Fields the reviewer marked absent are omitted (absence is GT)."""
     vals: dict[str, list[str]] = {}
     for f in label["fields"]:
         v = f.get("verified") or {}
@@ -324,7 +324,7 @@ def verified_cases(manifest_docs: list[dict[str, Any]]) -> list[EvalCase]:
 
 
 def correction_report(manifest_docs: list[dict[str, Any]]) -> dict[str, Any]:
-    """How good the pre-labeler was: share of verified fields the owner had to correct or remove."""
+    """How good the pre-labeler was: share of verified fields the reviewer had to correct or remove."""
     fields = corrected = absent = added = docs = 0
     for d in manifest_docs:
         p = label_path(d["cand_id"])

@@ -1,4 +1,4 @@
-"""Contracts made of several texts (EDGE_CASES #17-19): precedence, section map and risk flags."""
+"""Contracts made of several texts: precedence, section map and risk flags."""
 
 from __future__ import annotations
 
@@ -131,7 +131,6 @@ def test_one_agreement() -> None:
 
 
 def test_an_amendment_overrides_the_agreement() -> None:
-    """EDGE_CASES #18."""
     ext, v = read(BASE, AMENDMENT_1)
     notice = v.fields["renewal_notice_days"]
     assert notice.value == 30 and notice.evidence[0]["page"] == 2
@@ -182,7 +181,6 @@ def test_an_amendment_alone() -> None:
 
 
 def test_exhibits_fill_gaps_and_do_not_override() -> None:
-    """EDGE_CASES #19."""
     ext, v = read(BASE, EXHIBIT_A)
     insurance = ext.fields["insurance"]
     assert "general liability insurance" in insurance.value and insurance.origin is not None
@@ -207,7 +205,7 @@ def test_a_state_addendum_is_not_an_amendment_for_everyone() -> None:
 
 
 def test_a_long_contract_is_read_to_the_end() -> None:
-    """EDGE_CASES #17: the clause is on page 120 and nothing is cut off."""
+    """The clause is on page 120 and nothing is cut off."""
     pages = [[(str(i), f"{i}. Cooperation. " + FILLER)] for i in range(10, 128)]
     ext, _ = read(BASE[:3], *pages, BASE[3:])
     cap = ext.fields["liability_cap"]

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://paperproof.dev/schemas/extraction/contract.v1.json",
   "title": "ContractExtraction v1",
-  "description": "Commercial contracts and NDAs. Clause fields follow in M6. Raw candidates: values as printed, normalized later by deterministic code.",
+  "description": "Commercial contracts and NDAs. Clause fields are in contract.v2. Raw candidates: values as printed, normalized later by deterministic code.",
   "type": "object",
   "additionalProperties": false,
   "required": [

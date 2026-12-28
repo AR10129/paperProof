@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://paperproof.dev/schemas/eval/eval_case.v1.json",
   "title": "EvalCase v1",
-  "description": "One evaluation case: a document file plus its ground truth (ADR-0020, EVAL_PLAN.md). Absent ground-truth fields mean the value is not in the document.",
+  "description": "One evaluation case: a document file plus its ground truth. Absent ground-truth fields mean the value is not in the document.",
   "type": "object",
   "additionalProperties": false,
   "required": ["doc_id", "source", "doc_type", "file_path", "sha256", "ground_truth", "gt_quality", "split"],
@@ -13,7 +13,7 @@
     "file_path": {"type": "string", "description": "Relative to the data/ directory, forward slashes."},
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "ground_truth": {"type": "object"},
-    "gt_quality": {"enum": ["gold", "synthetic", "verified", "prelabel"], "description": "gold: published dataset labels; verified: owner-verified pre-labels; prelabel: unverified (never counted)."},
+    "gt_quality": {"enum": ["gold", "synthetic", "verified", "prelabel"], "description": "gold: published dataset labels; verified: pre-labels checked by a person; prelabel: unverified (never counted)."},
     "split": {"enum": ["dev", "test", "test_unseen_layout", "real_holdout"]},
     "meta": {"$ref": "#/$defs/meta"}
   },

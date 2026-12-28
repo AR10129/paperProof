@@ -1,4 +1,4 @@
-"""Synthetic document content + ground truth (spec §5.2). Rendering lives in render.py.
+"""Synthetic document content + ground truth. Rendering lives in render.py.
 
 Everything is drawn from one `random.Random(seed)` (Faker seeded from it), so a (layout, seed)
 pair always yields the same document and the same ground truth.

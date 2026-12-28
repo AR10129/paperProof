@@ -1,4 +1,4 @@
-"""Label every page, then cut the file into the documents it contains (EDGE_CASES #8)."""
+"""Label every page, then cut the file into the documents it contains."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
--- M2: per-page facts from preflight (DATA_MODEL: pages). page_label/_conf are
+-- Per-page facts from preflight. page_label/_conf are
 -- filled by classify later. Rows are upserted by the preflight job (idempotent).
 CREATE TABLE pages (
   document_id     text NOT NULL REFERENCES documents(id) ON DELETE CASCADE,

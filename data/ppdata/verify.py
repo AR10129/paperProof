@@ -1,9 +1,9 @@
-"""Deterministic auto-verification of pre-labels (spec §5.3 ground truth step 2).
+"""Deterministic auto-verification of pre-labels.
 
 Per field: the evidence quote must exist in the pipeline IR text of the cited page (fuzzy,
 OCR-tolerant), the value must appear in its quote, dates must parse; per document: invoice
 arithmetic must hold. Failures, and disagreement between two labelers, mark fields `disputed`
-so the owner reviews them first. Nothing here makes a label count: only owner verification does.
+so the reviewer sees them first. Nothing here makes a label count: only a person's check does.
 """
 
 from __future__ import annotations

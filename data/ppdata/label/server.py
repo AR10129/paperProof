@@ -1,10 +1,9 @@
-"""Owner verification tool (spec §5.3 step 3): `ppdata holdout label` on 127.0.0.1.
+"""Verification tool: `ppdata holdout label` on 127.0.0.1.
 
 Shows each document's page image with the pre-label's evidence highlighted (the IR block that
 best matches the quote), disputed fields first. Keyboard: a accept · e edit · n not present ·
 j/k next/prev field · ] next document. Writes `verified` per field and `verified_by` /
-`verified_at` on the label when every field is decided. Will become the review UI's labeling
-mode once that UI exists (M7).
+`verified_at` on the label when every field is decided.
 """
 
 from __future__ import annotations

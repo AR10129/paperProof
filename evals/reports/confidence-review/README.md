@@ -1,4 +1,4 @@
-# M7: confidence and review
+# Confidence and review
 
 `rules.v6`, `clauses.v2`, `confidence.v1` with `features.v2`, no LLM. Percent.
 
@@ -50,7 +50,7 @@ few to say how far off they are, but on `dev` they were over it as well.
 The clause models were trained again without the contracts the confidence is fitted on (a leak, see the
 error analysis). Nothing else in extraction changed.
 
-| F1 | M6 | M7 |
+| F1 | before | now |
 |---|--:|--:|
 | test/small | 84.5 | 84.5 |
 | test/contracts, fields | 79.5 | 80.1 |

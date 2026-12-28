@@ -1,4 +1,4 @@
-"""Spending cap and call log around any client (EDGE_CASES #25)."""
+"""Spending cap and call log around any client."""
 
 from __future__ import annotations
 

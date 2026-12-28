@@ -2,7 +2,7 @@
 //
 // Key format: "pp_" + 8-char lookup prefix + "_" + 43-char base64url secret.
 // Only sha256(full key) is stored; keys carry 256 bits of entropy, so a fast
-// hash is appropriate (ADR-0012). The prefix is stored in clear for lookup.
+// hash is appropriate. The prefix is stored in clear for lookup.
 package auth
 
 import (

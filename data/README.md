@@ -1,7 +1,7 @@
 # paperProof evaluation data (`ppdata`)
 
-Tooling for M3 (ADR-0020, EVAL_PLAN.md): public datasets, a synthetic generator with known
-ground truth, fixed splits, and the real holdout (scrapers, pre-labeling, owner
+Tooling for the evaluation data: public datasets, a synthetic generator with known
+ground truth, fixed splits, and the real holdout (scrapers, pre-labeling, manual
 verification). Everything generated is gitignored; code, manifests and docs are committed.
 
 ```
@@ -85,6 +85,6 @@ uv run ppdata holdout sample                    # dedupe + stratified sample -> 
 uv run ppdata holdout ingest --only-sampled     # upload through the API (PP_HOLDOUT_API_KEY), store IR
 uv run ppdata holdout sample                    # re-sample with IR: near-dup removal, scan detection
 uv run ppdata holdout prelabel                  # Gemini pre-labels + auto-verify (needs GEMINI_API_KEY)
-uv run ppdata holdout label                     # owner verification tool on http://127.0.0.1:8765
+uv run ppdata holdout label                     # verification tool on http://127.0.0.1:8765
 uv run ppdata holdout cases                     # verified labels -> cases/*_holdout.jsonl + correction report
 ```

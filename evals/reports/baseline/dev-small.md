@@ -1,7 +1,7 @@
 # Eval 20261212T173000Z-rules-baseline-dev-small
 
 - Split `dev/small`, 50 documents of at most 10 pages, commit `6710402f3f` plus uncommitted changes
-- extractor: `rules-baseline`, rules: `rules.v2`, schema: `v1`, parser: `docling:docling=2.156.0:adapter=2:tables=fast`, metrics: `2`, doc_type: `from the label (classify is built in M5)`
+- extractor: `rules-baseline`, rules: `rules.v2`, schema: `v1`, parser: `docling:docling=2.156.0:adapter=2:tables=fast`, metrics: `2`, doc_type: `from the label`
 - All values in percent. F1 counts a field as right after normalization. Hallucination rate: share of fields absent from the document that got a value.
 
 ## Overall and by slice

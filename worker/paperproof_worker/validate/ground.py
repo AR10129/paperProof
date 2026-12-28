@@ -1,4 +1,4 @@
-"""Evidence grounding (ADR-0008): does the quote exist in the block, and the value in the quote?"""
+"""Evidence grounding: does the quote exist in the block, and the value in the quote?"""
 
 from __future__ import annotations
 

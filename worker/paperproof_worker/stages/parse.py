@@ -1,7 +1,7 @@
-"""Parse stage (PIPELINE_CONTRACTS §3): normalized PDF -> Document IR v1.
+"""Parse stage: normalized PDF -> Document IR v1.
 
 Parent: fetch the normalized PDF, run the parser in the isolated child, store
-the IR, apply the language gate (EDGE_CASES #20), enqueue classify.
+the IR, apply the language gate, enqueue classify.
 """
 
 from __future__ import annotations

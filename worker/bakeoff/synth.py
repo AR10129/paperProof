@@ -1,7 +1,7 @@
 """Seeded synthetic documents with exact ground truth (text + table cells).
 
-Used by the worker tests (fixtures) and the parser bake-off. The fuller M3
-generator (Faker + Jinja2 + WeasyPrint + Augraphy, data/synthetic/) supersedes
+Used by the worker tests (fixtures) and the parser bake-off. The fuller
+generator (Faker + Jinja2 + WeasyPrint + Augraphy, data/ppdata/synth/) supersedes
 this for evals; this one only needs PyMuPDF + Pillow + numpy.
 """
 
@@ -324,7 +324,7 @@ def _page_images(pdf: bytes, dpi: int) -> list[Image.Image]:
 def degrade(
     img: Image.Image, rng: random.Random, *, noise: float = 8.0, blur: float = 0.5, quality: int = 70
 ) -> Image.Image:
-    """Cheap scan degradation (Augraphy arrives with the M3 generator)."""
+    """Cheap scan degradation (the eval data generator uses Augraphy)."""
     if blur:
         img = img.filter(ImageFilter.GaussianBlur(blur))
     arr = np.asarray(img, dtype=np.float32)

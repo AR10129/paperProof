@@ -1,4 +1,4 @@
-"""LLM access behind one small interface (ADR-0007)."""
+"""LLM access behind one small interface."""
 
 from paperproof_worker.llm.base import (
     LLMClient,

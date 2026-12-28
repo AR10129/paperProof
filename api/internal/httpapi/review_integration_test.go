@@ -166,7 +166,7 @@ func TestReviewFinishesADocument(t *testing.T) {
 	}
 }
 
-// EDGE_CASES #29.
+// Two people decide the same field: the first decision counts.
 func TestSecondReviewerGets409AndTheStoredValue(t *testing.T) {
 	e := newEnv(t)
 	tenant, key := e.tenant(t, 10000)
@@ -467,7 +467,7 @@ func TestSettings(t *testing.T) {
 	}
 }
 
-// EDGE_CASES #43: the endpoint is down, comes back, and gives up after 24 hours.
+// The endpoint is down, comes back, and gives up after 24 hours.
 func TestWebhookDelivery(t *testing.T) {
 	e := newEnv(t)
 	sealer, _ := webhook.NewSealer(strings.Repeat("k", 32))

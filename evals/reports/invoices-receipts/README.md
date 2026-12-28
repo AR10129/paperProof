@@ -1,8 +1,8 @@
-# M5: invoices and receipts
+# Invoices and receipts
 
-`pipeline`: `rules.v3` + validation, no LLM. Percent. M4 is [`rules.v2`](../m4-baseline/README.md).
+`pipeline`: `rules.v3` + validation, no LLM. Percent. The baseline is [`rules.v2`](../baseline/README.md).
 
-| subset | docs | P | R | F1 | M4 F1 | hallucination | row F1 | M4 row F1 |
+| subset | docs | P | R | F1 | baseline F1 | hallucination | row F1 | baseline row F1 |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
 | [dev/small](dev-small.md) | 50 | 95.5 | 87.3 | 91.2 | 64.6 | 3.6 | 88.5 | 68.9 |
 | [dev/ci](dev-ci.md) | 50 | 96.8 | 90.8 | 93.7 | 64.9 | 0.8 | 86.9 | – |
@@ -13,7 +13,7 @@ On `test` the gain is +19.3 F1 (95% interval +11.9 to +26.4) and +13.8 row F1 (+
 
 ## What the gain comes from
 
-| F1 | M4 | + new parser and OCR, old rules | + M5 rules and validation |
+| F1 | baseline | + new parser and OCR, old rules | + new rules and validation |
 |---|--:|--:|--:|
 | dev/small | 64.6 | 73.9 | 91.2 |
 | test/small | 64.3 | 71.7 | 83.6 |
@@ -52,9 +52,9 @@ totals were recovered, one shop name was lost.
 
 ## Limits
 
-- **No LLM number.** There is still no model to run (ADR-0021). `rules.v3` is now the baseline.
+- **No LLM number.** There is still no model to run. `rules.v3` is now the baseline.
 - Small samples: 8 documents per real source. One document moves such a slice by several points.
 - Field scores use the document type from the label; the classifier is scored on its own above.
-- Documents have at most 10 pages. Contracts are scored on few fields and belong to M6.
+- Documents have at most 10 pages. Contracts are scored on few fields here; see [contracts](../contracts/README.md).
 - About 45% of the documents without any flag still contain an error.
 - The real holdout was not used.

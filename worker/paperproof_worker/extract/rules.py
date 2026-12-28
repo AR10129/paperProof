@@ -1,4 +1,4 @@
-"""Extraction without a model: labels, positions and patterns (ADR-0021, ADR-0022).
+"""Extraction without a model: labels, positions and patterns.
 
 Deliberately simple and general: no per-vendor templates. It runs in milliseconds, costs
 nothing and gives every later extractor a number to beat.
@@ -18,7 +18,7 @@ from paperproof_worker.extract.layout import Line, Segment, below, build_lines
 from paperproof_worker.extract.types import SCHEMAS, Candidate, Evidence, Extraction, field_names
 from paperproof_worker.normalize import parse_amount, parse_currency, parse_date
 
-# v2: M4 baseline, v3: M5, v4: M6 as scored on test, v5: amendment title fix, v6: clauses.v2
+# v2: baseline, v3: invoices and receipts, v4: contracts, v5: amendment title fix, v6: clauses.v2
 VERSION = "rules.v9"
 
 _NO = r"(?:no|nr|num|number|#|id|ref)\b\.?|#"

@@ -1,4 +1,4 @@
-"""Generate the synthetic set: PDFs + ground truth + eval cases (spec §5.2)."""
+"""Generate the synthetic set: PDFs + ground truth + eval cases."""
 
 from __future__ import annotations
 
