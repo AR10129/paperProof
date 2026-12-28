@@ -119,3 +119,10 @@ make eval-gate    # the accuracy check that CI runs
 | `data/`, `evals/` | dataset tools, evaluation sets and reports |
 | `schemas/`, `migrations/`, `prompts/` | contracts between the services |
 | `deploy/` | Compose, Dockerfiles, dashboards and alerts |
+
+## License
+
+The code is under the [MIT License](LICENSE). Libraries, models and datasets keep their own terms: the worker uses
+[PyMuPDF](https://pymupdf.readthedocs.io), which is AGPL-3.0 or commercial, so check that before you distribute or host
+the full version. The clause models are trained on [CUAD](https://zenodo.org/records/4595826) (CC BY 4.0, The Atticus
+Project). See [data and model licenses](data/LICENSES.md).
