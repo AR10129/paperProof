@@ -26,7 +26,10 @@ a person (98% right, shown by the lower end of a 95% interval): best on `dev` we
 receipts 91.2. **Review rate 100%, straight-through 0%.**
 
 Questions ([M8](../m8-questions/README.md)): of the given answers 86.3% right; of the unanswerable questions 92.3%
-refused; 66.9% of all questions answered right.
+refused; 66.9% of all questions answered right. These are for `fields.v2`. `fields.v3`, made afterwards, also knows
+the advertiser. Of the 1,260 `dev` questions it treats 19 differently, all invoice questions about the vendor or customer, and
+all 19 now go to the right field. On 15 `dev` broadcast invoices "Who is the advertiser?" was answered in full on 11, cut
+short on one and not found on three; before, the question was taken for one about the vendor.
 
 Privacy and security ([M9](../m9-privacy-security/README.md)): the redactor hides 95.4% of the lines with personal
 data and 93.0% of names. Of 714 instructions planted in documents, none went unnoticed; of 264 planted wrong values,
@@ -136,7 +139,7 @@ More workers parse more pages at once, as long as there is memory for them.
   liability cap read as uncapped (confidence 0.61) and a non-compete in an NDA not found.
 - **Line items** (row F1 71.2 on `test/small`).
 - **Broadcast invoices**: a tax below the net amount is missed, a file with two invoices gives one answer when it is
-  scored as one document, and the Ask page does not know the new field `advertiser_name`.
+  scored as one document.
 - **English only.** Other languages stop with `failed_unsupported_language`.
 - **Planted wrong values** are not found unless the arithmetic or a date check catches them.
 - **Questions**: a third of the answerable questions get no right answer (66.9% right overall); an answer is always

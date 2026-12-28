@@ -68,6 +68,12 @@ def test_a_document_is_indexed_and_answers(db_url, admin_conn, isolated):
     # By what was extracted.
     assert put_question(e, "Invoice No?", counterparty="globex")["status"] == "answered"
     assert put_question(e, "Invoice No?", counterparty="Nobody & Sons")["status"] == "not_found"
+    e.admin.execute(
+        """UPDATE extractions SET value = '"Pat Doe for Senate"', status = 'found'
+            WHERE tenant_id = %s AND field = 'advertiser_name'""",
+        (e.tenant,),
+    )
+    assert put_question(e, "Invoice No?", counterparty="pat doe")["status"] == "answered"
     assert (
         put_question(e, "Invoice No?", date_from="2024-05-01", date_to="2024-05-31")["status"] == "answered"
     )

@@ -231,7 +231,7 @@ Within how many days is payment expected? | What are the conditions of payment? 
 How much time do I get to pay? | Do we have two weeks or a month? | Do I get money off when I pay quickly?
 State the terms of payment | Specify the number of days allowed for payment | Indicate the payment conditions
 [vendor_name]
-vendor | supplier name | seller | issuer of the invoice | billing company | sender of the invoice | bill from | biller | name of the creditor | service provider | remit to company | letterhead name
+vendor | supplier name | seller | issuer of the invoice | billing company | sender of the invoice | bill from | biller | name of the creditor | service provider | remit to company | letterhead name | broadcaster | TV station
 Who is the seller? | Which company wrote the invoice? | From whom is this bill? | What is the supplier called? | Who is charging us? | Which business billed the customer? | Who is billing? | Who made out the invoice? | Who supplied the goods? | Which company is asking for payment? | Who receives the payment? | Who was the service provided by? | Who sold this?
 Who wants money from us? | Who do I have to pay? | Whose bill is this? | Which firm did we buy from? | Who sent me this bill? | Who is this from? | Which company do we owe? | Who did the work we are paying for? | Who is after our money here?
 State the name of the vendor | Provide the issuer of the invoice | Indicate the company that supplied the goods | Name the company that raised the invoice | State who the payee is | Identify the party that charges the customer | Provide the name of the provider
@@ -246,15 +246,20 @@ What is the vendor's VAT number? | Under which tax ID is the seller registered? 
 I need their VAT number for the books | What tax number does the supplier have? | Which tax ID did they print? | Is there a tax number on this bill? | What is their tax ID?
 State the supplier's VAT identification number | Provide the tax ID of the issuer | Indicate the seller's tax registration | State the tax number on the invoice
 [customer_name]
-customer | buyer | bill to | recipient of the invoice | client name | addressee | billed party | name of the debtor | invoiced company | purchaser | payer | sold to
-Who is the customer? | Who has to pay this invoice? | To whom was it sent? | Who is the buyer? | Which client was charged? | Which business was billed? | Who is being charged? | For whom was the invoice made out? | Who received the goods? | Which company is asked to pay? | Who makes the payment? | Who was the service provided to? | To whom was this sold? | Who gets the bill?
-Is this bill really for us? | Whose name is in the address field? | Who bought the goods? | Who was this bill sent to? | Who is this for? | Which company owes the money? | Who had the work done? | Who is supposed to pay for all this?
-State the name of the customer | Provide the recipient of the invoice | Indicate the party that was invoiced | Name the company the invoice was raised to | State who the payer is | Identify the party that is charged by the supplier | Provide the name of the client
+customer | buyer | bill to | recipient of the invoice | client name | addressee | billed party | name of the debtor | invoiced company | purchaser | payer | sold to | billed agency | advertising agency
+Who is the customer? | Who has to pay this invoice? | To whom was it sent? | Who is the buyer? | Which client was charged? | Which business was billed? | Who is being charged? | For whom was the invoice made out? | Who received the goods? | Which company is asked to pay? | Who makes the payment? | Who was the service provided to? | To whom was this sold? | Who gets the bill? | Who is named as the customer on the invoice? | Which ad agency was invoiced? | What is the agency called?
+Is this bill really for us? | Whose name is in the address field? | Who bought the goods? | Who was this bill sent to? | Who is this for? | Which company owes the money? | Who had the work done? | Who is supposed to pay for all this? | Which agency got this bill from the station?
+State the name of the customer | Provide the recipient of the invoice | Indicate the party that was invoiced | Name the company the invoice was raised to | State who the payer is | Identify the party that is charged by the supplier | Provide the name of the client | State the name of the agency that was billed
 [customer_address]
 customer address | billing address | bill-to address | buyer's street and city
 Where does the customer live? | What is the billing address? | To which address was the bill sent? | In which city is the buyer?
 Did they use our correct address? | What street is in the address field? | Where is the client based?
 State the billing address | Provide the customer's postal address | Indicate the address of the recipient
+[advertiser_name]
+advertiser | advertiser name | name of the advertiser | sponsor of the ads | advertised party
+Who is the advertiser? | Whose commercials were broadcast? | For whom were the spots aired? | Which campaign is being advertised? | Who sponsored the ads? | On whose behalf were the ads booked? | Which candidate are the commercials for?
+Whose ads are these? | Who were these TV spots for? | Which client of the agency was on air? | Who was the ad agency advertising for? | Whose campaign did we run on the radio?
+State the name of the advertiser | Identify the party on whose behalf the advertising was placed | Indicate for whom the commercials were broadcast | Name the sponsor of the advertisements
 [currency]
 currency | invoice currency | euros or dollars | currency code
 In which currency is it? | Are the amounts in dollars? | What currency is used? | Is this in pounds?

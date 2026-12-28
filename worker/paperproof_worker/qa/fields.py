@@ -18,7 +18,7 @@ import numpy as np
 
 from paperproof_worker.qa.models import Floats
 
-FIELDS_VERSION = "fields.v2"
+FIELDS_VERSION = "fields.v3"
 WEIGHTS = Path(__file__).with_name(f"{FIELDS_VERSION}.json")
 # Below it the passages are read instead. Chosen on styles of asking that the classifier had not seen.
 MIN_PROBABILITY = 0.5

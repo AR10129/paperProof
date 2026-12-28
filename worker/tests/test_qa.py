@@ -67,6 +67,8 @@ def test_the_weights_fit_the_wordings_and_the_extractor():
         of_fields = {fields._SAME_AS.get(t, t) for t in m["topics"] if not t.startswith("-")}
         assert of_fields <= set(field_names(kind)), kind
         assert np.array(m["weights"]).shape == (EMBEDDING_DIM + 1, len(m["topics"]))
+    # Asked for a field it does not know, the classifier gives the nearest one: the vendor for the advertiser.
+    assert set(field_names("invoice")) - {"line_items"} <= set(weights["types"]["invoice"]["topics"])
     wordings = Path(__file__).parents[2] / "evals" / "qa" / "ways_to_ask.txt"
     if not wordings.exists():
         pytest.skip("evals/ is not in the worker image")

@@ -86,9 +86,11 @@ def load() -> list[Asked]:
 
 def with_document(asked: list[Asked]) -> list[Asked]:
     out = []
-    for i, a in enumerate(asked):
+    n = dict.fromkeys(TYPES, 0)  # counted per type: a wording added to one must not change the others
+    for a in asked:
         of = _MENTIONS[a.doc_type]
-        out += [a, replace(a, text=of[i % len(of)].format(q=a.text))]
+        out += [a, replace(a, text=of[n[a.doc_type] % len(of)].format(q=a.text))]
+        n[a.doc_type] += 1
     return out
 
 

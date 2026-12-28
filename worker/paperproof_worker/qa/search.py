@@ -14,7 +14,7 @@ EACH = 50  # how many each method contributes
 RRF_K = 60
 
 _YEAR = re.compile(r"(19|20)\d\d")  # printed as 05/24 as often as in full
-_COUNTERPARTY = ["vendor_name", "customer_name", "merchant_name", "parties"]
+_COUNTERPARTY = ["vendor_name", "customer_name", "advertiser_name", "merchant_name", "parties"]
 _DATES = ["invoice_date", "date", "effective_date"]
 
 
